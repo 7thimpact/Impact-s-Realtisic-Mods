@@ -1,6 +1,7 @@
 package com.impact.realisticinventory.forge;
 
 import com.impact.realisticinventory.advancement.AchievementChecks;
+import com.impact.realisticinventory.hotbar.HandRefill;
 import com.impact.realisticinventory.hotbar.HandSwitch;
 import com.impact.realisticinventory.inventory.InventoryLocks;
 import com.impact.realisticinventory.inventory.LockedSlotOverflow;
@@ -11,6 +12,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingSwapItemsEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -23,6 +25,7 @@ final class InventoryForgeEvents {
     static void register() {
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onSwapHands);
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onPlayerTick);
+        MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onItemTossed);
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onRightClickBlock);
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onLivingHurt);
     }
@@ -56,7 +59,14 @@ final class InventoryForgeEvents {
         if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) {
             LockedSlotOverflow.tick(player);
             PackEffects.tick(player);
+            HandRefill.tick(player);
             AchievementChecks.checkPockets(player);
+        }
+    }
+
+    private static void onItemTossed(ItemTossEvent event) {
+        if (event.getPlayer() instanceof ServerPlayer player) {
+            HandRefill.onItemTossed(player);
         }
     }
 }

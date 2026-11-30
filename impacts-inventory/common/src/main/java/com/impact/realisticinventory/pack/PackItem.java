@@ -20,10 +20,13 @@ import java.util.List;
 /**
  * A pack (see {@link PackKind}). Its contents live in its own NBT ({@code Items}, like a shulker box), so it keeps
  * everything when dropped, moved or placed; the Ender Pack holds nothing and opens its wearer's Ender Chest. Every pack
- * dyes like leather armor and stacks to 1.
+ * dyes like leather armor, stacks to 1 and shows how full it is in a bar under its icon.
  */
 public final class PackItem extends Item implements DyeableLeatherItem {
     private static final int MAXIMUM_STACK_SIZE = 1;
+    // Like a bundle's: the bar's full width in pixels, and its color.
+    private static final float FULL_BAR = 13.0F;
+    private static final int BAR_COLOR = 0x6666FF;
     // Where vanilla's DyeableLeatherItem keeps the dye.
     private static final String DISPLAY_KEY = "display";
     private static final String COLOR_KEY = "color";
@@ -50,6 +53,23 @@ public final class PackItem extends Item implements DyeableLeatherItem {
     public int getColor(ItemStack stack) {
         CompoundTag display = stack.getTagElement(DISPLAY_KEY);
         return display != null && display.contains(COLOR_KEY, Tag.TAG_ANY_NUMERIC) ? display.getInt(COLOR_KEY) : kind.defaultColor();
+    }
+
+    /** A bar under the icon shows how full the pack is (its used slots), like a bundle's. The Ender Pack holds nothing itself. */
+    @Override
+    public boolean isBarVisible(ItemStack stack) {
+        return kind.slotCount() > 0 && !PackContents.stacksIn(stack).isEmpty();
+    }
+
+    @Override
+    public int getBarWidth(ItemStack stack) {
+        float fullness = Math.min(1.0F, (float) PackContents.stacksIn(stack).size() / Math.max(1, kind.slotCount()));
+        return Math.round(FULL_BAR * fullness);
+    }
+
+    @Override
+    public int getBarColor(ItemStack stack) {
+        return BAR_COLOR;
     }
 
     @Override

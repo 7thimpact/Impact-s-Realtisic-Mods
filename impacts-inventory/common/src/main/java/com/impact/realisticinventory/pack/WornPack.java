@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
  * The packs a player wears, one on the back and one on the chest, and putting items into them (the back pack first).
@@ -45,6 +46,51 @@ public final class WornPack {
 
     public static int slotCount(ItemStack pack) {
         return ((PackItem) pack.getItem()).kind().slotCount();
+    }
+
+    /**
+     * Takes out the first stack the test accepts from the worn packs (the back one first), writing the pack back, or
+     * nothing. Server side.
+     */
+    public static Optional<ItemStack> takeFirstMatching(Player player, Predicate<ItemStack> test) {
+        if (!arePacksEnabled() || player.level().isClientSide()) {
+            return Optional.empty();
+        }
+        for (WornOn place : WornOn.values()) {
+            Optional<ItemStack> taken = of(player, place).flatMap(pack -> takeFirstMatchingFrom(player, pack, test));
+            if (taken.isPresent()) {
+                return taken;
+            }
+        }
+        return Optional.empty();
+    }
+
+    // An open pack screen holds the live slots, so it's changed through them; otherwise the pack's NBT is (handing out
+    // anything beyond a shrunken size, as every write does).
+    private static Optional<ItemStack> takeFirstMatchingFrom(Player player, ItemStack pack, Predicate<ItemStack> test) {
+        Optional<PackContainer> openContainer = PackContainer.openFor(pack);
+        if (openContainer.isPresent()) {
+            Optional<ItemStack> taken = takeFrom(openContainer.get().slots(), test);
+            taken.ifPresent(stack -> openContainer.get().setChanged());
+            return taken;
+        }
+        List<ItemStack> itemsBeyondSize = new ArrayList<>();
+        NonNullList<ItemStack> slots = PackContents.read(pack, slotCount(pack), itemsBeyondSize);
+        Optional<ItemStack> taken = takeFrom(slots, test);
+        if (taken.isPresent()) {
+            PackContents.write(pack, slots);
+            PackOverflow.handOut(player, itemsBeyondSize);
+        }
+        return taken;
+    }
+
+    private static Optional<ItemStack> takeFrom(NonNullList<ItemStack> slots, Predicate<ItemStack> test) {
+        for (int slotIndex = 0; slotIndex < slots.size(); slotIndex++) {
+            if (!slots.get(slotIndex).isEmpty() && test.test(slots.get(slotIndex))) {
+                return Optional.of(slots.set(slotIndex, ItemStack.EMPTY));
+            }
+        }
+        return Optional.empty();
     }
 
     /** Adds the stack onto matching stacks already in the worn packs (the back one first). Returns how many items moved. */

@@ -56,10 +56,13 @@ public final class InventoryServerConfig {
         private static final int MAXIMUM_SWAP_COOLDOWN_TICKS = 200;
 
         public final ConfigValue<Integer> swapCooldownTicks;
+        public final ConfigValue<Boolean> isAutoRefillOn;
 
         private HotbarSettings(ConfigSpecBuilder builder) {
             swapCooldownTicks = builder.defineInteger("swapCooldownTicks", 0, 0, MAXIMUM_SWAP_COOLDOWN_TICKS,
                     "Ticks after swapping hands before the new main-hand item can attack or be used.");
+            isAutoRefillOn = builder.defineBoolean("autoRefill", true,
+                    "When a hand's stack runs out (the last block placed, food eaten, a tool broken), the same item from the pockets, then a worn pack, takes its place.");
         }
     }
 
