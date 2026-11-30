@@ -183,7 +183,7 @@ Quality-of-life features while the user can't playtest.
 - [x] Vitality tooltips: thirst and Hydration per food and drink, warming and cooling foods, armor warmth and cooling
 - [x] Inventory: a fullness bar on packs, and the hands refilling from the pockets and packs when a stack runs out
 - [x] JEI's + button for tool-crafting recipes and Crafting's tables, which also become JEI catalysts
-- [ ] Inventory's JEI pages for packs and the hands and pockets
+- [x] Inventory's JEI pages for the packs
 
 ## playerAnimator and Curios review (Nov 2026)
 

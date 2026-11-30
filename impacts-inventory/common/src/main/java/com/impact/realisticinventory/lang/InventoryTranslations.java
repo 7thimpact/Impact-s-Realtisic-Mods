@@ -40,6 +40,11 @@ public final class InventoryTranslations {
     public static final String MOVED_TO_CHEST = "message.impactsinventory.moved_to_chest";
     public static final String MOVED_TO_GROUND = "message.impactsinventory.moved_to_ground";
 
+    public static final String JEI_PACKS_INFO = "jei.impactsinventory.info.packs";
+    public static final String JEI_ENDER_PACK_INFO = "jei.impactsinventory.info.ender_pack";
+    public static final String JEI_NETHERITE_PACK_INFO = "jei.impactsinventory.info.netherite_pack";
+    public static final String JEI_FRAME_PACK_INFO = "jei.impactsinventory.info.frame_pack";
+
     public static final Map<String, String> ENGLISH = englishText();
 
     private InventoryTranslations() {
@@ -73,6 +78,14 @@ public final class InventoryTranslations {
         english.put(ENDER_PACK_TOOLTIP, "Opens your Ender Chest");
         english.put(PACK_HINT_TOOLTIP, "Right-click to wear, sneak-right-click a block to set down");
         english.put(CHEST_PACK_HINT_TOOLTIP, "Sneak-right-click the air to wear on your chest");
+        english.put(JEI_PACKS_INFO, "Packs carry more than your nine pockets. Right-click to wear one on your back, or sneak-right-click the air "
+                + "to wear one on your chest: one of each. B opens the pack on your back and N the one on your chest, as do the buttons beside your "
+                + "main hand in the inventory. Once your hands and pockets are full, what you pick up goes into your packs, and an emptied hand "
+                + "refills from them. Sneak-right-click a block to set a pack down, and sneak-right-click it with an empty hand to take it back. "
+                + "Each pack upgrades into the next and keeps its contents and dye.");
+        english.put(JEI_ENDER_PACK_INFO, "Opens your Ender Chest wherever you are, worn or set down. It holds nothing itself, so pickups never go into it.");
+        english.put(JEI_NETHERITE_PACK_INFO, "Survives fire and lava like netherite gear: dropped in lava when you die, it can still be fished out.");
+        english.put(JEI_FRAME_PACK_INFO, "Its frame slows your walking while worn. The Explorer's Pack, its upgrade, doesn't.");
         english.put(FIRST_JOIN, "Impact's Realistic Inventory: you now carry two hands and nine pockets. The other inventory slots are locked.");
         english.put(SLOTS_LOCKED, "Survival mode: you carry two hands and nine pockets again.");
         english.put(MOVED_TO_POCKETS, "Items from the locked slots went into your pockets.");
