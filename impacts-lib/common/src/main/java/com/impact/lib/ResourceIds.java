@@ -41,6 +41,12 @@ public final class ResourceIds {
         return BuiltInRegistries.ITEM.getOptional(itemId).filter(item -> item != Items.AIR);
     }
 
+    /** Every registered item. */
+    @SuppressWarnings("deprecation")
+    public static List<Item> allItems() {
+        return BuiltInRegistries.ITEM.stream().filter(item -> item != Items.AIR).toList();
+    }
+
     /** Every item a mod registered, by its namespace. */
     @SuppressWarnings("deprecation")
     public static List<Item> itemsOf(String namespace) {

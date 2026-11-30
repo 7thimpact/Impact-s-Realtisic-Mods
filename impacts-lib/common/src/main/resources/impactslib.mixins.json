@@ -10,7 +10,8 @@
     "ItemStackWearMixin",
     "PlayerAttachmentsMixin",
     "ServerPlayerAttachmentsMixin",
-    "ServerPlayerSpawnProtectionAccessor"
+    "ServerPlayerSpawnProtectionAccessor",
+    "SmithingTransformRecipeAccessor"
   ],
   "client": [
     "client.HumanoidModelHoldMotionMixin",

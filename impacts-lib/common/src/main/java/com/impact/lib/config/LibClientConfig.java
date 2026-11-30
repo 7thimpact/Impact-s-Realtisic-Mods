@@ -72,11 +72,13 @@ public final class LibClientConfig {
     public static final class TemperatureDisplaySettings {
         public final ConfigValue<TemperatureUnit> units;
         public final ConfigValue<Boolean> isHeldReadingShown;
+        public final ConfigValue<Boolean> isWeightTooltipShown;
 
         private TemperatureDisplaySettings(ConfigSpecBuilder builder) {
             units = builder.defineEnum("units", TemperatureUnit.FAHRENHEIT, "Units of every Thermometer reading: FAHRENHEIT or CELSIUS.");
             isHeldReadingShown = builder.defineBoolean("heldItemReading", true,
                     "With a Thermometer in the off hand, show the temperature of the item in the main hand next to the hotbar.");
+            isWeightTooltipShown = builder.defineBoolean("weightTooltip", false, "Show each item's weight on its tooltip (off by default, for immersion).");
         }
     }
 }

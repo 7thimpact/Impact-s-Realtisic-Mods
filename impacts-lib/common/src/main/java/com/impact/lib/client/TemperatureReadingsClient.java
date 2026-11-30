@@ -3,11 +3,14 @@ package com.impact.lib.client;
 import com.impact.lib.config.LibClientConfig;
 import com.impact.lib.hud.HudBounds;
 import com.impact.lib.hud.HudLayout;
+import com.impact.lib.lang.LibTranslations;
 import com.impact.lib.temperature.ContainerTemperatureHooks;
 import com.impact.lib.temperature.ItemTemperatures;
 import com.impact.lib.temperature.TemperatureReadings;
 import com.impact.lib.temperature.TemperatureUnit;
 import com.impact.lib.temperature.TemperatureWord;
+import com.impact.lib.weight.ItemWeights;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,6 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
@@ -124,11 +128,15 @@ public final class TemperatureReadingsClient {
         graphics.drawString(font, text, hotbar.left() + hotbar.width() + HOTBAR_GAP, top, TEXT_COLOR, true);
     }
 
-    /** The temperature word an item with its own temperature shows on its tooltip. */
+    /** The temperature word an item with its own temperature shows on its tooltip, and its weight if the client config asks. */
     public static void appendTooltip(ItemStack stack, List<Component> tooltip) {
         OptionalInt fahrenheit = ItemTemperatures.get(stack);
         if (fahrenheit.isPresent()) {
-            tooltip.add(1, TemperatureWord.of(fahrenheit.getAsInt()).text());
+            tooltip.add(Math.min(1, tooltip.size()), TemperatureWord.of(fahrenheit.getAsInt()).text());
+        }
+        if (LibClientConfig.get().temperature.isWeightTooltipShown.get() && !stack.isEmpty()) {
+            String weight = String.format(Locale.ROOT, "%.2f", ItemWeights.of(stack));
+            tooltip.add(Component.translatable(LibTranslations.WEIGHT_TOOLTIP, weight).withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 

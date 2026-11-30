@@ -18,6 +18,7 @@ import com.impact.lib.fuel.FuelRegistry;
 import com.impact.lib.hold.WorkMotions;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.lib.network.LibNetwork;
+import com.impact.lib.weight.ItemWeights;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.crafting.CraftingHelper;
@@ -89,13 +90,18 @@ public final class ImpactsLibForge {
     private static void onServerStarted(ServerStartedEvent event) {
         CompostRegistry.applyAll();
         RecipeChecks.runAndLog(event.getServer());
+        ItemWeights.recompute(event.getServer());
     }
 
-    /** ...and after every /reload (the sync without a player is the one sent to everyone). */
+    /** ...and after every /reload (the sync without a player is the one sent to everyone), with the item weights. */
     private static void onDatapackSync(OnDatapackSyncEvent event) {
         if (event.getPlayer() == null) {
             RecipeChecks.runAndLog(event.getPlayerList().getServer());
+            ItemWeights.recompute(event.getPlayerList().getServer());
+            return;
         }
+        // A joining player gets the weight table worked out at start.
+        ItemWeights.sendTo(event.getPlayer());
     }
 
     /** Impact items burn for the time Lib's fuel registry decides; anything it doesn't know is left to others. */

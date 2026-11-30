@@ -30,7 +30,8 @@ public final class ImpactsCommands {
                 .then(ConfigCommand.build())
                 .then(DumpCommand.build())
                 .then(RecipeCheckCommands.audit())
-                .then(RecipeCheckCommands.conflicts());
+                .then(RecipeCheckCommands.conflicts())
+                .then(WeightCommand.build());
         MOD_SUBCOMMANDS.forEach(subcommand -> root.then(subcommand.get()));
         dispatcher.register(root);
     }

@@ -21,6 +21,7 @@ import com.impact.lib.network.LibNetwork;
 import com.impact.lib.network.NetworkChannel;
 import com.impact.lib.platform.LoaderPlatform;
 import com.impact.lib.temperature.TemperatureReadings;
+import com.impact.lib.weight.ItemWeights;
 
 import java.nio.file.Path;
 
@@ -44,6 +45,7 @@ public final class LibStartup {
         NetworkChannel libChannel = LibNetwork.create();
         WorkMotions.register(libChannel);
         TemperatureReadings.register(libChannel);
+        ItemWeights.register(libChannel);
         ToolCrafting.register();
         Grinding.register();
         PlayerAttachments.register(ImpactsCounters.COUNTERS);

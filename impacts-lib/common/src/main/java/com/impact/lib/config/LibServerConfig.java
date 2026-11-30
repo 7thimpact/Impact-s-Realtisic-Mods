@@ -17,6 +17,8 @@ public final class LibServerConfig {
     public final GrinderSettings grinder;
     /** temperature.*: item and container temperatures shared by every Impact mod. */
     public final TemperatureSettings temperature;
+    /** weights.*: item weights, worked out from recipes, for Inventory's encumbrance. */
+    public final WeightSettings weights;
     public final ConfigFile file;
 
     private LibServerConfig(ConfigSpecBuilder builder) {
@@ -28,6 +30,9 @@ public final class LibServerConfig {
         builder.popSection();
         builder.pushSection("temperature", "Temperatures of items and containers, shared by every Impact mod. All in °F.");
         temperature = new TemperatureSettings(builder);
+        builder.popSection();
+        builder.pushSection("weights", "Item weights. Crafted items weigh what their ingredients weigh, so only raw items need numbers.");
+        weights = new WeightSettings(builder);
         builder.popSection();
         file = builder.register();
     }
@@ -132,6 +137,23 @@ public final class LibServerConfig {
                     List.of("minecraft:ice=28", "minecraft:packed_ice=20", "minecraft:blue_ice=5", "minecraft:snow_block=30", "minecraft:snowball=31",
                             "impactsfood:ice_cubes=26"),
                     "Items that chill the container they're in, as item=°F: the container is never warmer than its coldest coolant.");
+        }
+    }
+
+    public static final class WeightSettings {
+        private static final double MAXIMUM_WEIGHT = 10000.0;
+
+        public final ConfigValue<Double> blockStackWeight;
+        public final ConfigValue<Double> itemStackWeight;
+        public final ConfigValue<List<String>> overrides;
+
+        private WeightSettings(ConfigSpecBuilder builder) {
+            blockStackWeight = builder.defineDouble("blockStackWeight", 3.0, 0.0, MAXIMUM_WEIGHT,
+                    "What a full stack of a raw block (one no recipe makes: dirt, logs, stone) weighs. One block weighs this divided by its stack size.");
+            itemStackWeight = builder.defineDouble("itemStackWeight", 1.0, 0.0, MAXIMUM_WEIGHT,
+                    "What a full stack of a raw item (raw ores, mob drops, crops) weighs. An item that stacks to 1 weighs all of it.");
+            overrides = builder.defineStringList("overrides", List.of(),
+                    "Weights of single items, as item=weight. Example: [\"minecraft:iron_ingot=0.1\"]. Everything crafted from an overridden item follows it.");
         }
     }
 }

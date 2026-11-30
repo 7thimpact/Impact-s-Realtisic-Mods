@@ -49,6 +49,9 @@ public final class LibTranslations {
     public static final String WOODEN_GRINDING_STICK = "item.impactslib.wooden_grinding_stick";
     public static final String STONE_GRINDING_STICK = "item.impactslib.stone_grinding_stick";
 
+    public static final String WEIGHT_HELD = "commands.impactslib.weight.held";
+    public static final String WEIGHT_NOTHING_HELD = "commands.impactslib.weight.nothing_held";
+    public static final String WEIGHT_TOOLTIP = "tooltip.impactslib.weight";
     public static final String THERMOMETER_ATTACHED = "message.impactslib.thermometer_attached";
     public static final String THERMOMETER_ALREADY_ATTACHED = "message.impactslib.thermometer_already_attached";
 
@@ -60,6 +63,9 @@ public final class LibTranslations {
     private static Map<String, String> englishText() {
         Map<String, String> english = new LinkedHashMap<>();
         english.put(WHY_AM_I_HERE_TITLE, "Why am I here?");
+        english.put(WEIGHT_HELD, "%s weighs %s each, %s for the stack (from %s)");
+        english.put(WEIGHT_NOTHING_HELD, "Hold an item to see its weight");
+        english.put(WEIGHT_TOOLTIP, "Weight: %s");
         english.put(THERMOMETER_ATTACHED, "Thermometer attached: look at the container for its temperature");
         english.put(THERMOMETER_ALREADY_ATTACHED, "A Thermometer is already attached here");
         english.put(TemperatureWord.FREEZING.translationKey(), "Freezing");
