@@ -66,15 +66,26 @@ public final class BodyTemperature {
 
     /** A drink or food that cools or warms right away: Cold Water and melon −15, soups +15 (from {@code temperature.foodTemperatures}). */
     public static void onConsumed(ServerPlayer player, ItemStack consumed) {
-        OptionalDouble change = TaggedEntries.findNumber(VitalityServerConfig.get().temperature.foodTemperatures.get(),
-                ResourceIds.itemId(consumed.getItem())::equals, tagId -> consumed.is(TagKey.create(Registries.ITEM, tagId)));
-        if (change.isEmpty() || consumed.isEmpty()) {
+        OptionalDouble change = foodTemperatureChange(consumed);
+        if (change.isEmpty()) {
             return;
         }
         TemperatureState temperature = VitalityState.of(player).temperature;
         temperature.setBody(temperature.body() + (float) change.getAsDouble());
         LOG.debug(VitalityLogCategories.FOOD, "food temperature", "player", player.getScoreboardName(),
                 "item", ResourceIds.itemId(consumed.getItem()), "change", change.getAsDouble(), "body", temperature.body());
+    }
+
+    /**
+     * How much eating or drinking the item changes body temperature right away ({@code temperature.foodTemperatures}),
+     * if at all. Both sides read it: the server when it's consumed, the client for its tooltip.
+     */
+    public static OptionalDouble foodTemperatureChange(ItemStack consumed) {
+        if (consumed.isEmpty()) {
+            return OptionalDouble.empty();
+        }
+        return TaggedEntries.findNumber(VitalityServerConfig.get().temperature.foodTemperatures.get(),
+                ResourceIds.itemId(consumed.getItem())::equals, tagId -> consumed.is(TagKey.create(Registries.ITEM, tagId)));
     }
 
     private static void applyEffects(ServerPlayer player, BodyState state) {

@@ -6,6 +6,7 @@ import com.impact.realisticvitality.player.VitalityState;
 import com.impact.realisticvitality.registry.VitalityItems;
 import com.impact.realisticvitality.registry.VitalityTags;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -38,6 +39,11 @@ public final class Insulations {
             total = total.plus(new Insulation(0.0, settings.wetCooling.get()));
         }
         return total;
+    }
+
+    /** An armor piece as it would count when worn in its own slot (for its tooltip). */
+    public static Insulation ofArmorPiece(ItemStack piece) {
+        return ofPiece(piece, Mob.getEquipmentSlotForItem(piece));
     }
 
     /** One worn piece: its material's insulation, plus its lining's. */

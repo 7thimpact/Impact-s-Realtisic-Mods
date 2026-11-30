@@ -43,6 +43,12 @@ public final class VitalityTranslations {
     public static final String STRAW_HAT_TOOLTIP = "tooltip.impactsvitality.straw_hat";
     public static final String THERMOMETER_TOOLTIP = "tooltip.impactsvitality.thermometer";
     public static final String THERMOMETER_CHARM_TOOLTIP = "tooltip.impactsvitality.thermometer_charm";
+    public static final String THIRST_VALUE_TOOLTIP = "tooltip.impactsvitality.thirst_value";
+    public static final String THIRST_AND_HYDRATION_TOOLTIP = "tooltip.impactsvitality.thirst_and_hydration";
+    public static final String WARMS_TOOLTIP = "tooltip.impactsvitality.warms";
+    public static final String COOLS_TOOLTIP = "tooltip.impactsvitality.cools";
+    public static final String WARMTH_TOOLTIP = "tooltip.impactsvitality.warmth";
+    public static final String COOLING_TOOLTIP = "tooltip.impactsvitality.cooling";
     public static final String BOTTLED_AIR_TOOLTIP = "tooltip.impactsvitality.bottled_air";
     private static final String SUBTITLE_PREFIX = "subtitles.impactsvitality.";
     private static final String JEI_INFO_PREFIX = "jei.impactsvitality.info.";
@@ -210,6 +216,12 @@ public final class VitalityTranslations {
         english.put(STRAW_HAT_TOOLTIP, "Shade: cooler in the sun");
         english.put(THERMOMETER_TOOLTIP, "Carry it to see the temperature");
         english.put(THERMOMETER_CHARM_TOOLTIP, "Works from a charm slot too");
+        english.put(THIRST_VALUE_TOOLTIP, "%s Thirst");
+        english.put(THIRST_AND_HYDRATION_TOOLTIP, "%s Thirst, %s Hydration");
+        english.put(WARMS_TOOLTIP, "Warms you up (%s)");
+        english.put(COOLS_TOOLTIP, "Cools you down (%s)");
+        english.put(WARMTH_TOOLTIP, "%s Warmth");
+        english.put(COOLING_TOOLTIP, "%s Cooling");
         english.put(BOTTLED_AIR_TOOLTIP, "Breathe it in for 5 bubbles");
         SUBTITLES.forEach((soundPath, text) -> english.put(subtitle(soundPath), text));
         JEI_PAGES.forEach((page, text) -> english.put(jeiInfo(page), text));
