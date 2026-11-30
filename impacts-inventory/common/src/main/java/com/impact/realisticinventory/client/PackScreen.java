@@ -12,11 +12,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
-/** The open pack: its slots in 3 by 3 grids above the pockets and hands. B or N (or the inventory key) closes it. */
+/** The open pack: its slots in 3 by 3 grids above the pockets and hands, with a sort button. B or N (or the inventory key) closes it. */
 public final class PackScreen extends AbstractContainerScreen<PackMenu> {
     private static final int LABEL_ABOVE_POCKETS = 11;
     private static final int LABEL_COLOR = 0x404040;
     private static final int MAIN_HAND_AFTER_POCKETS = InventoryLayout.POCKET_COUNT;
+    // The sort button sits at the top right, level with the title.
+    private static final int SORT_BUTTON_RIGHT_MARGIN = 7;
+    private static final int SORT_BUTTON_TOP = 4;
     private static final ImpactsLog LOG = ImpactsLog.of(InventoryMod.MOD_ID);
 
     public PackScreen(PackMenu menu, Inventory playerInventory, Component title) {
@@ -30,6 +33,7 @@ public final class PackScreen extends AbstractContainerScreen<PackMenu> {
     @Override
     protected void init() {
         super.init();
+        addRenderableWidget(new SortPackButton(leftPos + imageWidth - SORT_BUTTON_RIGHT_MARGIN - SortPackButton.WIDTH, topPos + SORT_BUTTON_TOP));
         LOG.debug(InventoryLogCategories.SCREEN, "pack screen opened", "slots", menu.packSlotCount());
     }
 

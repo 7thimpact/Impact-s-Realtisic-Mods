@@ -9,6 +9,7 @@ import com.impact.realisticinventory.inventory.InventoryLayout;
 import com.impact.realisticinventory.pack.InventoryItems;
 import com.impact.realisticinventory.pack.PackContents;
 import com.impact.realisticinventory.pack.PackKind;
+import com.impact.realisticinventory.pack.PackSorting;
 import com.impact.realisticinventory.pack.WornOn;
 import com.impact.realisticinventory.pack.WornSlots;
 import net.minecraft.core.NonNullList;
@@ -16,6 +17,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -24,7 +26,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.function.Consumer;
 
-/** QoL: a hand whose stack is used up refills from the pockets, then a worn pack (dropped or moved stacks don't), and packs show how full they are. */
+/** QoL: a hand whose stack is used up refills from the pockets, then a worn pack (dropped or moved stacks don't); packs show how full they are and sort. */
 @GameTestHolder(InventoryMod.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class InventoryRefillGameTests {
@@ -129,6 +131,22 @@ public final class InventoryRefillGameTests {
         helper.assertTrue(backpack.getBarWidth() == Math.round(13.0F * 3 / 9), "A third-full backpack fills a third of the bar");
         helper.assertFalse(new ItemStack(InventoryItems.pack(PackKind.ENDER_PACK)).isBarVisible(),
                 "The Ender Pack holds nothing itself, so it shows no bar");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
+    public static void sortingMergesAndOrdersAPack(GameTestHelper helper) {
+        SimpleContainer pack = new SimpleContainer(9);
+        pack.setItem(1, new ItemStack(Items.TORCH, 10));
+        pack.setItem(3, new ItemStack(Items.APPLE, 2));
+        pack.setItem(5, new ItemStack(Items.TORCH, 60));
+        pack.setItem(8, new ItemStack(Items.APPLE, 3));
+        int stacksBefore = PackSorting.sort(pack);
+        helper.assertTrue(stacksBefore == 4, "The pack held four stacks");
+        helper.assertTrue(pack.getItem(0).is(Items.APPLE) && pack.getItem(0).getCount() == 5, "The apples merge into the first slot");
+        helper.assertTrue(pack.getItem(1).is(Items.TORCH) && pack.getItem(1).getCount() == 64, "The torches fill a stack");
+        helper.assertTrue(pack.getItem(2).is(Items.TORCH) && pack.getItem(2).getCount() == 6, "and the rest sits right after it");
+        helper.assertTrue(pack.getItem(3).isEmpty() && pack.getItem(8).isEmpty(), "leaving the other slots empty");
         helper.succeed();
     }
 

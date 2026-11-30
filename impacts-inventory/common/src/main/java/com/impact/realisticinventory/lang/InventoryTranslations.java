@@ -18,6 +18,7 @@ public final class InventoryTranslations {
     public static final String OPEN_PACK_BUTTON = "button.impactsinventory.open_pack";
     public static final String OPEN_CHEST_PACK_KEY = "key.impactsinventory.open_chest_pack";
     public static final String OPEN_CHEST_PACK_BUTTON = "button.impactsinventory.open_chest_pack";
+    public static final String SORT_PACK_BUTTON = "button.impactsinventory.sort_pack";
     public static final String CHEST_PACK_HINT_TOOLTIP = "tooltip.impactsinventory.chest_pack_hint";
     public static final String SATCHEL = "item.impactsinventory.satchel";
     public static final String BACKPACK = "item.impactsinventory.backpack";
@@ -61,6 +62,7 @@ public final class InventoryTranslations {
         english.put(OPEN_PACK_BUTTON, "Open back pack (%s)");
         english.put(OPEN_CHEST_PACK_KEY, "Open Chest Pack");
         english.put(OPEN_CHEST_PACK_BUTTON, "Open chest pack (%s)");
+        english.put(SORT_PACK_BUTTON, "Sort the pack");
         english.put(CREATIVE_TAB, "Impact's Realistic Inventory");
         english.put(SATCHEL, "Satchel");
         english.put(BACKPACK, "Backpack");

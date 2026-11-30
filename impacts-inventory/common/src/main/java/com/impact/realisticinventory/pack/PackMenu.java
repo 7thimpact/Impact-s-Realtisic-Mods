@@ -40,6 +40,11 @@ public final class PackMenu extends AbstractContainerMenu {
         return layout;
     }
 
+    /** The pack's own slots (a worn pack's, or a placed pack's), for the sort button. */
+    Container packContainer() {
+        return packContainer;
+    }
+
     @Override
     public boolean stillValid(Player player) {
         return packContainer.stillValid(player);

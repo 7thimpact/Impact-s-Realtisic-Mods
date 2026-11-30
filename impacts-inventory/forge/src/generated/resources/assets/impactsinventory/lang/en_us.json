@@ -35,6 +35,7 @@
   "block.impactsinventory.placed_pack": "Placed Pack",
   "button.impactsinventory.open_chest_pack": "Open chest pack (%s)",
   "button.impactsinventory.open_pack": "Open back pack (%s)",
+  "button.impactsinventory.sort_pack": "Sort the pack",
   "item.impactsinventory.backpack": "Backpack",
   "item.impactsinventory.ender_pack": "Ender Pack",
   "item.impactsinventory.expedition_pack": "Expedition Pack",
