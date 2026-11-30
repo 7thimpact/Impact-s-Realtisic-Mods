@@ -35,6 +35,7 @@ public final class CraftingTranslations {
     public static final String CREATIVE_TAB = CreativeTabs.titleKey(CraftingMod.MOD_ID);
     /** Minecraft names a tab after its root; this key is for tools that list tabs by mod. */
     public static final String ADVANCEMENT_TAB = "advancements." + CraftingMod.MOD_ID + ".tab";
+    public static final String TABLE_USES_LEFT = "container." + CraftingMod.MOD_ID + ".uses_left";
     public static final String JEI_HAMMERING = jeiKey("hammering");
     public static final String JEI_DYE_VAT = jeiKey("dye_vat");
     public static final String JEI_HOLD_TIME = jeiKey("hold_time");
@@ -67,6 +68,7 @@ public final class CraftingTranslations {
         Map<String, String> english = new LinkedHashMap<>();
         english.put(CREATIVE_TAB, "Impact's Realistic Crafting");
         english.put(ADVANCEMENT_TAB, "Realistic Crafting");
+        english.put(TABLE_USES_LEFT, "%s uses left");
         for (PebbleKind kind : PebbleKind.values()) {
             english.put(ITEM_KEY_PREFIX + kind.itemPath, titleCase(kind.itemPath));
             english.put(BLOCK_KEY_PREFIX + kind.blockPath, kind == PebbleKind.STONE ? "Loose Pebbles" : "Loose " + titleCase(kind.itemPath) + "s");

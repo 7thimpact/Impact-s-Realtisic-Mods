@@ -6,10 +6,12 @@ import com.impact.realisticcrafting.client.CraftingArrows;
 import com.impact.realisticcrafting.client.CraftingTooltips;
 import com.impact.realisticcrafting.client.DyeVatColors;
 import com.impact.realisticcrafting.client.RefusedCraftHint;
+import com.impact.realisticcrafting.client.TableUsesLabel;
 import com.impact.realisticcrafting.client.WoodTints;
 import com.impact.realisticcrafting.item.SheetItem;
 import com.impact.realisticcrafting.item.WoodPart;
 import com.impact.realisticcrafting.menu.CraftingMenus;
+import com.impact.realisticcrafting.menu.TieredCraftingMenu;
 import com.impact.realisticcrafting.recipe.Hammering;
 import com.impact.realisticcrafting.registry.CraftingBlocks;
 import com.impact.realisticcrafting.registry.CraftingItems;
@@ -78,9 +80,12 @@ public final class CraftingForgeClient {
                 CraftingArrows.renderArrow(event.getGuiGraphics(), screen, screen.getGuiLeft(), screen.getGuiTop(), progress));
     }
 
-    // The faded cover goes over the output's item, which is drawn after the background.
+    // The faded cover goes over the output's item, which is drawn after the background; a Makeshift Table also says its uses left.
     private static void onContainerForeground(ContainerScreenEvent.Render.Foreground event) {
         AbstractContainerScreen<?> screen = event.getContainerScreen();
+        if (screen.getMenu() instanceof TieredCraftingMenu tableMenu) {
+            TableUsesLabel.render(event.getGuiGraphics(), screen.getMinecraft().font, tableMenu, screen.getXSize());
+        }
         if (screen instanceof DrawsOwnCraftingProgress) {
             return;
         }
