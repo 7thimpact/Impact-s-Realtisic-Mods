@@ -334,3 +334,30 @@ HoldToUse.register(ModItems.IRON_HAMMER.get(), new HammeringAction());     // on
 Lib's plugin (`impactslib:jei`) shows every `tool_crafting` and `grinding` recipe in two shared categories. Mods add catalysts to them through `LibJeiRecipeTypes.TOOL_CRAFTING` and `LibJeiRecipeTypes.GRINDING` in their own JEI plugins. A mod that has JEI pages sets `mod_uses_jei=true` in its `gradle.properties` (compile-only API); `mod_runs_with_jei=true` also loads JEI in its runs.
 
 JEI's + button works on the Tool Crafting page for the Crafting Table and the player's 2x2 grid: the shape's ingredients go in their places and each tool in a free grid slot (a gap in the shape counts), from `ToolCraftingGridLayout.gridIndexes(recipe, width, height)` in common code. A mod with its own crafting menu registers it with `ToolCraftingTransferInfo.forGrid(menuClass, Optional.of(menuType), new ToolCraftingTransferInfo.Grid(firstGridSlot, width, height, firstPlayerSlot, 36))` in its JEI plugin's `registerRecipeTransferHandlers` (Crafting does, for its Makeshift Tables).
+
+## Item and container temperatures (`com.impact.lib.temperature`)
+
+- `ItemTemperatures`: a stack's own temperature, whole °F under `impactslib:temperature`. `get`, `set`, `clear`, `of(stack, surroundings)`. Items without one are at their surroundings. `exchange(stack, surroundings, elapsedTicks, speedup, rounding)` moves a stack toward its surroundings (`temperature.itemCoolingSeconds`; a bigger gap changes faster) and returns the stack to keep. `roundingFor(gameTime)` gives the tick's shared rounding threshold, so equal stacks keep stacking.
+- `registerChange(item, change)`: what an item turns into at a temperature (a bowl of water freezing, ice cubes melting). `needsUpdate(stack)`: only stacks with a temperature or a change are updated.
+- `#impactslib:takes_temperature`: foods and drinks that keep a cold or hot container's temperature when they come out. Food and Vitality fill it.
+- `Surroundings`: `airAt(level, pos)` (Lib's simple model, or the one a mod registers with `useAmbientProvider`; Vitality does), `waterAt(level, pos)`.
+- Carried items, items on the ground (faster in water) and container contents update. Pack contents are insulated.
+- `ContainerTemperatures` (per-level saved data): `temperatureOf(level, pos, container)` is the air there, never warmer than the container's coldest coolant (`temperature.coolants`). Contents catch up when the container is opened or closed. `addTimeListener(ContainerTimeListener)` hears the elapsed time (Food spoils food and melts ice cubes with it).
+- `#impactslib:thermometers`: sneak-right-click a container to attach one (exact readings when looking at it and in its screen; it drops when the container is broken). In the off hand, it shows the main-hand item's temperature next to the hotbar.
+- `TemperatureWord`: Freezing, Cold, Average, Warm, Hot (`temperature.freezingBelow`, `coldBelow`, `warmAbove`, `hotAbove`). Items with their own temperature show the word on their tooltip.
+- Units: Lib's client config `temperature.units` (°F or °C), `TemperatureUnit.format`.
+
+## Item weights (`com.impact.lib.weight`)
+
+- `ItemWeights.of(stack)` (one item's weight × count), `weightOf(item)` (weight and `WeightSource`: OVERRIDE, RECIPE, RAW).
+- Worked out by `WeightCalculator` on the server at start and after `/reload`, and sent to clients. A crafted item weighs its lightest recipe's consumed ingredients divided by the result count (3 iron ingots weigh what a bucket does). Raw items weigh `weights.blockStackWeight` or `weights.itemStackWeight` divided by their stack size. `weights.overrides` (`item=weight`) flow into everything made from them.
+- `/impacts weight` shows the held item's weight and its source. Lib's client config `temperature.weightTooltip` adds a weight line to tooltips (off by default).
+
+## Gloves (`com.impact.lib.gloves`)
+
+- Leather Gloves and Work Gloves, worn in Curios's `hands` slot (Lib's data gives players the slot). `Gloves.wornGloves(player)`.
+- Only while another Impact mod is installed (Lib alone adds no gameplay): every `gloves.woodBlocksPerSplinter` blocks in `#impactslib:splintering_blocks` broken with an empty hand leave a splinter; a hold-to-use blow with a `#impactslib:rough_tools` item in either hand can splinter (`gloves.roughToolSplinterChance`); breaking or picking from `#impactslib:thorny_blocks` pricks. Worn gloves lose a use instead. Damage types `impactslib:splinter` and `impactslib:hand_thorns`.
+
+## Expandable tooltips (`com.impact.lib.client.ExpandableTooltip`)
+
+- Client only. `ExpandableTooltip.create().quote(...).text(...).section(title, text).appendTo(tooltip)`: one gray "[Hold SHIFT to show how to use]" line, or the whole text, wrapped, while Shift is held. Every Impact mod's item hints use it.

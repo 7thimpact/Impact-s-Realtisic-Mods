@@ -1,0 +1,77 @@
+package com.impact.lib.forge.gametest;
+
+import com.impact.lib.ImpactsLib;
+import com.impact.lib.forge.compat.curios.CuriosGloveSlot;
+import com.impact.lib.gametest.MockPlayers;
+import com.impact.lib.gloves.Gloves;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import top.theillusivec4.curios.api.CuriosApi;
+
+import java.util.function.Consumer;
+
+/** Gloves: bare-handed wood leaves splinters (once another Impact mod is installed), and worn gloves take them instead. */
+@GameTestHolder(ImpactsLib.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class LibGloveGameTests {
+    private static final String EMPTY_TEMPLATE = "empty";
+    private static final int WOOD_BLOCKS_PER_SPLINTER = 4;
+    private static final int FIRST_SLOT = 0;
+
+    private LibGloveGameTests() {
+    }
+
+    @GameTest(template = EMPTY_TEMPLATE)
+    public static void bareHandedWoodLeavesSplinters(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            float healthBefore = player.getHealth();
+            breakLogs(player, WOOD_BLOCKS_PER_SPLINTER - 1);
+            helper.assertTrue(player.getHealth() == healthBefore, "A few logs are fine");
+            breakLogs(player, 1);
+            boolean isHurting = !ImpactsLib.registeredImpactMods().isEmpty();
+            float expected = isHurting ? healthBefore - 1.0F : healthBefore;
+            helper.assertTrue(player.getHealth() == expected, (isHurting ? "Every 4th log leaves a splinter" : "Lib alone adds no gameplay") + ": " + player.getHealth());
+        });
+    }
+
+    @GameTest(template = EMPTY_TEMPLATE)
+    public static void wornGlovesTakeTheSplinter(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            ItemStack gloves = new ItemStack(Gloves.leatherGloves());
+            CuriosApi.getCuriosInventory(player).resolve()
+                    .flatMap(curios -> curios.getStacksHandler(CuriosGloveSlot.HANDS_SLOT_TYPE))
+                    .ifPresent(handler -> handler.getStacks().setStackInSlot(FIRST_SLOT, gloves));
+            helper.assertTrue(Gloves.wornGloves(player).is(Gloves.leatherGloves()), "Lib's data gives players Curios's hands slot for gloves");
+            float healthBefore = player.getHealth();
+            breakLogs(player, WOOD_BLOCKS_PER_SPLINTER);
+            helper.assertTrue(player.getHealth() == healthBefore, "Gloves keep the hands whole");
+            int expectedWear = ImpactsLib.registeredImpactMods().isEmpty() ? 0 : 1;
+            helper.assertTrue(Gloves.wornGloves(player).getDamageValue() == expectedWear, "and lose a use for it");
+        });
+    }
+
+    private static void breakLogs(ServerPlayer player, int count) {
+        for (int log = 0; log < count; log++) {
+            Gloves.onBlockBroken(player, Blocks.OAK_LOG.defaultBlockState());
+        }
+    }
+
+    private static void withPlayer(GameTestHelper helper, Consumer<ServerPlayer> test) {
+        ServerPlayer player = MockPlayers.joinWorld(helper.getLevel());
+        player.setGameMode(GameType.SURVIVAL);
+        MockPlayers.endSpawnProtection(player);
+        try {
+            test.accept(player);
+        } finally {
+            Gloves.forget(player);
+            MockPlayers.leaveWorld(player);
+        }
+        helper.succeed();
+    }
+}

@@ -19,6 +19,8 @@ public final class LibServerConfig {
     public final TemperatureSettings temperature;
     /** weights.*: item weights, worked out from recipes, for Inventory's encumbrance. */
     public final WeightSettings weights;
+    /** gloves.*: what working without gloves costs. */
+    public final GloveSettings gloves;
     public final ConfigFile file;
 
     private LibServerConfig(ConfigSpecBuilder builder) {
@@ -33,6 +35,9 @@ public final class LibServerConfig {
         builder.popSection();
         builder.pushSection("weights", "Item weights. Crafted items weigh what their ingredients weigh, so only raw items need numbers.");
         weights = new WeightSettings(builder);
+        builder.popSection();
+        builder.pushSection("gloves", "Working without gloves. Only while another Impact mod is installed: Lib alone adds no gameplay.");
+        gloves = new GloveSettings(builder);
         builder.popSection();
         file = builder.register();
     }
@@ -154,6 +159,29 @@ public final class LibServerConfig {
                     "What a full stack of a raw item (raw ores, mob drops, crops) weighs. An item that stacks to 1 weighs all of it.");
             overrides = builder.defineStringList("overrides", List.of(),
                     "Weights of single items, as item=weight. Example: [\"minecraft:iron_ingot=0.1\"]. Everything crafted from an overridden item follows it.");
+        }
+    }
+
+    public static final class GloveSettings {
+        public final ConfigValue<Boolean> isEnabled;
+        public final ConfigValue<Integer> woodBlocksPerSplinter;
+        public final ConfigValue<Double> splinterDamage;
+        public final ConfigValue<Double> roughToolSplinterChance;
+        public final ConfigValue<Double> thornDamage;
+        public final ConfigValue<Integer> leatherGlovesDurability;
+        public final ConfigValue<Integer> workGlovesDurability;
+
+        private GloveSettings(ConfigSpecBuilder builder) {
+            isEnabled = builder.defineBoolean("enabled", true, "Bare hands get hurt by the work below.");
+            woodBlocksPerSplinter = builder.defineInteger("woodBlocksPerSplinter", 4, 1, 1000,
+                    "Wood blocks (#impactslib:splintering_blocks) broken with an empty hand per splinter.");
+            splinterDamage = builder.defineDouble("splinterDamage", 1.0, 0.0, 100.0, "Damage of a splinter (1 is half a heart).");
+            roughToolSplinterChance = builder.defineDouble("roughToolSplinterChance", 0.1, 0.0, 1.0,
+                    "Chance of a splinter per blow of a hold-to-use action (hammering, grinding, knapping) with a rough tool (#impactslib:rough_tools) in either hand.");
+            thornDamage = builder.defineDouble("thornDamage", 1.0, 0.0, 100.0,
+                    "Damage of breaking or picking from a thorny block (#impactslib:thorny_blocks: cactus, sweet berry bushes) by hand.");
+            leatherGlovesDurability = builder.defineInteger("leatherGlovesDurability", 200, 1, 100000, "Uses Leather Gloves last (one per block or blow they protect from).");
+            workGlovesDurability = builder.defineInteger("workGlovesDurability", 500, 1, 100000, "Uses Work Gloves last.");
         }
     }
 }

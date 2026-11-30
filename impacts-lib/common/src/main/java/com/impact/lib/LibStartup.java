@@ -13,6 +13,7 @@ import com.impact.lib.dump.LibBlockDumpSection;
 import com.impact.lib.dump.LibItemDumpSection;
 import com.impact.lib.dump.LibPlayerDumpSection;
 import com.impact.lib.fuel.CompostRegistry;
+import com.impact.lib.gloves.Gloves;
 import com.impact.lib.grinding.Grinding;
 import com.impact.lib.hold.WorkMotions;
 import com.impact.lib.log.DebugLogFile;
@@ -48,6 +49,7 @@ public final class LibStartup {
         ItemWeights.register(libChannel);
         ToolCrafting.register();
         Grinding.register();
+        Gloves.register();
         PlayerAttachments.register(ImpactsCounters.COUNTERS);
         ImpactsLog.useFamilyDebugSwitch(commonConfig.isFamilyDebugOn::get);
         commonConfig.file.onLoad(LibStartup::applyDebugLogFile);

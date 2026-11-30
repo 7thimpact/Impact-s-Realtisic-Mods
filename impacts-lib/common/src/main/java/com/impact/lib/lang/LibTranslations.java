@@ -52,6 +52,18 @@ public final class LibTranslations {
     public static final String WEIGHT_HELD = "commands.impactslib.weight.held";
     public static final String WEIGHT_NOTHING_HELD = "commands.impactslib.weight.nothing_held";
     public static final String WEIGHT_TOOLTIP = "tooltip.impactslib.weight";
+    public static final String LEATHER_GLOVES = "item.impactslib.leather_gloves";
+    public static final String WORK_GLOVES = "item.impactslib.work_gloves";
+    public static final String SPLINTER_DEATH = "death.attack.impactslib.splinter";
+    public static final String HAND_THORNS_DEATH = "death.attack.impactslib.hand_thorns";
+    public static final String GLOVES_TOOLTIP = "tooltip.impactslib.gloves";
+    public static final String HOLD_SHIFT_HINT = "tooltip.impactslib.hold_shift";
+    public static final String BOWL_HOW_TO_TITLE = "tooltip.impactslib.bowl_how_to.title";
+    public static final String BOWL_HOW_TO = "tooltip.impactslib.bowl_how_to";
+    public static final String BOWL_EMPTYING_TITLE = "tooltip.impactslib.bowl_emptying.title";
+    public static final String BOWL_EMPTYING = "tooltip.impactslib.bowl_emptying";
+    public static final String STICK_HOW_TO_TITLE = "tooltip.impactslib.stick_how_to.title";
+    public static final String STICK_HOW_TO = "tooltip.impactslib.stick_how_to";
     public static final String THERMOMETER_ATTACHED = "message.impactslib.thermometer_attached";
     public static final String THERMOMETER_ALREADY_ATTACHED = "message.impactslib.thermometer_already_attached";
 
@@ -66,6 +78,18 @@ public final class LibTranslations {
         english.put(WEIGHT_HELD, "%s weighs %s each, %s for the stack (from %s)");
         english.put(WEIGHT_NOTHING_HELD, "Hold an item to see its weight");
         english.put(WEIGHT_TOOLTIP, "Weight: %s");
+        english.put(LEATHER_GLOVES, "Leather Gloves");
+        english.put(WORK_GLOVES, "Work Gloves");
+        english.put(SPLINTER_DEATH, "%1$s got one splinter too many");
+        english.put(HAND_THORNS_DEATH, "%1$s grabbed one thorn too many");
+        english.put(GLOVES_TOOLTIP, "Worn in the hands slot: protects from splinters and thorns");
+        english.put(HOLD_SHIFT_HINT, "[Hold SHIFT to show how to use]");
+        english.put(BOWL_HOW_TO_TITLE, "Loading:");
+        english.put(BOWL_HOW_TO, "Hold the bowl in your off hand and right-click with something to grind, or right-click it onto the bowl in your inventory.");
+        english.put(BOWL_EMPTYING_TITLE, "Emptying:");
+        english.put(BOWL_EMPTYING, "Sneak and right-click with an empty main hand, or right-click the bowl with an empty cursor.");
+        english.put(STICK_HOW_TO_TITLE, "Grinding:");
+        english.put(STICK_HOW_TO, "Hold the stick in your main hand and a loaded grinder bowl in your off hand, then hold right-click. Each turn grinds one item.");
         english.put(THERMOMETER_ATTACHED, "Thermometer attached: look at the container for its temperature");
         english.put(THERMOMETER_ALREADY_ATTACHED, "A Thermometer is already attached here");
         english.put(TemperatureWord.FREEZING.translationKey(), "Freezing");

@@ -2,6 +2,7 @@ package com.impact.lib.forge.datagen;
 
 import com.impact.lib.ImpactsLib;
 import com.impact.lib.ResourceIds;
+import com.impact.lib.gloves.Gloves;
 import com.impact.lib.grinding.Grinding;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Item;
@@ -23,6 +24,8 @@ final class LibItemModelProvider extends ItemModelProvider {
         flatItem(Grinding.stoneBowl(), FLAT_ITEM_PARENT);
         flatItem(Grinding.woodenStick(), HELD_TOOL_PARENT);
         flatItem(Grinding.stoneStick(), HELD_TOOL_PARENT);
+        flatItem(Gloves.leatherGloves(), FLAT_ITEM_PARENT);
+        flatItem(Gloves.workGloves(), FLAT_ITEM_PARENT);
     }
 
     private void flatItem(Item item, String parent) {

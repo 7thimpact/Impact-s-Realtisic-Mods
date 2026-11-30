@@ -2,6 +2,7 @@ package com.impact.lib.grinding;
 
 import com.impact.lib.ImpactsLib;
 import com.impact.lib.ResourceIds;
+import com.impact.lib.client.ExpandableTooltip;
 import com.impact.lib.debug.LibLogCategories;
 import com.impact.lib.item.ConfiguredDurabilityItem;
 import com.impact.lib.item.ImpactsItems;
@@ -83,10 +84,14 @@ public final class GrinderBowlItem extends Item implements ConfiguredDurabilityI
         List<ItemStack> contents = BowlContents.read(bowl);
         if (contents.isEmpty()) {
             lines.add(Component.translatable(LibTranslations.BOWL_EMPTY).withStyle(ChatFormatting.GRAY));
-            return;
         }
         contents.forEach(stack -> lines.add(Component.translatable(LibTranslations.BOWL_ENTRY, stack.getHoverName(), stack.getCount())
                 .withStyle(ChatFormatting.GRAY)));
+        ExpandableTooltip.create()
+                .section(Component.translatable(LibTranslations.BOWL_HOW_TO_TITLE), Component.translatable(LibTranslations.BOWL_HOW_TO))
+                .section(Component.translatable(LibTranslations.BOWL_EMPTYING_TITLE), Component.translatable(LibTranslations.BOWL_EMPTYING))
+                .section(Component.translatable(LibTranslations.STICK_HOW_TO_TITLE), Component.translatable(LibTranslations.STICK_HOW_TO))
+                .appendTo(lines);
     }
 
     private static boolean takeOutInto(ItemStack bowl, SlotAccess carriedAccess) {

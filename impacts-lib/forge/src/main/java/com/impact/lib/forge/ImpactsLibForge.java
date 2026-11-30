@@ -15,6 +15,7 @@ import com.impact.lib.forge.datagen.LibDataGenerators;
 import com.impact.lib.forge.event.ImpactsModsReadyEvent;
 import com.impact.lib.fuel.CompostRegistry;
 import com.impact.lib.fuel.FuelRegistry;
+import com.impact.lib.gloves.Gloves;
 import com.impact.lib.hold.WorkMotions;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.lib.network.LibNetwork;
@@ -61,6 +62,10 @@ public final class ImpactsLibForge {
         MinecraftForge.EVENT_BUS.addListener(ImpactsLibForge::onServerStarted);
         MinecraftForge.EVENT_BUS.addListener(ImpactsLibForge::onDatapackSync);
         LibTemperatureEvents.register();
+        LibGloveEvents.register(modEventBus);
+        if (ModList.get().isLoaded(StartupSummary.CURIOS_MOD_ID)) {
+            LibCurios.useHandsSlotForGloves();
+        }
     }
 
     private static void onCommonSetup(FMLCommonSetupEvent event) {
@@ -122,6 +127,7 @@ public final class ImpactsLibForge {
 
     private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         WorkMotions.forget(event.getEntity());
+        Gloves.forget(event.getEntity());
     }
 
     private static void onServerTick(TickEvent.ServerTickEvent event) {
