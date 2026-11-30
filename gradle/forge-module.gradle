@@ -40,7 +40,7 @@ java {
 }
 
 base {
-    archivesName = "${mod_id}-forge-${minecraft_version}"
+    archivesName = "${mod_id}-${minecraft_version}"
 }
 
 minecraft {

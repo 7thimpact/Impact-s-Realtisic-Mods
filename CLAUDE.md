@@ -33,6 +33,16 @@ Read this file first in every session, then [ROADMAP.md](ROADMAP.md) (what comes
 - `./gradlew runFamilyTestSetups` before finishing a mod: every family setup in `test-setups/` must pass. Setups with SRF need `libs/realisticforgingores-4.1.6.jar`.
 - HUD and screen work: take screenshots with `tools/client-screenshot.sh <mod folder or test-setups/<name>> <output.png> [steps]` (a setup's folder starts a client with exactly that setup's mods). It starts the mod's Quick Play client on a virtual display in a copy of the GameTest world with cheats on, then runs the steps: chat commands, `key:<name>` presses, `click:`/`rclick:`/`move:<x>,<y>` mouse steps, `rdown`/`rup` to hold the right button, `keydown:`/`keyup:<key>` to hold a key (`Shift_L` to sneak), `wait:<seconds>`, and `shot:<file>` extra screenshots. It needs `xdotool` and ImageMagick (`apt-get install -y xdotool imagemagick`).
 
+## Versions and jar names
+
+- Every change that ships gets a new version. Jars are named `impacts<mod>-<Minecraft version>-<release>.<iteration>.<change>.jar`, for example `impactsfood-1.20.1-1.0.b.jar`.
+  - **Release** (number): major changes and overhauls. Resets iteration to 0 and change to `a`.
+  - **Iteration** (number): smaller but noticeable changes, such as a new feature. Resets change to `a`.
+  - **Change** (letters): every other change, bug fixes included.
+- `mod_version` in each mod's `gradle.properties` holds `<release>.<iteration>.<change>`. Bump only the mods that changed.
+- Change letters go `a` … `z`, then `za` … `zz`, then `zza` …, so that Forge's version ordering (Maven's) keeps them in order. Never put a digit after a letter: Maven reads `a1`, `b2`, `m3` as alpha, beta and milestone versions, which count as older than the release.
+- History: the first build was 1.0.a (shipped as 1.0.0); 1.0.b fixed the missing mixin refmaps in Food and Vitality.
+
 ## Code rules
 
 - Follow the four skills in `.claude/skills/` on every change: `variable-structure`, `self-documenting-code`, `clean-naming-coding`, `never-nesting`. Use Java casing: camelCase members, PascalCase types, UPPER_SNAKE_CASE constants.
