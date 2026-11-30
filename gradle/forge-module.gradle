@@ -144,6 +144,11 @@ if (hasMixins || hasForgeMixins) {
     dependencies {
         annotationProcessor "org.spongepowered:mixin:${mixin_version}:processor"
     }
+    // Mixin's processor writes the refmap from the classes compiled in one run: an incremental compile of a few
+    // files would ship a jar whose refmap is missing, and its mixins fail outside development.
+    tasks.named('compileJava', JavaCompile) {
+        options.incremental = false
+    }
 }
 
 dependencies {
