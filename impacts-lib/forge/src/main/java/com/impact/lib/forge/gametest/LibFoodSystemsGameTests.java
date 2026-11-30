@@ -4,6 +4,7 @@ import com.impact.lib.ImpactsLib;
 import com.impact.lib.ResourceIds;
 import com.impact.lib.crafting.Byproduct;
 import com.impact.lib.crafting.CraftRemainder;
+import com.impact.lib.crafting.ToolCraftingGridLayout;
 import com.impact.lib.crafting.ToolCraftingRecipe;
 import com.impact.lib.event.ImpactsEvents;
 import com.impact.lib.event.WaterFilled;
@@ -23,7 +24,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -139,5 +142,31 @@ public final class LibFoodSystemsGameTests {
     // The food goes in the first slot and the tool in the second.
     private static CraftingContainer gridWith(ItemStack first, ItemStack second) {
         return CraftingGrids.of(first, second);
+    }
+
+    @GameTest(template = EMPTY_TEMPLATE)
+    public static void toolCraftingFitsGridsForJeisPlusButton(GameTestHelper helper) {
+        Ingredient planks = Ingredient.of(Items.OAK_PLANKS);
+        Ingredient saw = Ingredient.of(Items.SHEARS);
+        ShapedRecipe twoAcross = new ShapedRecipe(ResourceIds.of(ImpactsLib.MOD_ID, "test_two_across"), "", CraftingBookCategory.MISC, 2, 1,
+                NonNullList.of(Ingredient.EMPTY, planks, planks), new ItemStack(Items.STICK));
+        helper.assertTrue(ToolCraftingGridLayout.gridIndexes(toolRecipe(twoAcross, saw), 3, 3).equals(Optional.of(List.of(0, 1, 2))),
+                "A two-wide shape takes the first two slots and the tool the next");
+        ShapedRecipe withGap = new ShapedRecipe(ResourceIds.of(ImpactsLib.MOD_ID, "test_with_gap"), "", CraftingBookCategory.MISC, 3, 2,
+                NonNullList.of(Ingredient.EMPTY, planks, Ingredient.EMPTY, planks, planks, planks, planks), new ItemStack(Items.STICK));
+        helper.assertTrue(ToolCraftingGridLayout.gridIndexes(toolRecipe(withGap, saw), 3, 3).equals(Optional.of(List.of(0, 1, 2, 3, 4, 5, 1))),
+                "A tool can take a gap in the shape");
+        helper.assertTrue(ToolCraftingGridLayout.gridIndexes(toolRecipe(withGap, saw), 2, 2).isEmpty(), "A three-wide shape doesn't fit the 2x2 grid");
+        ShapelessRecipe threeLoose = new ShapelessRecipe(ResourceIds.of(ImpactsLib.MOD_ID, "test_three_loose"), "", CraftingBookCategory.MISC,
+                new ItemStack(Items.STICK), NonNullList.of(Ingredient.EMPTY, planks, planks, planks));
+        helper.assertTrue(ToolCraftingGridLayout.gridIndexes(toolRecipe(threeLoose, saw), 2, 2).equals(Optional.of(List.of(0, 1, 2, 3))),
+                "Three loose ingredients and a tool fill the 2x2 grid");
+        helper.assertTrue(ToolCraftingGridLayout.gridIndexes(new ToolCraftingRecipe(threeLoose, List.of(saw, saw), 1, List.of(), List.of(),
+                ToolCraftingRecipe.NO_CRAFT_TICKS, Optional.empty()), 2, 2).isEmpty(), "but not with a second tool");
+        helper.succeed();
+    }
+
+    private static ToolCraftingRecipe toolRecipe(CraftingRecipe shape, Ingredient tool) {
+        return new ToolCraftingRecipe(shape, List.of(tool), 1, List.of(), List.of(), ToolCraftingRecipe.NO_CRAFT_TICKS, Optional.empty());
     }
 }

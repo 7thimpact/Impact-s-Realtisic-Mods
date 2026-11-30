@@ -332,3 +332,5 @@ HoldToUse.register(ModItems.IRON_HAMMER.get(), new HammeringAction());     // on
 ## JEI base plugin
 
 Lib's plugin (`impactslib:jei`) shows every `tool_crafting` and `grinding` recipe in two shared categories. Mods add catalysts to them through `LibJeiRecipeTypes.TOOL_CRAFTING` and `LibJeiRecipeTypes.GRINDING` in their own JEI plugins. A mod that has JEI pages sets `mod_uses_jei=true` in its `gradle.properties` (compile-only API); `mod_runs_with_jei=true` also loads JEI in its runs.
+
+JEI's + button works on the Tool Crafting page for the Crafting Table and the player's 2x2 grid: the shape's ingredients go in their places and each tool in a free grid slot (a gap in the shape counts), from `ToolCraftingGridLayout.gridIndexes(recipe, width, height)` in common code. A mod with its own crafting menu registers it with `ToolCraftingTransferInfo.forGrid(menuClass, Optional.of(menuType), new ToolCraftingTransferInfo.Grid(firstGridSlot, width, height, firstPlayerSlot, 36))` in its JEI plugin's `registerRecipeTransferHandlers` (Crafting does, for its Makeshift Tables).
