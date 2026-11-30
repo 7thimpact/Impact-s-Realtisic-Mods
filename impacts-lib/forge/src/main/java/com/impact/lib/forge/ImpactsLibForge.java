@@ -59,6 +59,7 @@ public final class ImpactsLibForge {
         MinecraftForge.EVENT_BUS.addListener(ImpactsLibForge::onFuelBurnTime);
         MinecraftForge.EVENT_BUS.addListener(ImpactsLibForge::onServerStarted);
         MinecraftForge.EVENT_BUS.addListener(ImpactsLibForge::onDatapackSync);
+        LibTemperatureEvents.register();
     }
 
     private static void onCommonSetup(FMLCommonSetupEvent event) {

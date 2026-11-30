@@ -2,6 +2,7 @@ package com.impact.realisticvitality.forge.datagen;
 
 import com.impact.lib.ResourceIds;
 import com.impact.lib.backslot.BackSlot;
+import com.impact.lib.temperature.ContainerTemperatureHooks;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.air.AirTank;
 import com.impact.realisticvitality.air.BreathingMask;
@@ -61,6 +62,8 @@ final class VitalityItemTags extends ItemTagsProvider {
         tag(TagKey.create(Registries.ITEM, ResourceIds.of("curios", "back"))).add(VitalityItems.tank(AirTank.AIR_TANK),
                 VitalityItems.tank(AirTank.SHULKER_AIR_TANK), VitalityItems.container(WaterContainer.HYDRATION_PACK));
         tag(TagKey.create(Registries.ITEM, ResourceIds.of("curios", "charm"))).add(VitalityItems.thermometer());
+        // Lib attaches Thermometers to containers and reads held items' temperatures with one in the off hand.
+        tag(ContainerTemperatureHooks.THERMOMETERS).add(VitalityItems.thermometer());
         // Every headwear piece is a helmet: Forge's shared armor tag lists it with the others, and the wool Cloth Mask muffles vibrations like wool.
         tag(Tags.Items.ARMORS_HELMETS).add(VitalityItems.headwear().toArray(Item[]::new));
         tag(ItemTags.DAMPENS_VIBRATIONS).add(VitalityItems.mask(BreathingMask.CLOTH_MASK));

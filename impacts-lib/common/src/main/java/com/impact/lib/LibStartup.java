@@ -18,7 +18,9 @@ import com.impact.lib.hold.WorkMotions;
 import com.impact.lib.log.DebugLogFile;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.lib.network.LibNetwork;
+import com.impact.lib.network.NetworkChannel;
 import com.impact.lib.platform.LoaderPlatform;
+import com.impact.lib.temperature.TemperatureReadings;
 
 import java.nio.file.Path;
 
@@ -39,7 +41,9 @@ public final class LibStartup {
         LibCommonConfig commonConfig = LibCommonConfig.register();
         LibServerConfig.register();
         LibClientConfig.register();
-        WorkMotions.register(LibNetwork.create());
+        NetworkChannel libChannel = LibNetwork.create();
+        WorkMotions.register(libChannel);
+        TemperatureReadings.register(libChannel);
         ToolCrafting.register();
         Grinding.register();
         PlayerAttachments.register(ImpactsCounters.COUNTERS);

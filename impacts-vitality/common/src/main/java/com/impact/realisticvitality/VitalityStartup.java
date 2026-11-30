@@ -5,6 +5,7 @@ import com.impact.lib.StartupSummary;
 import com.impact.lib.command.ImpactsCommands;
 import com.impact.lib.event.ImpactsEvents;
 import com.impact.lib.log.ImpactsLog;
+import com.impact.lib.temperature.Surroundings;
 import com.impact.realisticvitality.advancement.VitalityTriggers;
 import com.impact.realisticvitality.command.VitalityCommand;
 import com.impact.realisticvitality.config.VitalityClientConfig;
@@ -19,6 +20,7 @@ import com.impact.realisticvitality.registry.VitalityEffects;
 import com.impact.realisticvitality.registry.VitalityItems;
 import com.impact.realisticvitality.registry.VitalityRecipeSerializers;
 import com.impact.realisticvitality.registry.VitalitySounds;
+import com.impact.realisticvitality.temperature.AmbientTemperature;
 import com.impact.realisticvitality.thirst.BottleFilling;
 import com.impact.realisticvitality.thirst.WoodenBuckets;
 
@@ -45,6 +47,8 @@ public final class VitalityStartup {
         VitalityNetwork.create();
         ImpactsCommands.addSubcommand(VitalityCommand::build);
         ImpactsEvents.onWaterFilled(WoodenBuckets::onWaterFilled);
+        // Items and containers feel the same air the player does (dry air: water is Lib's own, for items lying in it).
+        Surroundings.useAmbientProvider((level, position) -> AmbientTemperature.at(level, position, false).total());
         ImpactsLib.onModsReady(impactMods -> {
             BottleFilling.registerInteractions();
             VitalityTriggers.registerAll();

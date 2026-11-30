@@ -4,9 +4,12 @@ import com.impact.lib.ImpactsLib;
 import com.impact.lib.ResourceIds;
 import com.impact.lib.debug.LibLogCategories;
 import com.impact.lib.log.ImpactsLog;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 
 /** Item handling every Impact mod shares. */
 public final class ImpactsItems {
@@ -37,6 +40,15 @@ public final class ImpactsItems {
         dropAtFeet(player, remainder);
         LOG.debug(LibLogCategories.GIVE_OR_DROP, "dropped", "player", player.getGameProfile().getName(), "item", itemId,
                 "count", remainder.getCount(), "pos", player.blockPosition());
+    }
+
+    /** Drops the stack at a block, as a broken block drops its items. Server side only. */
+    public static void dropAt(Level level, BlockPos position, ItemStack stack) {
+        if (stack.isEmpty() || level.isClientSide()) {
+            return;
+        }
+        Block.popResource(level, position, stack);
+        LOG.debug(LibLogCategories.GIVE_OR_DROP, "dropped", "item", ResourceIds.itemId(stack.getItem()), "count", stack.getCount(), "pos", position);
     }
 
     private static void dropAtFeet(Player player, ItemStack stack) {

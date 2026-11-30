@@ -1,6 +1,7 @@
 package com.impact.lib.config;
 
 import com.impact.lib.ImpactsLib;
+import com.impact.lib.temperature.TemperatureUnit;
 
 import java.util.List;
 
@@ -12,6 +13,8 @@ public final class LibClientConfig {
     public final HoldToUseSettings holdToUse;
     /** hud.*: offsets for every Impact HUD row. */
     public final HudSettings hud;
+    /** temperature.*: how Thermometer readings are shown. */
+    public final TemperatureDisplaySettings temperature;
     public final ConfigFile file;
 
     private LibClientConfig(ConfigSpecBuilder builder) {
@@ -20,6 +23,9 @@ public final class LibClientConfig {
         builder.popSection();
         builder.pushSection("hud", "Impact HUD elements (Vitality's thirst and air rows and gauge).");
         hud = new HudSettings(builder);
+        builder.popSection();
+        builder.pushSection("temperature", "Temperatures a Thermometer reads out.");
+        temperature = new TemperatureDisplaySettings(builder);
         builder.popSection();
         file = builder.register();
     }
@@ -60,6 +66,17 @@ public final class LibClientConfig {
                     "Pixels to shift every Impact HUD row sideways. Positive is to the right.");
             rowOffsetY = builder.defineInteger("rowOffsetY", 0, -MAXIMUM_OFFSET_PIXELS, MAXIMUM_OFFSET_PIXELS,
                     "Pixels to shift every Impact HUD row up or down. Positive is down.");
+        }
+    }
+
+    public static final class TemperatureDisplaySettings {
+        public final ConfigValue<TemperatureUnit> units;
+        public final ConfigValue<Boolean> isHeldReadingShown;
+
+        private TemperatureDisplaySettings(ConfigSpecBuilder builder) {
+            units = builder.defineEnum("units", TemperatureUnit.FAHRENHEIT, "Units of every Thermometer reading: FAHRENHEIT or CELSIUS.");
+            isHeldReadingShown = builder.defineBoolean("heldItemReading", true,
+                    "With a Thermometer in the off hand, show the temperature of the item in the main hand next to the hotbar.");
         }
     }
 }

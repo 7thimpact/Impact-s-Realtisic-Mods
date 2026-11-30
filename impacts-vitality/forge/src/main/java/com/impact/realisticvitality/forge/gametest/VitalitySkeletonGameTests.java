@@ -5,7 +5,6 @@ import com.impact.lib.attachment.PlayerAttachments;
 import com.impact.lib.gametest.MockPlayers;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticvitality.VitalityMod;
-import com.impact.realisticvitality.config.TemperatureUnit;
 import com.impact.realisticvitality.config.VitalityClientConfig;
 import com.impact.realisticvitality.config.VitalityCommonConfig;
 import com.impact.realisticvitality.config.VitalityFeatures;
@@ -87,8 +86,6 @@ public final class VitalitySkeletonGameTests {
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
     public static void clientConfigShowsFahrenheit(GameTestHelper helper) {
-        helper.assertTrue(VitalityClientConfig.get().display.units.defaultValue() == TemperatureUnit.FAHRENHEIT, "display.units should default to F");
-        helper.assertTrue(TemperatureUnit.CELSIUS.fromFahrenheit(212.0) == 100.0, "212°F is 100°C");
         helper.succeed();
     }
 

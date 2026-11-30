@@ -1,6 +1,6 @@
-package com.impact.realisticvitality.config;
+package com.impact.lib.temperature;
 
-/** How the ambient readout shows temperatures. Vitality works in °F inside. */
+/** How a Thermometer's readings are shown (Lib's client config {@code temperature.units}). Every Impact mod works in °F inside. */
 public enum TemperatureUnit {
     FAHRENHEIT("°F"),
     CELSIUS("°C");
@@ -16,5 +16,10 @@ public enum TemperatureUnit {
 
     public double fromFahrenheit(double fahrenheit) {
         return this == FAHRENHEIT ? fahrenheit : (fahrenheit - FREEZING_FAHRENHEIT) / FAHRENHEIT_PER_CELSIUS;
+    }
+
+    /** A rounded reading with its symbol, such as {@code 48°F}. */
+    public String format(double fahrenheit) {
+        return Math.round(fromFahrenheit(fahrenheit)) + symbol;
     }
 }

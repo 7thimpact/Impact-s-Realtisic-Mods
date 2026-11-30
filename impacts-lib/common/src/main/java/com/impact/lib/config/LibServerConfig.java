@@ -15,6 +15,8 @@ public final class LibServerConfig {
     public final FuelSettings fuel;
     /** grinder.*: Lib's grinder bowls and grinding sticks. */
     public final GrinderSettings grinder;
+    /** temperature.*: item and container temperatures shared by every Impact mod. */
+    public final TemperatureSettings temperature;
     public final ConfigFile file;
 
     private LibServerConfig(ConfigSpecBuilder builder) {
@@ -23,6 +25,9 @@ public final class LibServerConfig {
         builder.popSection();
         builder.pushSection("grinder", "Lib's grinder bowls and grinding sticks.");
         grinder = new GrinderSettings(builder);
+        builder.popSection();
+        builder.pushSection("temperature", "Temperatures of items and containers, shared by every Impact mod. All in °F.");
+        temperature = new TemperatureSettings(builder);
         builder.popSection();
         file = builder.register();
     }
@@ -79,6 +84,54 @@ public final class LibServerConfig {
                     MINIMUM_GRIND_TICKS, MAXIMUM_GRIND_TICKS, "Ticks to grind one item with a stone grinding stick.");
             bowlCapacity = builder.defineInteger("bowlCapacity", DEFAULT_BOWL_CAPACITY, MINIMUM_BOWL_CAPACITY, MAXIMUM_BOWL_CAPACITY,
                     "Items a grinder bowl holds in all (up to 2 kinds, for mixing dyes).");
+        }
+    }
+
+    public static final class TemperatureSettings {
+        private static final double MAXIMUM_DEGREES = 1000.0;
+        private static final double MAXIMUM_SECONDS = 86400.0;
+
+        public final ConfigValue<Double> freezingBelow;
+        public final ConfigValue<Double> coldBelow;
+        public final ConfigValue<Double> warmAbove;
+        public final ConfigValue<Double> hotAbove;
+        public final ConfigValue<Double> itemCoolingSeconds;
+        public final ConfigValue<Double> waterSpeedup;
+        public final ConfigValue<Double> settleWithin;
+        public final ConfigValue<Double> biomeBase;
+        public final ConfigValue<Double> biomeScale;
+        public final ConfigValue<Integer> coolingAboveY;
+        public final ConfigValue<Double> blocksPerDegreeAbove;
+        public final ConfigValue<Double> waterTemperature;
+        public final ConfigValue<Double> heatSourceWarmth;
+        public final ConfigValue<Double> coldSourceChill;
+        public final ConfigValue<List<String>> coolants;
+
+        private TemperatureSettings(ConfigSpecBuilder builder) {
+            freezingBelow = builder.defineDouble("freezingBelow", 32.0, -MAXIMUM_DEGREES, MAXIMUM_DEGREES, "Items and containers below this read Freezing.");
+            coldBelow = builder.defineDouble("coldBelow", 50.0, -MAXIMUM_DEGREES, MAXIMUM_DEGREES, "Below this (and not Freezing) they read Cold.");
+            warmAbove = builder.defineDouble("warmAbove", 80.0, -MAXIMUM_DEGREES, MAXIMUM_DEGREES, "Above this (and not Hot) they read Warm. Between Cold and Warm is Average.");
+            hotAbove = builder.defineDouble("hotAbove", 110.0, -MAXIMUM_DEGREES, MAXIMUM_DEGREES, "Above this they read Hot.");
+            itemCoolingSeconds = builder.defineDouble("itemCoolingSeconds", 240.0, 1.0, MAXIMUM_SECONDS,
+                    "Seconds for an item to close about two thirds of the gap to its surroundings. The bigger the gap, the faster it changes, so hot items cool fastest in the cold.");
+            waterSpeedup = builder.defineDouble("waterSpeedup", 5.0, 1.0, 100.0, "How many times faster an item on the ground changes temperature in water.");
+            settleWithin = builder.defineDouble("settleWithin", 1.0, 0.0, MAXIMUM_DEGREES,
+                    "Once an item is this close to its surroundings it takes their temperature and loses its own.");
+            biomeBase = builder.defineDouble("biomeBase", 30.0, -MAXIMUM_DEGREES, MAXIMUM_DEGREES,
+                    "Without Vitality, the surroundings are biomeBase + biomeScale x the biome's vanilla temperature (Vitality's own model replaces this).");
+            biomeScale = builder.defineDouble("biomeScale", 40.0, -MAXIMUM_DEGREES, MAXIMUM_DEGREES, "See biomeBase. Plains (0.8) is 62°F, desert (2.0) 110°F.");
+            coolingAboveY = builder.defineInteger("coolingAboveY", 100, -4096, 4096, "Without Vitality: above this height it gets colder.");
+            blocksPerDegreeAbove = builder.defineDouble("blocksPerDegreeAbove", 3.0, 0.1, MAXIMUM_DEGREES, "Blocks of height per 1°F colder above coolingAboveY.");
+            waterTemperature = builder.defineDouble("waterTemperature", 55.0, -MAXIMUM_DEGREES, MAXIMUM_DEGREES,
+                    "Temperature of water an item lies in (35°F where it's cold enough to snow).");
+            heatSourceWarmth = builder.defineDouble("heatSourceWarmth", 30.0, 0.0, MAXIMUM_DEGREES,
+                    "Without Vitality: °F a lit heat source (#impactslib:heat_sources) right next to a spot adds, less with distance up to 3 blocks.");
+            coldSourceChill = builder.defineDouble("coldSourceChill", 10.0, 0.0, MAXIMUM_DEGREES,
+                    "Without Vitality: °F a cold block (#impactslib:cold_sources) right next to a spot takes away, less with distance.");
+            coolants = builder.defineStringList("coolants",
+                    List.of("minecraft:ice=28", "minecraft:packed_ice=20", "minecraft:blue_ice=5", "minecraft:snow_block=30", "minecraft:snowball=31",
+                            "impactsfood:ice_cubes=26"),
+                    "Items that chill the container they're in, as item=°F: the container is never warmer than its coldest coolant.");
         }
     }
 }
