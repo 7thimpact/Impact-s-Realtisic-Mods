@@ -210,6 +210,23 @@ Fixes from the user's first playtest, worked through before the remaining milest
 - [x] Crafting: loose items with real finishing steps (boats assembled from hull and oars, the bucket cast in a clay mold, fasteners driven into pistons, doors and minecarts, the blast furnace sealed with mortar)
 - [x] Hold-to-use animations (hammering, grinding and the other interactions) visible like SRF's, with or without playerAnimator
 
+## Playtest feedback 2 (Nov 2026)
+
+The user's second playtest. One milestone per line, in this order; each ships with a version bump (see CLAUDE.md).
+
+- [ ] Vitality HUD: the temperature dial shows only while the player carries a Thermometer, centered over the hotbar, with no numbers; without one, the player reads their temperature from gestures, the frost and heat effects
+- [ ] Vitality: no thirst numbers in tooltips by default; with AppleSkin installed, water drops beside its food values
+- [ ] Inventory: one pack screen like a chest, with the back and chest packs joined (each keeps its own items) and scrolling for big packs; only the Satchel (tier 1) and Backpack (tier 2) fit the chest
+- [ ] Inventory: pack weight; packs past the Frame Pack slow the player (the Frame Pack and Ender Pack don't), heavier for more space
+- [ ] Inventory: encumbrance from everything carried (Project Zomboid-like, highly configurable); item weights derived from their recipes (3 iron ingots weigh what a bucket does), raw items by default and config overrides per item
+- [ ] Inventory: pack enchantments Floating Bag I–V (a dropped bag floats for 20 s at III+), Pull Ups I–V (slower falls, less fall damage; more at III+ unless sneaking), Feathering I–II; Floating Bag and Pull Ups exclude each other; Feathering II with either one at V removes all pack weight and encumbrance
+- [ ] Crafting: unhammered tools break apart when used, dropping their ingredients in front of the player
+- [ ] Crafting: tooltips like SRF's, with a "Hold SHIFT" line and the full text while Shift is held
+- [ ] Vitality: water grades Filthy, Dirty, Unclean, Decent, Clean, Pure (Filthy/Dirty from water next to natural blocks, need filtering, can make the player throw up; rain is Decent; Clean and Pure are safe)
+- [ ] Vitality: Cold and Frozen as marks on any bottle instead of separate items; cold and frozen bottles carried outside packs cool the player
+- [ ] Vitality: temperature-lining table for armor; dedicated cold-weather and hot-weather armor sets
+- [ ] Food: all food slowly spoils; containers have a temperature (Freezing, Cold, Average, Warm, Hot without a Thermometer); ice cubes from glass bowls and bowls; Thermometers attached to containers give precise readings
+
 ## Later (noted by the user, Nov 2026)
 
 - **More temperature gear.** Cooling and warming gear for each climate, beyond the Straw Hat and the armor linings: hats, cloaks, scarves, light desert clothing, insulated coats and boots, ideally worn in Curios slots too.
