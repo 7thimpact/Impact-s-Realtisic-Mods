@@ -104,15 +104,16 @@ public final class VitalityAmbientGameTests {
     }
 
     // The difference one block makes right next to the spot, so other blocks around the test don't matter.
+    // The heat the block gives right next to you. Read from the block itself, not as the change in the sum around the
+    // player: tests run side by side, and a neighbor's lava under the heat cap would shrink that change.
     private static double blockDelta(GameTestHelper helper, BlockPos center, BlockState placed) {
         ServerLevel level = helper.getLevel();
         BlockPos neighbor = center.above();
         BlockState original = level.getBlockState(neighbor);
-        double without = BlockTemperatures.near(level, center);
         level.setBlockAndUpdate(neighbor, placed);
-        double with = BlockTemperatures.near(level, center);
+        double heat = BlockTemperatures.valueAt(level, neighbor);
         level.setBlockAndUpdate(neighbor, original);
-        return with - without;
+        return heat;
     }
 
     private static Holder<Biome> biome(GameTestHelper helper, ResourceKey<Biome> biome) {

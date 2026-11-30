@@ -54,6 +54,7 @@ public final class BlockTemperatures {
 
     /** The °F one block gives right next to you: positive for a lit heat source, negative for a cold source, else 0. */
     public static double valueAt(Level level, BlockPos position) {
+        refreshCacheIfChanged(VitalityServerConfig.get().temperature.blockTemps.get());
         BlockState state = level.getBlockState(position);
         if (HeatSources.isHeated(level, position)) {
             return listedValue(state).orElse(VitalityServerConfig.get().temperature.unlistedHeatSource.get());

@@ -1,11 +1,9 @@
 // Shared setup for a family test setup (Lib's spec, "Family compatibility and testing"): a GameTest server that
-// loads exactly the listed Impact mods, plus Salty's Realistic Forging, playerAnimator and Curios when the setup asks
-// for them (and Curios whenever a listed mod requires it), then fails if any Impact mod logged a warning or an error.
-// Configure it in the setup's gradle.properties:
+// loads exactly the listed Impact mods plus the third-party mods they require (Lib: Curios and playerAnimator; Crafting:
+// Salty's Realistic Forging), and SRF when the setup asks for it, then fails if any Impact mod logged a warning or an
+// error. Configure it in the setup's gradle.properties:
 //   setup_mods=impacts-lib,impacts-inventory   (project folders)
-//   setup_srf=true                             (needs libs/realisticforgingores-4.1.6.jar, git-ignored)
-//   setup_player_animator=true
-//   setup_curios=true                          (for mods that use Curios optionally, like Vitality)
+//   setup_srf=true                             (SRF for mods that don't require it; needs libs/realisticforgingores-4.1.6.jar, git-ignored)
 
 def setupModProjects = setup_mods.split(',').collect { it.trim() }.findAll { !it.isEmpty() }.collect { project(":${it}:forge") }
 setupModProjects.each { modProject -> evaluationDependsOn(modProject.path) }
@@ -19,11 +17,12 @@ def setupMixinConfigs = setupModProjects.collectMany { modProject ->
             modProject.file("src/main/resources/${modId}.forge.mixins.json")
     ].findAll { configFile -> configFile.exists() }.collect { configFile -> configFile.name }
 }
-def isUsingSrf = (findProperty('setup_srf') ?: 'false').toBoolean()
-def isUsingPlayerAnimator = (findProperty('setup_player_animator') ?: 'false').toBoolean()
-// Curios comes along whenever a listed mod requires it (Inventory), or the setup asks for it.
-def isAskingForCurios = (findProperty('setup_curios') ?: 'false').toBoolean()
-def isUsingCurios = isAskingForCurios || setupModProjects.any { modProject -> (modProject.findProperty('mod_requires_curios') ?: 'false').toBoolean() }
+def isRequiredBySetupMods = { String requirement ->
+    setupModProjects.any { modProject -> (modProject.findProperty("mod_requires_${requirement}") ?: 'false').toBoolean() }
+}
+def isUsingSrf = (findProperty('setup_srf') ?: 'false').toBoolean() || isRequiredBySetupMods('srf')
+def isUsingPlayerAnimator = isRequiredBySetupMods('player_animator')
+def isUsingCurios = isRequiredBySetupMods('curios')
 def srfJar = rootProject.file("libs/realisticforgingores-${srf_version}.jar")
 
 java {

@@ -28,7 +28,7 @@ Made with AI: written in large part by Claude Code (Anthropic). Forks must discl
 # Optional: hold-to-use arm motions.
 [[dependencies.${mod_id}]]
     modId="playeranimator"
-    mandatory=false
+    mandatory=true
     versionRange="[1.0,)"
     ordering="NONE"
     side="BOTH"
@@ -36,7 +36,7 @@ Made with AI: written in large part by Claude Code (Anthropic). Forks must discl
 # Optional: without Impact's Realistic Inventory, Lib's shared back slot is Curios's back slot.
 [[dependencies.${mod_id}]]
     modId="curios"
-    mandatory=false
+    mandatory=true
     versionRange="${curios_version_range}"
     ordering="NONE"
     side="BOTH"

@@ -12,13 +12,21 @@ def hasForgeMixins = project.file("src/main/resources/${forgeMixinConfigName}").
 def dependencyModProjects = (findProperty('mod_dependencies') ?: '').split(',').collect { it.trim() }.findAll { !it.isEmpty() }
         .collect { dependencyName -> project(":${dependencyName}:forge") }
 dependencyModProjects.each { dependencyProject -> evaluationDependsOn(dependencyProject.path) }
-// Mods that need the Curios API (Inventory's back slot) set mod_requires_curios=true in their gradle.properties. Mods with
-// optional Curios support (Vitality's head slot) set mod_uses_curios=true: compile-only, and their own runs leave it out.
-def isRequiringCurios = (findProperty('mod_requires_curios') ?: 'false').toBoolean()
+// Third-party mods a mod requires are named in its gradle.properties: mod_requires_curios (Lib, Inventory),
+// mod_requires_player_animator (Lib) and mod_requires_srf (Crafting). A mod's runs load everything it or the Impact mods
+// it builds on require, so every run has Lib's Curios and playerAnimator. mod_uses_curios=true (Vitality) compiles
+// against Curios's API without requiring it.
+def requiresProperty = { Project modProject, String requirement -> (modProject.findProperty("mod_requires_${requirement}") ?: 'false').toBoolean() }
+def isRequiredHereOrBelow = { String requirement -> requiresProperty(project, requirement) || dependencyModProjects.any { dependencyProject -> requiresProperty(dependencyProject, requirement) } }
+def isRequiringCurios = isRequiredHereOrBelow('curios')
 def isUsingCurios = isRequiringCurios || (findProperty('mod_uses_curios') ?: 'false').toBoolean()
-// Mods with optional playerAnimator support (Lib's hold-to-use animations) set mod_uses_player_animator=true. It is
-// compile-only: the mod's own runs leave it out, so they test the fallback; test setups can load it.
-def isUsingPlayerAnimator = (findProperty('mod_uses_player_animator') ?: 'false').toBoolean()
+def isRequiringPlayerAnimator = isRequiredHereOrBelow('player_animator')
+def isUsingPlayerAnimator = isRequiringPlayerAnimator || (findProperty('mod_uses_player_animator') ?: 'false').toBoolean()
+// Salty's Realistic Forging is never published to a Maven repository: its jar goes in libs/ (git-ignored). Without it the
+// mod still builds; only its runs need it.
+def isRequiringSrf = isRequiredHereOrBelow('srf')
+def srfJar = rootProject.file("libs/realisticforgingores-${srf_version}.jar")
+def hasSrfJar = srfJar.exists()
 // Mods with JEI pages set mod_uses_jei=true (compile-only API); mod_runs_with_jei=true also loads JEI in their runs.
 def isUsingJei = (findProperty('mod_uses_jei') ?: 'false').toBoolean()
 def isRunningWithJei = (findProperty('mod_runs_with_jei') ?: 'false').toBoolean()
@@ -100,6 +108,13 @@ sourceSets.main.resources {
 }
 
 repositories {
+    flatDir {
+        name = 'LocalJars'
+        dirs rootProject.file('libs')
+        content {
+            includeGroup 'local'
+        }
+    }
     maven {
         name = 'SpongePowered'
         url = 'https://repo.spongepowered.org/repository/maven-public/'
@@ -164,6 +179,12 @@ dependencies {
     if (isUsingPlayerAnimator) {
         compileOnly fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:${player_animator_version}")
     }
+    if (isRequiringPlayerAnimator) {
+        runtimeOnly fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:${player_animator_version}")
+    }
+    if (isRequiringSrf && hasSrfJar) {
+        runtimeOnly fg.deobf("local:realisticforgingores:${srf_version}")
+    }
     if (isUsingCurios) {
         // Compile against Curios's API only; the runs of mods that require it load the whole mod.
         compileOnly fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}:api")
@@ -174,6 +195,13 @@ dependencies {
 }
 
 tasks.matching { task -> task.name.startsWith('prepareRun') }.configureEach { prepareTask ->
+    if (isRequiringSrf) {
+        prepareTask.doFirst {
+            if (!hasSrfJar) {
+                throw new GradleException("${project.path} requires Salty's Realistic Forging: copy its jar to ${srfJar} (git-ignored).")
+            }
+        }
+    }
     prepareTask.dependsOn dependencyModProjects.collect { dependencyProject -> "${dependencyProject.path}:classes" }
 }
 
