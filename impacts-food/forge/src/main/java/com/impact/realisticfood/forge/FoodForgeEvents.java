@@ -6,6 +6,7 @@ import com.impact.realisticfood.boiling.CauldronInteractions;
 import com.impact.realisticfood.boiling.CauldronPots;
 import com.impact.realisticfood.bucket.CampfireBuckets;
 import com.impact.realisticfood.raw.RawFoodRisk;
+import com.impact.realisticfood.spoiling.SpoiledFoodSickness;
 import com.impact.realisticfood.stoneboiling.PebbleHeating;
 import com.impact.realisticfood.stoneboiling.StoneBoilingPots;
 import net.minecraft.core.Direction;
@@ -44,6 +45,7 @@ final class FoodForgeEvents {
     private static void onItemUseFinished(LivingEntityUseItemEvent.Finish event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             RawFoodRisk.onEaten(player, event.getItem());
+            SpoiledFoodSickness.onEaten(player, event.getItem());
             FoodAchievements.onEaten(player, event.getItem());
         }
     }

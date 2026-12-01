@@ -81,7 +81,7 @@ public final class ContainerTemperatures extends SavedData {
         }
         double air = Surroundings.airAt(level, position);
         double containerTemperature = temperatureOf(level, position, container);
-        exchangeContents(container, containerTemperature, air, elapsed, ItemTemperatures.roundingFor(now));
+        exchangeContents(container, containerTemperature, air, elapsed, now);
         LISTENERS.forEach(listener -> listener.onTimePassed(level, position, container, elapsed, containerTemperature, air));
         entries.put(position.immutable(), new Entry(now, entry.thermometer()));
         setDirty();
@@ -92,11 +92,11 @@ public final class ContainerTemperatures extends SavedData {
         }
     }
 
-    private static void exchangeContents(Container container, double containerTemperature, double air, long elapsed, double rounding) {
+    private static void exchangeContents(Container container, double containerTemperature, double air, long elapsed, long now) {
         boolean isUnlikeTheAir = Math.abs(containerTemperature - air) > LibServerConfig.get().temperature.settleWithin.get();
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
             ItemStack stack = container.getItem(slot);
-            ItemStack kept = ItemTemperatures.exchange(stack, containerTemperature, elapsed, 1.0, rounding);
+            ItemStack kept = ItemTemperatures.passTime(stack, containerTemperature, elapsed, 1.0, now);
             // Foods and drinks that settled in an icy (or hot) container keep its temperature, so they come out still cold.
             if (isUnlikeTheAir && kept.is(ItemTemperatures.TAKES_TEMPERATURE) && ItemTemperatures.get(kept).isEmpty()) {
                 ItemTemperatures.set(kept, containerTemperature);

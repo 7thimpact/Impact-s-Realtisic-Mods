@@ -10,10 +10,12 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * An item stack's own temperature, for food and drink alike: hot from the fire, cold from the snow. Saved as whole °F
@@ -31,6 +33,7 @@ public final class ItemTemperatures {
     public static final TagKey<Item> TAKES_TEMPERATURE = TagKey.create(Registries.ITEM, ResourceIds.of(ImpactsLib.MOD_ID, "takes_temperature"));
     private static final double TICKS_PER_SECOND = 20.0;
     private static final Map<Item, TemperatureChange> CHANGES = new ConcurrentHashMap<>();
+    private static final List<ItemAging> AGINGS = new CopyOnWriteArrayList<>();
 
     private ItemTemperatures() {
     }
@@ -51,9 +54,43 @@ public final class ItemTemperatures {
         CHANGES.put(item, change);
     }
 
-    /** Whether the stack's temperature matters: it has its own, or its item changes with temperature. Others are skipped. */
+    /** Registers something that ages items as time passes (Food's spoiling). Called once, during mod construction. */
+    public static void registerAging(ItemAging aging) {
+        AGINGS.add(aging);
+    }
+
+    /**
+     * Whether time passing matters to the stack: it has its own temperature, its item changes with temperature, or
+     * something ages it. Others are skipped.
+     */
     public static boolean needsUpdate(ItemStack stack) {
-        return !stack.isEmpty() && (get(stack).isPresent() || CHANGES.containsKey(stack.getItem()));
+        if (stack.isEmpty()) {
+            return false;
+        }
+        return get(stack).isPresent() || CHANGES.containsKey(stack.getItem()) || AGINGS.stream().anyMatch(aging -> aging.ages(stack));
+    }
+
+    /**
+     * Lets time pass for a stack: it warms or cools toward its surroundings ({@link #exchange}), then ages at its
+     * temperature. Returns the stack to keep in its place.
+     *
+     * @param speedup how many times faster than usual it warms or cools (aging doesn't speed up)
+     */
+    public static ItemStack passTime(ItemStack stack, double surroundings, long elapsedTicks, double speedup, long gameTime) {
+        double rounding = roundingFor(gameTime);
+        ItemStack kept = exchange(stack, surroundings, elapsedTicks, speedup, rounding);
+        return age(kept, of(kept, surroundings), elapsedTicks, gameTime, rounding);
+    }
+
+    /** Only the aging part of {@link #passTime}: for stacks whose temperature something else keeps (insulated packs). */
+    public static ItemStack age(ItemStack stack, double fahrenheit, long elapsedTicks, long gameTime, double rounding) {
+        ItemStack kept = stack;
+        for (ItemAging aging : AGINGS) {
+            if (!kept.isEmpty() && aging.ages(kept)) {
+                kept = aging.aged(kept, fahrenheit, elapsedTicks, gameTime, rounding);
+            }
+        }
+        return kept;
     }
 
     /** The stack's own temperature, if it has one. */
@@ -96,7 +133,7 @@ public final class ItemTemperatures {
      * @param rounding the tick's shared rounding threshold ({@link #roundingFor}), so equal stacks round the same way
      */
     public static ItemStack exchange(ItemStack stack, double surroundings, long elapsedTicks, double speedup, double rounding) {
-        if (!needsUpdate(stack)) {
+        if (stack.isEmpty()) {
             return stack;
         }
         OptionalInt own = get(stack);

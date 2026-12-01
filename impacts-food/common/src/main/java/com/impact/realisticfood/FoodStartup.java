@@ -5,6 +5,7 @@ import com.impact.lib.StartupSummary;
 import com.impact.lib.fuel.CompostRegistry;
 import com.impact.lib.fuel.FuelRegistry;
 import com.impact.lib.log.ImpactsLog;
+import com.impact.lib.temperature.ItemTemperatures;
 import com.impact.lib.water.WaterVessels;
 import com.impact.realisticfood.advancement.FoodTriggers;
 import com.impact.realisticfood.boiling.BoilingRecipes;
@@ -24,6 +25,7 @@ import com.impact.realisticfood.registry.FoodItems;
 import com.impact.realisticfood.registry.FoodSounds;
 import com.impact.realisticfood.soup.SoupRecipes;
 import com.impact.realisticfood.spit.Spits;
+import com.impact.realisticfood.spoiling.Spoiling;
 import com.impact.realisticfood.stoneboiling.StoneBoilingPotWaterVessel;
 import com.impact.realisticfood.stoneboiling.StoneBoilingPots;
 
@@ -52,6 +54,7 @@ public final class FoodStartup {
         PieceCooking.register();
         StyleCooking.register();
         registerFuelAndCompost();
+        ItemTemperatures.registerAging(new Spoiling());
         BoilingRecipes.register();
         SoupRecipes.register();
         CampfireBuckets.register();
@@ -78,6 +81,8 @@ public final class FoodStartup {
     private static void registerFuelAndCompost() {
         CompostRegistry.register(() -> FoodItems.fixedFood(FixedFood.BURNT_FOOD), () -> FoodServerConfig.get().burntFood.compostChance.get().floatValue());
         CompostRegistry.register(() -> FoodItems.fixedFood(FixedFood.MUSH), () -> FoodServerConfig.get().mush.compostChance.get().floatValue());
+        CompostRegistry.register(() -> FoodItems.fixedFood(FixedFood.ROTTEN_FOOD),
+                () -> FoodServerConfig.get().spoiling.rottenFoodCompostChance.get().floatValue());
     }
 
     private static void logStartup() {

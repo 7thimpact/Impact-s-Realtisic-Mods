@@ -20,6 +20,7 @@ public enum FoodFeature {
     SPIT("spit", config -> config.overhaul.isSpitOn),
     BAKING("baking", config -> config.overhaul.isBakingOn),
     STEW_OVERHAUL("stews", config -> config.overhaul.isStewOverhaulOn),
+    SPOILING("spoiling", config -> config.overhaul.isSpoilingOn),
     RAW_FOOD_RISK("raw_food", config -> config.rawFood.isOn),
     STYLES("styles", config -> config.cooking.areStylesOn),
     OVERCOOKING("overcooking", config -> config.cooking.isOvercookingOn),

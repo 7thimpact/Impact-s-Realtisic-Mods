@@ -338,6 +338,7 @@ JEI's + button works on the Tool Crafting page for the Crafting Table and the pl
 ## Item and container temperatures (`com.impact.lib.temperature`)
 
 - `ItemTemperatures`: a stack's own temperature, whole °F under `impactslib:temperature`. `get`, `set`, `clear`, `of(stack, surroundings)`. Items without one are at their surroundings. `exchange(stack, surroundings, elapsedTicks, speedup, rounding)` moves a stack toward its surroundings (`temperature.itemCoolingSeconds`; a bigger gap changes faster) and returns the stack to keep. `roundingFor(gameTime)` gives the tick's shared rounding threshold, so equal stacks keep stacking.
+- `ItemAging` and `ItemTemperatures.registerAging(aging)`: something that happens to items as time passes at their temperature (Food's spoiling). `passTime(stack, surroundings, elapsedTicks, speedup, gameTime)` warms or cools a stack, then ages it. Lib calls it for carried items, items on the ground, and container contents when a container is caught up. `age(...)` runs only the aging part.
 - `registerChange(item, change)`: what an item turns into at a temperature (a bowl of water freezing, ice cubes melting). `needsUpdate(stack)`: only stacks with a temperature or a change are updated.
 - `#impactslib:takes_temperature`: foods and drinks that keep a cold or hot container's temperature when they come out. Food and Vitality fill it.
 - `Surroundings`: `airAt(level, pos)` (Lib's simple model, or the one a mod registers with `useAmbientProvider`; Vitality does), `waterAt(level, pos)`.

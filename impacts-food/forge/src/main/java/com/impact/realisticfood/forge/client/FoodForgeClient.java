@@ -12,6 +12,8 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 
+import java.util.Optional;
+
 /** Food's client-only events on Forge. Loaded only on the physical client. */
 public final class FoodForgeClient {
     /** Vanilla's plain water color, for a bucket with no level around it (an item frame, a screen). */
@@ -29,7 +31,7 @@ public final class FoodForgeClient {
     }
 
     private static void onItemTooltip(ItemTooltipEvent event) {
-        FoodTooltips.addLines(event.getItemStack(), event.getToolTip());
+        FoodTooltips.addLines(event.getItemStack(), event.getToolTip(), Optional.ofNullable(event.getEntity()));
     }
 
     // A campfire bucket's or stone-boiling pot's water takes the biome's water color, as a cauldron's does.

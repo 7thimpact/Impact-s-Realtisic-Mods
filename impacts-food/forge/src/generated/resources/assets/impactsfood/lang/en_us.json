@@ -147,7 +147,9 @@
   "item.impactsfood.raw_pork_cut": "Raw Pork Cut",
   "item.impactsfood.raw_rabbit_piece": "Raw Rabbit Piece",
   "item.impactsfood.raw_salmon_fillet": "Raw Salmon Fillet",
+  "item.impactsfood.rotten_food": "Rotten Food",
   "item.impactsfood.spit": "Spit",
+  "item.impactsfood.spoiled_stew": "Spoiled Stew",
   "item.impactsfood.toasted_apple": "Roasted Apple",
   "item.impactsfood.toasted_baked_potato": "Fire-Roasted Potato",
   "item.impactsfood.toasted_beetroot": "Roasted Beetroot",
@@ -200,9 +202,13 @@
   "subtitles.impactsfood.block.pot.simmer": "Pot simmers",
   "subtitles.impactsfood.block.pot.splash": "Food splashes into a pot",
   "subtitles.impactsfood.block.spit.sizzle": "Spit sizzles",
+  "tooltip.impactsfood.freshness.fresh": "Fresh",
+  "tooltip.impactsfood.freshness.spoiled": "Spoiled",
+  "tooltip.impactsfood.freshness.spoiling": "Spoiling",
+  "tooltip.impactsfood.freshness.stale": "Stale",
   "tooltip.impactsfood.hot_pebble.cooling": "Cools in %s s",
   "tooltip.impactsfood.knife": "Cuts raw food in any crafting grid",
   "tooltip.impactsfood.piece": "Cooks in half the time",
-  "tooltip.impactsfood.raw_risk": "May cause Hunger if eaten raw",
-  "tooltip.impactsfood.spit": "Use on a lit campfire"
+  "tooltip.impactsfood.spit": "Use on a lit campfire",
+  "tooltip.impactsfood.spoils_in": "Spoils in %s days, %s hours"
 }

@@ -466,3 +466,24 @@ Changes made during implementation, following the handoff rule "follow the API a
   - Items dropped into a cauldron are only taken by water cauldrons; a heated powder snow cauldron (also a layered cauldron) boils nothing.
   - Styled foods no longer inherit the Impact family's tags (any `impacts*` namespace), only other mods' and vanilla's (Fire-Roasted Cod is in `#minecraft:fishes`). Vitality's food tags describe a food as it is, and list the styles they mean; inheriting them made Boiled Bread "dry" like bread, and dried apples and carrots "juicy".
 - **Vanilla and shared tags (Nov 2026):** cod and salmon fillets are in `#minecraft:fishes` (dolphins take them; their styled versions follow through tag inheritance), pork cuts in `#minecraft:piglin_food`, knives in `#minecraft:tools`, `#forge:tools` and `#forge:tools/knives` (Farmer's Delight's knife tag), Flour in `#forge:flour` and `#forge:flour/wheat`, and Dough in `#forge:dough` and `#forge:dough/wheat` (the names Create and Farmer's Delight use). The campfire bucket is in `#minecraft:mineable/pickaxe` and the stone-boiling pot in `#minecraft:mineable/axe`.
+- **Spoiling (second playtest, Dec 2026):**
+  - Which items spoil:
+    - Every edible item spoils, plus anything in `#impactsfood:spoils` (empty by default).
+    - Items in `#impactsfood:never_spoils` don't: honey, golden food, Rotten Flesh, spider eyes, poisonous potatoes, Burnt Food, and Food's rotten items.
+    - The whole feature is the COMMON switch `overhaul.spoiling`.
+  - When it spoils:
+    - A stack keeps the game time it spoils at in `impactsfood:expires`, rounded down to the hour so stacks still merge.
+    - The time is set the first time Lib lets time pass for the stack. Lib calls Food's `Spoiling` (an `ItemAging`) for carried items every second, for items on the ground, and for container contents when a container is caught up, so nothing ticks in unloaded chunks.
+    - Shelf lives are SERVER `spoiling.shelfLives`, as item=days or #tag=days, first match wins, 0 never spoils: raw meat and fish 2, cooked meat 4, bread 6, crops 8, dried foods 30, soups 3. Anything else uses `defaultShelfLifeDays` 5.
+    - The item's temperature word sets the pace: Freezing ×0, Cold ×0.5, Average ×1, Warm ×1.5, Hot ×2.5 (`spoiling.*Rate`). Slower or faster pushes the spoiling time later or nearer, in whole hours, using Lib's shared per-tick rounding so equal stacks stay equal.
+  - What it becomes:
+    - Meat and fish (`#impactsfood:spoils_to_rotten_flesh`) become Rotten Flesh.
+    - Soups and stews (`#impactsfood:spoils_in_bowl`) become a Spoiled Stew, which gives its bowl back when eaten.
+    - Everything else becomes Rotten Food, which is compostable (`spoiling.rottenFoodCompostChance`).
+    - The whole stack turns at once.
+  - Tooltips show Fresh, Stale (`staleBelow` 0.5 of its shelf life left), Spoiling (`spoilingBelow` 0.15) or Spoiled. With a Thermometer in either hand they also show the days and hours left.
+  - Eating Stale food gives Hunger 10% of the time, Spoiling or Spoiled food 40% (`spoiling.*SicknessChance`, `sicknessTicks`).
+  - Food in a pack ages by the clock, since packs keep their contents' temperature. It turns as soon as it's taken out.
+  - Lib's `#impactslib:takes_temperature` now holds every vanilla and Food edible item.
+  - The "May cause Hunger if eaten raw" tooltip is gone: the raw food's name says it.
+  - Checked by `FoodSpoilingGameTests`.

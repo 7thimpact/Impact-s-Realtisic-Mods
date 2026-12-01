@@ -13,7 +13,7 @@ import com.impact.realisticfood.food.FoodStyle;
 import com.impact.realisticfood.item.HotPebbleItem;
 import com.impact.realisticfood.item.KnifeMaterial;
 import com.impact.realisticfood.registry.FoodSounds;
-
+import com.impact.realisticfood.spoiling.Freshness;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.Arrays;
@@ -41,7 +41,9 @@ public final class FoodTranslations {
     public static final String KNIFE_TOOLTIP = "tooltip.impactsfood.knife";
     public static final String SPIT_TOOLTIP = "tooltip.impactsfood.spit";
     public static final String PIECE_TOOLTIP = "tooltip.impactsfood.piece";
-    public static final String RAW_RISK_TOOLTIP = "tooltip.impactsfood.raw_risk";
+    public static final String SPOILS_IN_TOOLTIP = "tooltip.impactsfood.spoils_in";
+    private static final Map<Freshness, String> FRESHNESS_NAMES = new EnumMap<>(Map.of(Freshness.FRESH, "Fresh", Freshness.STALE, "Stale",
+            Freshness.SPOILING, "Spoiling", Freshness.SPOILED, "Spoiled"));
     private static final String SUBTITLE_PREFIX = "subtitles.impactsfood.";
     private static final String JEI_VESSEL_PREFIX = "jei.impactsfood.vessel.";
     private static final String JEI_STYLE_INFO_PREFIX = "jei.impactsfood.info.style.";
@@ -98,7 +100,8 @@ public final class FoodTranslations {
         translations.put(SPIT_TOOLTIP, "Use on a lit campfire");
         translations.put(HotPebbleItem.COOLING_TOOLTIP_KEY, "Cools in %s s");
         translations.put(PIECE_TOOLTIP, "Cooks in half the time");
-        translations.put(RAW_RISK_TOOLTIP, "May cause Hunger if eaten raw");
+        translations.put(SPOILS_IN_TOOLTIP, "Spoils in %s days, %s hours");
+        Arrays.stream(Freshness.values()).forEach(freshness -> translations.put(freshness.translationKey(), FRESHNESS_NAMES.get(freshness)));
         translations.put(subtitle(FoodSounds.POT_SIMMER), "Pot simmers");
         translations.put(subtitle(FoodSounds.POT_SPLASH), "Food splashes into a pot");
         translations.put(subtitle(FoodSounds.SOUP_LADLE), "Soup is ladled");

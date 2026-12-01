@@ -5,8 +5,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Items a player carries (inventory, both hands, the cursor) move toward the temperature around the player: the air,
- * or the water they're in. Packs insulate what's inside them, so pack contents are left alone. Runs once a second.
+ * Items a player carries (inventory, both hands, the cursor) move toward the temperature around the player (the air,
+ * or the water they're in) and age at their temperature. Packs insulate what's inside them, so pack contents are left alone. Runs once a second.
  */
 public final class CarriedItemTemperatures {
     private static final int UPDATE_INTERVAL_TICKS = 20;
@@ -25,16 +25,16 @@ public final class CarriedItemTemperatures {
         double surroundings = player.isInWater()
                 ? Surroundings.waterAt(player.level(), player.blockPosition())
                 : Surroundings.airAt(player.level(), player.blockPosition());
-        double rounding = ItemTemperatures.roundingFor(player.level().getGameTime());
+        long gameTime = player.level().getGameTime();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
-            ItemStack kept = ItemTemperatures.exchange(stack, surroundings, UPDATE_INTERVAL_TICKS, 1.0, rounding);
+            ItemStack kept = ItemTemperatures.passTime(stack, surroundings, UPDATE_INTERVAL_TICKS, 1.0, gameTime);
             if (kept != stack) {
                 inventory.setItem(slot, kept);
             }
         }
         ItemStack carried = player.containerMenu.getCarried();
-        ItemStack keptCarried = ItemTemperatures.exchange(carried, surroundings, UPDATE_INTERVAL_TICKS, 1.0, rounding);
+        ItemStack keptCarried = ItemTemperatures.passTime(carried, surroundings, UPDATE_INTERVAL_TICKS, 1.0, gameTime);
         if (keptCarried != carried) {
             player.containerMenu.setCarried(keptCarried);
         }

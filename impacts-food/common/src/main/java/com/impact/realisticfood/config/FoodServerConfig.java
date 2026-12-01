@@ -41,6 +41,7 @@ public final class FoodServerConfig {
     public final BurntFoodSettings burntFood;
     public final MushSettings mush;
     public final CounterSettings counters;
+    public final SpoilingSettings spoiling;
     public final ConfigFile file;
 
     private FoodServerConfig(ConfigSpecBuilder builder) {
@@ -82,6 +83,9 @@ public final class FoodServerConfig {
         builder.popSection();
         builder.pushSection("counters", "Achievement counts.");
         counters = new CounterSettings(builder);
+        builder.popSection();
+        builder.pushSection("spoiling", "Food spoiling over time, faster when warm and not at all when frozen.");
+        spoiling = new SpoilingSettings(builder);
         builder.popSection();
         file = builder.register();
     }
@@ -238,6 +242,52 @@ public final class FoodServerConfig {
             speed = builder.defineDouble("speed", 1.25, 0.1, MAXIMUM_MULTIPLIER, "Spit items cook this many times faster than on the campfire.");
             turnSpeed = builder.defineDouble("turnSpeed", 1.5, 0.1, MAXIMUM_MULTIPLIER, "Cooking speeds up by this much more for a while after the spit is turned.");
             turnTicks = builder.defineInteger("turnTicks", 100, 1, MAXIMUM_TICKS, "Ticks a turn's speed-up lasts.");
+        }
+    }
+
+    public static final class SpoilingSettings {
+        private static final double MAXIMUM_DAYS = 3650.0;
+        private static final double MAXIMUM_RATE = 100.0;
+
+        public final ConfigValue<List<String>> shelfLives;
+        public final ConfigValue<Double> defaultShelfLifeDays;
+        public final ConfigValue<Double> freezingRate;
+        public final ConfigValue<Double> coldRate;
+        public final ConfigValue<Double> averageRate;
+        public final ConfigValue<Double> warmRate;
+        public final ConfigValue<Double> hotRate;
+        public final ConfigValue<Double> staleBelow;
+        public final ConfigValue<Double> spoilingBelow;
+        public final ConfigValue<Double> staleSicknessChance;
+        public final ConfigValue<Double> spoilingSicknessChance;
+        public final ConfigValue<Integer> sicknessTicks;
+        public final ConfigValue<Double> rottenFoodCompostChance;
+
+        private SpoilingSettings(ConfigSpecBuilder builder) {
+            shelfLives = builder.defineStringList("shelfLives", List.of(
+                            "#impactsfood:dried_foods=30", "minecraft:dried_kelp=30",
+                            "#impactsfood:raw_risky=2", "minecraft:chicken=2", "minecraft:tropical_fish=2", "minecraft:pufferfish=2",
+                            "#impactsfood:meat_cuts=2", "#impactsfood:fish_fillets=2",
+                            "minecraft:cooked_beef=4", "minecraft:cooked_porkchop=4", "minecraft:cooked_chicken=4", "minecraft:cooked_mutton=4",
+                            "minecraft:cooked_rabbit=4", "minecraft:cooked_cod=4", "minecraft:cooked_salmon=4", "impactsfood:cooked_tropical_fish=4",
+                            "#impactsfood:toasted_foods=6", "#impactsfood:boiled_foods=3", "#impactsfood:soups=3",
+                            "minecraft:mushroom_stew=3", "minecraft:rabbit_stew=3", "minecraft:beetroot_soup=3", "minecraft:suspicious_stew=3",
+                            "minecraft:bread=6", "minecraft:cookie=6", "minecraft:pumpkin_pie=4", "minecraft:baked_potato=4",
+                            "minecraft:carrot=8", "minecraft:potato=8", "minecraft:beetroot=8", "minecraft:apple=8", "minecraft:melon_slice=8",
+                            "minecraft:sweet_berries=8", "minecraft:glow_berries=8"),
+                    "Shelf life in Minecraft days, as item=days or #tag=days (the first match wins; 0 never spoils).");
+            defaultShelfLifeDays = builder.defineDouble("defaultShelfLifeDays", 5.0, 0.0, MAXIMUM_DAYS, "Shelf life of food not listed in shelfLives.");
+            freezingRate = builder.defineDouble("freezingRate", 0.0, 0.0, MAXIMUM_RATE, "How fast Freezing food spoils (1 is the usual pace; 0 stops it).");
+            coldRate = builder.defineDouble("coldRate", 0.5, 0.0, MAXIMUM_RATE, "How fast Cold food spoils.");
+            averageRate = builder.defineDouble("averageRate", 1.0, 0.0, MAXIMUM_RATE, "How fast food at an average temperature spoils.");
+            warmRate = builder.defineDouble("warmRate", 1.5, 0.0, MAXIMUM_RATE, "How fast Warm food spoils.");
+            hotRate = builder.defineDouble("hotRate", 2.5, 0.0, MAXIMUM_RATE, "How fast Hot food spoils.");
+            staleBelow = builder.defineDouble("staleBelow", 0.5, 0.0, 1.0, "Food is Stale once less than this share of its shelf life is left.");
+            spoilingBelow = builder.defineDouble("spoilingBelow", 0.15, 0.0, 1.0, "Food is Spoiling once less than this share is left.");
+            staleSicknessChance = builder.defineDouble("staleSicknessChance", 0.1, 0.0, 1.0, "Chance that eating Stale food gives Hunger.");
+            spoilingSicknessChance = builder.defineDouble("spoilingSicknessChance", 0.4, 0.0, 1.0, "Chance that eating Spoiling food gives Hunger.");
+            sicknessTicks = builder.defineInteger("sicknessTicks", 300, 1, MAXIMUM_TICKS, "Ticks of Hunger from stale or spoiling food.");
+            rottenFoodCompostChance = builder.defineDouble("rottenFoodCompostChance", 0.65, 0.0, 1.0, "Chance Rotten Food raises a composter's level.");
         }
     }
 

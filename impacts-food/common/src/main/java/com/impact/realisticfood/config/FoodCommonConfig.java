@@ -58,6 +58,7 @@ public final class FoodCommonConfig {
         public final ConfigValue<Boolean> isBakingOn;
         /** overhaul.stews: when on, vanilla's grid stew and soup recipes are off (they're cooked in pots instead). */
         public final ConfigValue<Boolean> isStewOverhaulOn;
+        public final ConfigValue<Boolean> isSpoilingOn;
 
         private OverhaulSettings(ConfigSpecBuilder builder) {
             isCuttingOn = builder.defineBoolean("cutting", true, "Knives, and cutting raw food into pieces.");
@@ -69,6 +70,7 @@ public final class FoodCommonConfig {
             isSpitOn = builder.defineBoolean("spit", true, "Spit roasting on campfires.");
             isBakingOn = builder.defineBoolean("baking", true, "Flour, dough and baking, in place of vanilla's grid bread, cake, cookies and pie.");
             isStewOverhaulOn = builder.defineBoolean("stews", true, "Vanilla's grid stew and soup recipes are off; stews are cooked in pots instead.");
+            isSpoilingOn = builder.defineBoolean("spoiling", true, "Food spoils over time into Rotten Food, Rotten Flesh or a Spoiled Stew.");
         }
     }
 
