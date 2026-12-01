@@ -60,6 +60,19 @@ public enum ArmorLining {
         return Arrays.stream(values()).filter(lining -> lining.serializedName.equals(name)).findFirst();
     }
 
+    /** A copy of the armor with its lining cut out (the lining is lost; the rest of the armor is kept). */
+    public static ItemStack removedFrom(ItemStack armor) {
+        ItemStack unlined = armor.copyWithCount(1);
+        CompoundTag tag = unlined.getTag();
+        if (tag != null) {
+            tag.remove(NBT_KEY);
+        }
+        if (tag != null && tag.isEmpty()) {
+            unlined.setTag(null);
+        }
+        return unlined;
+    }
+
     /** A copy of the armor (enchantments, damage, trims and name kept) with this lining sewn in. */
     public ItemStack sewnInto(ItemStack armor) {
         ItemStack lined = armor.copyWithCount(1);

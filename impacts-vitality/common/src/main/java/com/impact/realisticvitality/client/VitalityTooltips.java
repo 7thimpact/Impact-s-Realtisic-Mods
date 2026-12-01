@@ -69,7 +69,7 @@ public final class VitalityTooltips {
         }
     }
 
-    // How the water blocks work, behind "[Hold SHIFT]".
+    // How the water blocks and the Sewing Table work, behind "[Hold SHIFT]".
     private static void addWaterBlockHowTo(ItemStack stack, List<Component> lines) {
         if (stack.is(VitalityBlocks.waterFilter().asItem())) {
             ExpandableTooltip.create()
@@ -87,6 +87,11 @@ public final class VitalityTooltips {
             ExpandableTooltip.create()
                     .section(Component.translatable(VitalityTranslations.HOW_TO_WORK_TITLE), Component.translatable(VitalityTranslations.RAIN_BARREL_WORK))
                     .section(Component.translatable(VitalityTranslations.HOW_TO_TAKE_TITLE), Component.translatable(VitalityTranslations.RAIN_BARREL_TAKE))
+                    .appendTo(lines);
+        } else if (stack.is(VitalityBlocks.sewingTable().asItem())) {
+            ExpandableTooltip.create()
+                    .section(Component.translatable(VitalityTranslations.SEWING_IN_TITLE), Component.translatable(VitalityTranslations.SEWING_IN_HOW_TO))
+                    .section(Component.translatable(VitalityTranslations.SEWING_OUT_TITLE), Component.translatable(VitalityTranslations.SEWING_OUT_HOW_TO))
                     .appendTo(lines);
         }
     }

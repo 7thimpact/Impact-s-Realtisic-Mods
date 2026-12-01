@@ -451,3 +451,34 @@ Changes made during implementation, following the handoff rule "follow the API a
   - Tanks hold PSI against a rating (`breathing.airTankRatingPsi` 3000, `shulkerAirTankRatingPsi` 4500; old tanks' ticks of air convert). At the rating a tank lasts `airTankTicks` at a walking pace; harder breathing empties it faster. Good air refills a tank only up to its rating. The Air Compressor fills one to its rating in `compressorRefillTicks` and, left in, keeps pumping up to `tankMaximumOverfill` (120%). Over its rating, each second it's pumped or breathed from may burst it (`tankBurstChancePerSecond`): the tank is left empty (never destroyed) and its wearer hurt (`tankBurstDamage`) and knocked back. Off the compressor an over-rated tank leaks back to its rating. Tooltips show PSI; the bar turns red over the rating.
   - Bottled Air is used in one click and gives a full bar (`bottledAirBubbles` 10).
   - The Hand Air Pump (stick, planks, leather; new gear switch `gear.handAirPump`): hold right-click with an Air Bladder in the off hand, in good air, and each stroke adds a use (full in `breathing.handPumpTicks`). Bladders no longer fill by clicking in good air.
+- **Weather clothing and the Sewing Table (second playtest, Nov 2026):**
+  - The Fur set (`fur_hood`, `fur_coat`, `fur_trousers`, `fur_boots`) is in `#impactsvitality:very_warm_armor`: `insulation.veryWarmArmorWarmth` 4 per piece, `veryWarmArmorChestWarmth` 5 for the coat. It's made from rabbit hide and leather. Like leather, it's in `#minecraft:freeze_immune_wearables`.
+  - The Linen set (`linen_wrap`, `linen_shirt`, `linen_trousers`, `sandals`) is in `#impactsvitality:very_cooling_armor`: `veryCoolingArmorCooling` 3 per piece, `veryCoolingArmorChestCooling` 4 for the shirt. It's made from wheat and string.
+  - Both sets protect and last like leather (armor materials `impactsvitality:fur` and `impactsvitality:linen`). The hood and the wrap are headwear, so they also fit Curios's head slot.
+  - Each piece has its own gear switch (`gear.furHood`, …, `gear.sandals`). With Crafting, each piece is sewn with the Bone Needle from rabbit hide and Leather Panels or Strips, or from wheat and Twine.
+  - The Sewing Table (`sewing_table`, gear switch `gear.sewingTable`) takes armor, a lining material and thread (`#impactsvitality:sewing_thread`: string, plus Crafting's Twine).
+    - Taking the result uses the lining's material and `insulation.sewingThreadUsed` (1) thread.
+    - Shears in the material slot cut a lining out of lined armor instead. The lining is lost, and the shears wear by 1.
+    - Its screen shows the armor's warmth and cooling before and after.
+    - It keeps nothing when it's closed: what's left in its slots goes back to the player.
+  - The anvil (without Crafting) and the Bone Needle recipe (with Crafting) still sew linings.
+  - Checked by `VitalitySewingGameTests`.
+- **Handing needs to other mods (second playtest, Nov 2026):**
+  - Vitality leaves a need to another mod when that mod is installed:
+    - temperature to Cold Sweat (`cold_sweat`)
+    - thirst to Thirst Was Taken (`thirst`, or Thirst Was Taken 2's `thirstwastaken2`)
+    - its air system to Thin Air (`thinair`)
+  - Each handover is a COMMON setting under `compat`: `temperatureToColdSweat`, `thirstToThirstWasTaken` and `airToThinAir`. Each is `AUTO` (the default: when the mod is installed), `ALWAYS` or `NEVER`.
+  - A handed-over need keeps its items, recipes and gear. Only Vitality's own system for it stops: ticking, effects, HUD and gestures. `Handovers.isRunning` is what `ThirstDrain.isOn`, `TemperatureTicks.isOn`, `AirTicks.isOn` and the clients' need switches read.
+  - Each handover is logged at startup (`[Impact/vitality/compat] need handover`).
+  - With Cold Sweat, Vitality's clothing and linings insulate through Cold Sweat's own data:
+    - Files: `data/impactsvitality/cold_sweat/item/insulator/*.json`, type `armor`, `insulation` `{cold, heat}`, each with `required_mods: ["cold_sweat"]`.
+    - The format comes from Cold Sweat 2.4.5's `InsulatorData` and `StaticInsulation` codecs.
+    - On Cold Sweat's scale, leather is 5 to 7 of each. The fur set is 10 to 14 cold, the linen set 8 to 14 heat, and the Straw Hat 6 heat.
+    - Linings match any `#forge:armors` piece by its `impactsvitality:lining` NBT: wool 4 cold, fur 6 cold, leather 4 heat. Cold Sweat adds every matching entry to the armor's own.
+  - Checked once (Dec 2026) with Cold Sweat 2.4.5, Thirst Was Taken 1.20.1-1.4.0 and Thin Air 8.1.7 on a GameTest server:
+    - All three handovers switched on.
+    - Cold Sweat loaded all 12 insulators.
+    - No Impact warnings or errors were logged.
+  - Whether a water grade should map onto Thirst Was Taken's purity was left optional by the user, and isn't done.
+  - `VitalityHandoverGameTests` checks the switches.

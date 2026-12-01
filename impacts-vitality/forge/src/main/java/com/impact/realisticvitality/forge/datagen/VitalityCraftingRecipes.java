@@ -11,6 +11,7 @@ import com.impact.realisticvitality.air.BreathingMask;
 import com.impact.realisticvitality.config.VitalityFeatures;
 import com.impact.realisticvitality.config.VitalityGear;
 import com.impact.realisticvitality.forge.condition.FeatureEnabledCondition;
+import com.impact.realisticvitality.item.WeatherClothing;
 import com.impact.realisticvitality.registry.VitalityBlocks;
 import com.impact.realisticvitality.registry.VitalityItems;
 import com.impact.realisticvitality.registry.VitalityRecipeSerializers;
@@ -186,6 +187,34 @@ final class VitalityCraftingRecipes {
                 .key('P', IRON_PLATES)
                 .key('R', itemIngredient(Items.REDSTONE))
                 .save(withCrafting(output, VitalityGear.THERMOMETER), recipeId(VitalityGear.THERMOMETER));
+        weatherClothing(output);
+        sewn(VitalityBlocks.sewingTable())
+                .ingredient(WOODEN_PANEL, 3)
+                .ingredient(TRIMMED_STICK, 2)
+                .ingredient(TWINE)
+                .save(withCrafting(output, VitalityGear.SEWING_TABLE), recipeId(VitalityGear.SEWING_TABLE));
+    }
+
+    // Sewn with the Bone Needle: Fur from rabbit hide on Leather Panels, Linen from wheat straw with Twine.
+    private static void weatherClothing(Consumer<FinishedRecipe> output) {
+        JsonElement hide = itemIngredient(Items.RABBIT_HIDE);
+        JsonElement wheat = itemIngredient(Items.WHEAT);
+        sewn(VitalityItems.clothing(WeatherClothing.FUR_HOOD)).ingredient(hide, 3).ingredient(LEATHER_PANEL).ingredient(TWINE)
+                .save(withCrafting(output, VitalityGear.FUR_HOOD), recipeId(VitalityGear.FUR_HOOD));
+        sewn(VitalityItems.clothing(WeatherClothing.FUR_COAT)).ingredient(hide, 5).ingredient(LEATHER_PANEL, 2).ingredient(TWINE)
+                .save(withCrafting(output, VitalityGear.FUR_COAT), recipeId(VitalityGear.FUR_COAT));
+        sewn(VitalityItems.clothing(WeatherClothing.FUR_TROUSERS)).ingredient(hide, 4).ingredient(LEATHER_PANEL, 2).ingredient(TWINE)
+                .save(withCrafting(output, VitalityGear.FUR_TROUSERS), recipeId(VitalityGear.FUR_TROUSERS));
+        sewn(VitalityItems.clothing(WeatherClothing.FUR_BOOTS)).ingredient(hide, 2).ingredient(LEATHER_STRIP, 2).ingredient(TWINE)
+                .save(withCrafting(output, VitalityGear.FUR_BOOTS), recipeId(VitalityGear.FUR_BOOTS));
+        sewn(VitalityItems.clothing(WeatherClothing.LINEN_WRAP)).ingredient(wheat, 3).ingredient(TWINE, 2)
+                .save(withCrafting(output, VitalityGear.LINEN_WRAP), recipeId(VitalityGear.LINEN_WRAP));
+        sewn(VitalityItems.clothing(WeatherClothing.LINEN_SHIRT)).ingredient(wheat, 6).ingredient(TWINE, 2)
+                .save(withCrafting(output, VitalityGear.LINEN_SHIRT), recipeId(VitalityGear.LINEN_SHIRT));
+        sewn(VitalityItems.clothing(WeatherClothing.LINEN_TROUSERS)).ingredient(wheat, 5).ingredient(TWINE, 2)
+                .save(withCrafting(output, VitalityGear.LINEN_TROUSERS), recipeId(VitalityGear.LINEN_TROUSERS));
+        sewn(VitalityItems.clothing(WeatherClothing.SANDALS)).ingredient(wheat, 2).ingredient(TWINE).ingredient(LEATHER_STRIP)
+                .save(withCrafting(output, VitalityGear.SANDALS), recipeId(VitalityGear.SANDALS));
     }
 
     private static ForeignRecipeBuilder shaped(ItemLike result) {

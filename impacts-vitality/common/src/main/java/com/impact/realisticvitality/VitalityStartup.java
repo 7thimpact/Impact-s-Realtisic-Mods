@@ -9,6 +9,7 @@ import com.impact.lib.log.ImpactsLog;
 import com.impact.lib.temperature.Surroundings;
 import com.impact.realisticvitality.advancement.VitalityTriggers;
 import com.impact.realisticvitality.command.VitalityCommand;
+import com.impact.realisticvitality.compat.Handovers;
 import com.impact.realisticvitality.config.VitalityClientConfig;
 import com.impact.realisticvitality.config.VitalityCommonConfig;
 import com.impact.realisticvitality.config.VitalityNeed;
@@ -20,6 +21,7 @@ import com.impact.realisticvitality.player.VitalityState;
 import com.impact.realisticvitality.registry.VitalityBlocks;
 import com.impact.realisticvitality.registry.VitalityEffects;
 import com.impact.realisticvitality.registry.VitalityItems;
+import com.impact.realisticvitality.registry.VitalityMenus;
 import com.impact.realisticvitality.registry.VitalityRecipeSerializers;
 import com.impact.realisticvitality.registry.VitalitySounds;
 import com.impact.realisticvitality.temperature.AmbientTemperature;
@@ -45,6 +47,7 @@ public final class VitalityStartup {
         VitalityEffects.register();
         VitalitySounds.register();
         VitalityBlocks.register();
+        VitalityMenus.register();
         VitalityItems.register();
         VitalityRecipeSerializers.register();
         VitalityNetwork.create();
@@ -69,5 +72,6 @@ public final class VitalityStartup {
                 "temperature", config.isOn(VitalityNeed.TEMPERATURE),
                 "air", config.isOn(VitalityNeed.AIR));
         LOG.debug(VitalityLogCategories.COMPAT, "srf", "found", ImpactsLib.isLoaded(StartupSummary.SALTYS_REALISTIC_FORGING_MOD_ID));
+        Handovers.logAtStartup();
     }
 }

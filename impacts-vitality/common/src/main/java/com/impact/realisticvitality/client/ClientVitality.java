@@ -1,7 +1,7 @@
 package com.impact.realisticvitality.client;
 
 import com.impact.realisticvitality.air.AirQuality;
-import com.impact.realisticvitality.config.VitalityCommonConfig;
+import com.impact.realisticvitality.compat.Handovers;
 import com.impact.realisticvitality.config.VitalityNeed;
 import com.impact.realisticvitality.network.NeedSwitchesMessage;
 import com.impact.realisticvitality.network.VitalityStateMessage;
@@ -47,7 +47,7 @@ public final class ClientVitality {
     /** The server's switch once it has sent one, otherwise this client's own common file. */
     public static boolean isNeedOn(VitalityNeed need) {
         NeedSwitchesMessage switches = needSwitches;
-        return switches == null ? VitalityCommonConfig.get().isOn(need) : switches.isOn(need);
+        return switches == null ? Handovers.isRunning(need) : switches.isOn(need);
     }
 
     /** Called when the client leaves a world, so the next world starts from its own values. */

@@ -1,7 +1,7 @@
 package com.impact.realisticvitality.network;
 
 import com.impact.lib.network.MessageCodec;
-import com.impact.realisticvitality.config.VitalityCommonConfig;
+import com.impact.realisticvitality.compat.Handovers;
 import com.impact.realisticvitality.config.VitalityNeed;
 import net.minecraft.network.FriendlyByteBuf;
 
@@ -22,8 +22,7 @@ public record NeedSwitchesMessage(boolean isThirstOn, boolean isTemperatureOn, b
     };
 
     public static NeedSwitchesMessage fromConfig() {
-        VitalityCommonConfig config = VitalityCommonConfig.get();
-        return new NeedSwitchesMessage(config.isOn(VitalityNeed.THIRST), config.isOn(VitalityNeed.TEMPERATURE), config.isOn(VitalityNeed.AIR));
+        return new NeedSwitchesMessage(Handovers.isRunning(VitalityNeed.THIRST), Handovers.isRunning(VitalityNeed.TEMPERATURE), Handovers.isRunning(VitalityNeed.AIR));
     }
 
     public boolean isOn(VitalityNeed need) {

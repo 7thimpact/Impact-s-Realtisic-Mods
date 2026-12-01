@@ -389,6 +389,11 @@ public final class VitalityServerConfig {
         public final ConfigValue<Double> warmArmorChestWarmth;
         public final ConfigValue<Double> coolingArmorCooling;
         public final ConfigValue<Double> conductiveArmorPenalty;
+        public final ConfigValue<Double> veryWarmArmorWarmth;
+        public final ConfigValue<Double> veryWarmArmorChestWarmth;
+        public final ConfigValue<Double> veryCoolingArmorCooling;
+        public final ConfigValue<Double> veryCoolingArmorChestCooling;
+        public final ConfigValue<Integer> sewingThreadUsed;
         public final ConfigValue<Double> woolLiningWarmth;
         public final ConfigValue<Double> furLiningWarmth;
         public final ConfigValue<Double> leatherLiningCooling;
@@ -406,6 +411,14 @@ public final class VitalityServerConfig {
                     "Cooling per piece of #impactsvitality:cooling_armor (chainmail breathes).");
             conductiveArmorPenalty = builder.defineDouble("conductiveArmorPenalty", 1.0, -MAXIMUM_POINTS, MAXIMUM_POINTS,
                     "Warmth and cooling lost per piece of #impactsvitality:conductive_armor (iron: metal makes heat and cold worse).");
+            veryWarmArmorWarmth = builder.defineDouble("veryWarmArmorWarmth", 4.0, -MAXIMUM_POINTS, MAXIMUM_POINTS,
+                    "Warmth per piece of #impactsvitality:very_warm_armor (the fur set).");
+            veryWarmArmorChestWarmth = builder.defineDouble("veryWarmArmorChestWarmth", 5.0, -MAXIMUM_POINTS, MAXIMUM_POINTS, "Warmth of a very warm chest piece.");
+            veryCoolingArmorCooling = builder.defineDouble("veryCoolingArmorCooling", 3.0, -MAXIMUM_POINTS, MAXIMUM_POINTS,
+                    "Cooling per piece of #impactsvitality:very_cooling_armor (the linen set).");
+            veryCoolingArmorChestCooling = builder.defineDouble("veryCoolingArmorChestCooling", 4.0, -MAXIMUM_POINTS, MAXIMUM_POINTS,
+                    "Cooling of a very cooling chest piece.");
+            sewingThreadUsed = builder.defineInteger("sewingThreadUsed", 1, 0, MAXIMUM_MATERIALS, "Thread (#impactsvitality:sewing_thread) the Sewing Table uses per lining.");
             woolLiningWarmth = builder.defineDouble("woolLiningWarmth", 2.0, -MAXIMUM_POINTS, MAXIMUM_POINTS, "Warmth of a Wool Lining.");
             furLiningWarmth = builder.defineDouble("furLiningWarmth", 3.0, -MAXIMUM_POINTS, MAXIMUM_POINTS, "Warmth of a Fur Lining.");
             leatherLiningCooling = builder.defineDouble("leatherLiningCooling", 2.0, -MAXIMUM_POINTS, MAXIMUM_POINTS, "Cooling of a Leather Lining.");

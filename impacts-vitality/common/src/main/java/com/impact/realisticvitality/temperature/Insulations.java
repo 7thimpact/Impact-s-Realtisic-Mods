@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /**
- * Everything that insulates a player right now: armor by its tags (warm, cooling, conductive), linings, the Straw Hat
+ * Everything that insulates a player right now: armor by its tags (warm, very warm, cooling, very cooling, conductive), linings, the Straw Hat
  * in the sun, and being Wet.
  */
 public final class Insulations {
@@ -59,6 +59,14 @@ public final class Insulations {
         }
         if (piece.is(VitalityTags.COOLING_ARMOR)) {
             total = total.plus(new Insulation(0.0, settings.coolingArmorCooling.get()));
+        }
+        if (piece.is(VitalityTags.VERY_WARM_ARMOR)) {
+            double warmth = slot == EquipmentSlot.CHEST ? settings.veryWarmArmorChestWarmth.get() : settings.veryWarmArmorWarmth.get();
+            total = total.plus(new Insulation(warmth, 0.0));
+        }
+        if (piece.is(VitalityTags.VERY_COOLING_ARMOR)) {
+            double cooling = slot == EquipmentSlot.CHEST ? settings.veryCoolingArmorChestCooling.get() : settings.veryCoolingArmorCooling.get();
+            total = total.plus(new Insulation(0.0, cooling));
         }
         if (piece.is(VitalityTags.CONDUCTIVE_ARMOR)) {
             double penalty = settings.conductiveArmorPenalty.get();

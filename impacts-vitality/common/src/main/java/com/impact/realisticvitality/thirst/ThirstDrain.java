@@ -3,7 +3,7 @@ package com.impact.realisticvitality.thirst;
 import com.impact.lib.backslot.BackSlot;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticvitality.VitalityMod;
-import com.impact.realisticvitality.config.VitalityCommonConfig;
+import com.impact.realisticvitality.compat.Handovers;
 import com.impact.realisticvitality.config.VitalityNeed;
 import com.impact.realisticvitality.config.VitalityServerConfig;
 import com.impact.realisticvitality.debug.VitalityLogCategories;
@@ -39,7 +39,7 @@ public final class ThirstDrain {
     }
 
     public static boolean isOn() {
-        return VitalityCommonConfig.get().isOn(VitalityNeed.THIRST);
+        return Handovers.isRunning(VitalityNeed.THIRST);
     }
 
     /** Called whenever the player pays food exhaustion for an action (sprinting, jumping, attacking, mining, being hurt). */

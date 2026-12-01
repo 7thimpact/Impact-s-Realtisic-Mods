@@ -50,6 +50,7 @@ final class VitalityRecipes extends RecipeProvider {
                 .save(thirstOutput, ResourceIds.of(VitalityMod.MOD_ID, "chilled_bottle").toString());
         VitalityContainerRecipes.build(output);
         VitalityBreathingRecipes.build(output);
+        VitalityClothingRecipes.build(output);
         VitalityCraftingRecipes.build(output);
     }
 

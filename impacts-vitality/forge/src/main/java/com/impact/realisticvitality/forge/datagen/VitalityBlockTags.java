@@ -21,7 +21,7 @@ final class VitalityBlockTags extends BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider lookup) {
-        tag(BlockTags.MINEABLE_WITH_AXE).add(VitalityBlocks.rainBarrel(), VitalityBlocks.waterFilter());
+        tag(BlockTags.MINEABLE_WITH_AXE).add(VitalityBlocks.rainBarrel(), VitalityBlocks.waterFilter(), VitalityBlocks.sewingTable());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(VitalityBlocks.copperStill(), VitalityBlocks.airCompressor());
         // Copper, like vanilla's copper blocks: a wooden pickaxe breaks them without a drop.
         tag(BlockTags.NEEDS_STONE_TOOL).add(VitalityBlocks.copperStill(), VitalityBlocks.airCompressor());

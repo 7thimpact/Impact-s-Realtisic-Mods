@@ -18,6 +18,7 @@ import com.impact.realisticvitality.item.LooseAirTankItem;
 import com.impact.realisticvitality.item.StrawArmorMaterial;
 import com.impact.realisticvitality.item.WaterBottleItem;
 import com.impact.realisticvitality.item.WaterContainerItem;
+import com.impact.realisticvitality.item.WeatherClothing;
 import com.impact.realisticvitality.thirst.BottledWater;
 import com.impact.realisticvitality.thirst.WaterContainer;
 import net.minecraft.core.registries.Registries;
@@ -47,6 +48,7 @@ public final class VitalityItems {
     private static volatile Supplier<HandAirPumpItem> handAirPump;
     private static volatile Supplier<BottledAirItem> bottledAir;
     private static volatile Supplier<LooseAirTankItem> looseAirTank;
+    private static final Map<WeatherClothing, Supplier<ArmorItem>> CLOTHING = new EnumMap<>(WeatherClothing.class);
 
     private VitalityItems() {
     }
@@ -62,6 +64,9 @@ public final class VitalityItems {
         }
         charcoalFilter = registrar.register(Registries.ITEM, "charcoal_filter", CharcoalFilterItem::new);
         strawHat = registrar.register(Registries.ITEM, "straw_hat", () -> new ArmorItem(StrawArmorMaterial.INSTANCE, ArmorItem.Type.HELMET, new Item.Properties()));
+        for (WeatherClothing piece : WeatherClothing.values()) {
+            CLOTHING.put(piece, registrar.register(Registries.ITEM, piece.itemPath, () -> new ArmorItem(piece.material, piece.type, new Item.Properties())));
+        }
         thermometer = registrar.register(Registries.ITEM, "thermometer", () -> new Item(new Item.Properties().stacksTo(1)));
         for (BreathingMask mask : BreathingMask.values()) {
             MASKS.put(mask, registrar.register(Registries.ITEM, mask.itemPath, () -> new BreathingMaskItem(mask, maskProperties(mask))));
@@ -106,11 +111,17 @@ public final class VitalityItems {
         return MASKS.get(mask).get();
     }
 
-    /** Everything worn on the head: every breathing mask and the Straw Hat (they also fit Curios's head slot). */
+    public static ArmorItem clothing(WeatherClothing piece) {
+        return CLOTHING.get(piece).get();
+    }
+
+    /** Everything worn on the head: every breathing mask, the Straw Hat, the Fur Hood and the Linen Wrap (they also fit Curios's head slot). */
     public static List<Item> headwear() {
         List<Item> headwear = new ArrayList<>();
         Arrays.stream(BreathingMask.values()).forEach(mask -> headwear.add(mask(mask)));
         headwear.add(strawHat());
+        headwear.add(clothing(WeatherClothing.FUR_HOOD));
+        headwear.add(clothing(WeatherClothing.LINEN_WRAP));
         return headwear;
     }
 
@@ -154,6 +165,7 @@ public final class VitalityItems {
         items.add(charcoalFilter());
         items.add(strawHat());
         items.add(thermometer());
+        Arrays.stream(WeatherClothing.values()).map(VitalityItems::clothing).forEach(items::add);
         Arrays.stream(BreathingMask.values()).map(VitalityItems::mask).forEach(items::add);
         items.add(airBladder());
         items.add(handAirPump());

@@ -8,6 +8,7 @@ import com.impact.lib.forge.config.ForgeConfigSpecBuilder;
 import com.impact.lib.forge.event.ImpactsWaterFilledEvent;
 import com.impact.lib.network.NetworkChannel;
 import com.impact.lib.platform.LoaderPlatform;
+import com.impact.lib.registry.MenuFactory;
 import com.impact.lib.registry.MenuWithDataFactory;
 import com.impact.lib.registry.ModRegistrar;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -19,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
@@ -160,6 +162,11 @@ public final class ForgeLoaderPlatform implements LoaderPlatform {
     @Override
     public CreativeModeTab.Builder creativeTabBuilder() {
         return CreativeModeTab.builder();
+    }
+
+    @Override
+    public <M extends AbstractContainerMenu> MenuType<M> menuType(MenuFactory<M> clientFactory) {
+        return new MenuType<>(clientFactory::create, FeatureFlags.VANILLA_SET);
     }
 
     @Override

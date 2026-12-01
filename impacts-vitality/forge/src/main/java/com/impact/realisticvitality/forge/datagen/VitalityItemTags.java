@@ -6,6 +6,8 @@ import com.impact.lib.temperature.ContainerTemperatureHooks;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.air.AirTank;
 import com.impact.realisticvitality.air.BreathingMask;
+import com.impact.realisticvitality.item.ClothingArmorMaterial;
+import com.impact.realisticvitality.item.WeatherClothing;
 import com.impact.realisticvitality.registry.VitalityItems;
 import com.impact.realisticvitality.registry.VitalityTags;
 import com.impact.realisticvitality.thirst.WaterContainer;
@@ -71,6 +73,18 @@ final class VitalityItemTags extends ItemTagsProvider {
         tag(VitalityTags.JUICY_FOODS).add(Items.SWEET_BERRIES, Items.GLOW_BERRIES, Items.APPLE, Items.CARROT, Items.BEETROOT);
         tag(VitalityTags.WARM_ARMOR).add(Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS);
         tag(VitalityTags.COOLING_ARMOR).add(Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS);
+        tag(VitalityTags.VERY_WARM_ARMOR).add(clothing(ClothingArmorMaterial.FUR));
+        tag(VitalityTags.VERY_COOLING_ARMOR).add(clothing(ClothingArmorMaterial.LINEN));
+        tag(VitalityTags.SEWING_THREAD).add(Items.STRING).addOptional(ResourceIds.of(VitalityMod.CRAFTING_MOD_ID, "twine"));
+        // Fur keeps the cold out like leather: it walks on powder snow without freezing.
+        tag(ItemTags.FREEZE_IMMUNE_WEARABLES).add(clothing(ClothingArmorMaterial.FUR));
+        tag(Tags.Items.ARMORS_CHESTPLATES).add(VitalityItems.clothing(WeatherClothing.FUR_COAT), VitalityItems.clothing(WeatherClothing.LINEN_SHIRT));
+        tag(Tags.Items.ARMORS_LEGGINGS).add(VitalityItems.clothing(WeatherClothing.FUR_TROUSERS), VitalityItems.clothing(WeatherClothing.LINEN_TROUSERS));
+        tag(Tags.Items.ARMORS_BOOTS).add(VitalityItems.clothing(WeatherClothing.FUR_BOOTS), VitalityItems.clothing(WeatherClothing.SANDALS));
         tag(VitalityTags.CONDUCTIVE_ARMOR).add(Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS);
+    }
+
+    private static Item[] clothing(ClothingArmorMaterial material) {
+        return WeatherClothing.of(material).stream().map(VitalityItems::clothing).toArray(Item[]::new);
     }
 }

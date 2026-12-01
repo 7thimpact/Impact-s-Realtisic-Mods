@@ -4,6 +4,7 @@ import com.impact.lib.advancement.ImpactsAdvancementBuilder;
 import com.impact.lib.registry.CreativeTabs;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.advancement.VitalityAdvancements;
+import com.impact.realisticvitality.item.WeatherClothing;
 import com.impact.realisticvitality.registry.VitalityDamageTypes;
 import com.impact.realisticvitality.registry.VitalitySounds;
 import com.impact.realisticvitality.temperature.ArmorLining;
@@ -99,7 +100,10 @@ public final class VitalityTranslations {
             Map.entry("air_compressor", "Use a tank on it, then any furnace fuel: it fills the tank in 5 seconds, even in thin air."),
             Map.entry("thermometer", "Carry it anywhere in your inventory to see the temperature under the gauge."),
             Map.entry("straw_hat", "Shade: in the sun it widens the hot side of your comfortable range."),
-            Map.entry("linings", "Sew a lining into any armor at an anvil (with Impact's Realistic Crafting, in a crafting grid with Twine and the Bone Needle): 3 wool for warmth, 4 rabbit hide for more warmth, or 3 leather to stay cool. The armor keeps its enchantments and damage."));
+            Map.entry("sewing_table", "Sews a lining into armor: armor, then 3 wool, 4 rabbit hide or 3 leather, then string. Shears in the lining slot cut a lining out."),
+            Map.entry("fur_clothing", "The Fur Hood, Coat, Trousers and Boots keep you much warmer than leather. The hood also fits a Curios head slot."),
+            Map.entry("linen_clothing", "The Linen Wrap, Shirt, Trousers and Sandals keep you much cooler than chainmail. The wrap also fits a Curios head slot."),
+            Map.entry("linings", "Sew a lining into any armor at a Sewing Table, or at an anvil (with Impact's Realistic Crafting, in a crafting grid with Twine and the Bone Needle instead): 3 wool for warmth, 4 rabbit hide for more warmth, or 3 leather to stay cool. The armor keeps its enchantments and damage."));
     public static final String MASK_DAMP = "tooltip.impactsvitality.mask.damp";
     public static final String MASK_DRY = "tooltip.impactsvitality.mask.dry";
     public static final String MASK_FILTER = "tooltip.impactsvitality.mask.filter";
@@ -114,6 +118,23 @@ public final class VitalityTranslations {
     public static final String TANK_NEEDS_RESPIRATOR = "tooltip.impactsvitality.tank.needs_respirator";
     public static final String LOOSE_AIR_TANK_HINT = "tooltip.impactsvitality.loose_air_tank";
     public static final String BLADDER_USES = "tooltip.impactsvitality.air_bladder.uses";
+    public static final String SEWING_TABLE_TITLE = "container.impactsvitality.sewing_table";
+    public static final String SEWING_WARMTH = "container.impactsvitality.sewing_table.warmth";
+    public static final String SEWING_COOLING = "container.impactsvitality.sewing_table.cooling";
+    public static final String SEWING_HINT = "container.impactsvitality.sewing_table.hint";
+    public static final String SEWING_IN_TITLE = "tooltip.impactsvitality.sewing_table.in_title";
+    public static final String SEWING_IN_HOW_TO = "tooltip.impactsvitality.sewing_table.in";
+    public static final String SEWING_OUT_TITLE = "tooltip.impactsvitality.sewing_table.out_title";
+    public static final String SEWING_OUT_HOW_TO = "tooltip.impactsvitality.sewing_table.out";
+    private static final Map<WeatherClothing, String> CLOTHING_NAMES = new EnumMap<>(Map.of(
+            WeatherClothing.FUR_HOOD, "Fur Hood",
+            WeatherClothing.FUR_COAT, "Fur Coat",
+            WeatherClothing.FUR_TROUSERS, "Fur Trousers",
+            WeatherClothing.FUR_BOOTS, "Fur Boots",
+            WeatherClothing.LINEN_WRAP, "Linen Wrap",
+            WeatherClothing.LINEN_SHIRT, "Linen Shirt",
+            WeatherClothing.LINEN_TROUSERS, "Linen Trousers",
+            WeatherClothing.SANDALS, "Sandals"));
     private static final Map<String, String> BREATHING_ITEM_NAMES = Map.of(
             "cloth_mask", "Cloth Mask",
             "respirator", "Respirator",
@@ -280,6 +301,16 @@ public final class VitalityTranslations {
         english.put(LOOSE_AIR_TANK_HINT, "Hold it and hammer it with a pebble or Iron Hammer in the other hand");
         english.put(BLADDER_USES, "%s of %s breaths: fill it in good air, use it in thin air");
         english.put(ITEM_KEY_PREFIX + "thermometer", "Thermometer");
+        CLOTHING_NAMES.forEach((piece, name) -> english.put(ITEM_KEY_PREFIX + piece.itemPath, name));
+        english.put(BLOCK_KEY_PREFIX + "sewing_table", "Sewing Table");
+        english.put(SEWING_TABLE_TITLE, "Sewing Table");
+        english.put(SEWING_WARMTH, "Warmth %s \u2192 %s");
+        english.put(SEWING_COOLING, "Cooling %s \u2192 %s");
+        english.put(SEWING_HINT, "Armor, lining and thread");
+        english.put(SEWING_IN_TITLE, "Sewing a lining in:");
+        english.put(SEWING_IN_HOW_TO, "Put armor in the first slot, 3 wool (warmer), 4 rabbit hide (much warmer) or 3 leather (cooler) in the second, and string in the third. The screen shows the warmth and cooling before and after.");
+        english.put(SEWING_OUT_TITLE, "Cutting a lining out:");
+        english.put(SEWING_OUT_HOW_TO, "Put lined armor in the first slot and shears in the second.");
         for (ResourceKey<DamageType> damageType : VitalityDamageTypes.ALL) {
             String deathKey = DEATH_PREFIX + VitalityDamageTypes.messageId(damageType);
             english.put(deathKey, DEATH_MESSAGES.get(damageType));

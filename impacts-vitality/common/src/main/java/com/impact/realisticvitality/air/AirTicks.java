@@ -3,7 +3,7 @@ package com.impact.realisticvitality.air;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.advancement.VitalityTriggers;
-import com.impact.realisticvitality.config.VitalityCommonConfig;
+import com.impact.realisticvitality.compat.Handovers;
 import com.impact.realisticvitality.config.VitalityNeed;
 import com.impact.realisticvitality.config.VitalityServerConfig;
 import com.impact.realisticvitality.debug.VitalityLogCategories;
@@ -33,7 +33,7 @@ public final class AirTicks {
     }
 
     public static boolean isOn() {
-        return VitalityCommonConfig.get().isOn(VitalityNeed.AIR);
+        return Handovers.isRunning(VitalityNeed.AIR);
     }
 
     public static void tick(ServerPlayer player) {
