@@ -34,12 +34,35 @@ The questions to the user (asked with this plan) pick between:
 - **Thirst:** support either Thirst Was Taken (`thirst`) or Thirst Was Taken 2 (`thirstwastaken2`), whichever is installed.
 - **Wagons:** their own inventory first; the 4×2 block deck later.
 
+**Overlap review (the user's mod pack, Dec 2026):**
+- The pack: Cold Sweat 2.4.5, Thirst Was Taken 2 1.12.0, Thin Air 8.1.7, SRF 4.1.6 ("no tools" edition), Tool Belt 1.20.03, JEI, AppleSkin, Curios, playerAnimator.
+- Only Thirst Was Taken 2 is in the pack. Thirst Was Taken 1 is supported only if it costs nothing extra.
+
+| Vitality feature | Already in | Decision |
+| --- | --- | --- |
+| Sewing Table, linings, Fur and Linen sets | Cold Sweat: Sewing Table (insulation), Goat Fur, Hoglin and Chameleon sets | **Remove** |
+| Thermometer | Cold Sweat: Thermometer | **Remove** |
+| Hot blocks and ambient temperature | Cold Sweat: Hearth, Boiler, Icebox, biome temperatures | **Remove** |
+| Water grades (Filthy … Pure), vomiting | Thirst Was Taken 2: four purity grades | **Remove**; Vitality's water gives Thirst Was Taken 2's purity |
+| Waterskin, Canteen, Insulated Flask | Thirst Was Taken 2: Waterskin, Copper Canteen, Iron/Diamond/Netherite Flasks | **Remove** |
+| Water Filter, Copper Still | Thirst Was Taken 2: Sand Filter, Copper Distiller | **Remove** |
+| Hydration Pack and Sip key | Thirst Was Taken 2: Drinking Upgrade (backpacks) | **Remove** |
+| Rain Barrel, Wooden Cup, Tidebound Canteen | not in Thirst Was Taken 2 | Keep, giving water with Thirst Was Taken 2's purity (Rain Barrel: clean) |
+| Air Bladder, Respirator | Thin Air: Air Bladder, Reinforced Air Bladder, Respirator | **Remove** |
+| Air Tanks, Shulker Air Tank, Air Compressor, Hand Air Pump, Rebreathers, Cloth Mask, Bottled Air | not in Thin Air | Keep, through Thin Air's air: a tank feeds any worn mask, Thin Air's Respirator included |
+| Pressure Gauge (new) | not in Thin Air | Add |
+| Straw Hat | not in Cold Sweat | Keep as a Cold Sweat insulator (heat), with its 3D brim |
+| Charcoal Filter | Thin Air's Respirator takes none | Remove, unless the Rebreathers keep a filter |
+
+- **Crafting vs SRF (no-tools edition):**
+  - SRF brings its molds, Big Pan and armor and tool part casting, Blacksmith's tongs, the Carving and Sledge hammers, and ore processing.
+  - Crafting keeps its stone-age and wood parts, tables, timed crafting and loose items.
+  - Where SRF already casts a part, Crafting's bucket mold stays only for the bucket (SRF has no bucket mold), and its hot items use SRF's tongs (#3).
+  - Crafting's iron recipes are checked against SRF's so that no item gets two routes.
+- **Inventory vs Tool Belt:** Tool Belt adds a belt slot and pouches. Inventory's pockets and packs stay. Check that Tool Belt's belt slot and Inventory's hotbar and pocket changes don't fight (a GameTest setup with Tool Belt), and add Tool Belt to the shared-slots notes.
+
 **Pivot work, done before the changes below:**
-- **P1 Vitality requirements:** Cold Sweat, Thin Air and one Thirst Was Taken become required. Remove the body temperature, ambient model, thirst need, air bubbles and their HUD, effects, gestures and config. Drop the handover switches, since there's nothing left to hand over. Keep:
-  - Clothing, linings and the Sewing Table, through Cold Sweat insulation data.
-  - Water grades, containers, the Rain Barrel, Water Filter and Copper Still, giving water with Thirst Was Taken's purity on the items.
-  - Masks, tanks, the Air Compressor and the new Pressure Gauge. Masks and tanks supply air in Thin Air's bad air, through its API or events, after a read of its jar (reference only).
-  - The thermometer reads Cold Sweat's temperature.
+- **P1 Vitality requirements:** Cold Sweat, Thin Air and Thirst Was Taken 2 become required (Thirst Was Taken 1 optional, if cheap). Everything marked **Remove** above goes, keeping item IDs registered as hidden, inert items for one release so old worlds load, and each one gives back its main material on use. Remove the body temperature, ambient model, thirst need, air bubbles and their HUD, effects, gestures and config. Drop the handover switches, since there's nothing left to hand over. Keep only what the table keeps.
 - **P2 Crafting:** already requires SRF; add the tong integration (#3).
 - **P3 Food:** requires Crafting. Remove Food's without-Crafting recipes and recipe coverage, and update the family setups (food-alone and food-and-vitality become setups with Crafting).
 - **P4 Setups:** `vitality-*` setups load Cold Sweat, Thin Air (Puzzles Lib) and Thirst Was Taken from Modrinth's Maven. A second setup runs with Thirst Was Taken 2.
@@ -55,7 +78,7 @@ The questions to the user (asked with this plan) pick between:
 | 1 | Packs reduce their contents' encumbrance by 5% by default | Inventory | New config `encumbrance.packContentsReduction` (0.05); enchantments stack on top |
 | 2 | Drop "Made from:" everywhere | Crafting | Keep only "Next step" behind Shift |
 | 3 | SRF tongs hold hot items. Gloves stop protecting from heat and give a small Haste and a lower chance of hand damage from physical work | Crafting + Lib | Look up SRF's tong items by ID (reference only, no SRF code); Lib's hot-item burn checks the other hand for `#impactslib:tongs`. Gloves: a small haste-like mining speed boost while worn (attribute modifier), and halved splinter/thorn chance instead of full protection (config) |
-| 4 | Pressure Gauge charm: tank PSI in the HUD | Vitality | Curios charm slot or carried; a small dial under the air row |
+| 4 | Pressure Gauge charm: tank PSI in the HUD | Vitality | Curios charm slot or carried; a small dial next to Thin Air's air display |
 | 5 | Temperature gauge too big in the middle, overlaps UI | Vitality | Smaller, moved off the centre line; screenshot with every HUD piece showing |
 | 6 | Grinding stick on a glass bowl: shatters, hurts, achievement "Rock go Glass, Glass go Kaboom", death message "%1$s found out why glass is glass" | Food / Lib | Glass Bowl in the grinder bowl slot plus a stick blow: glass sound and particles, damage (config), achievement, damage type |
 | 7 | "What Food can make of it" too long: a short "where to go next" | Food | One line per item ("Grind it into flour", "Cut it with a knife") |
