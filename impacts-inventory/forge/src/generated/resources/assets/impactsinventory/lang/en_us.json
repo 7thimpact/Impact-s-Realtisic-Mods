@@ -33,8 +33,6 @@
   "advancements.impactsinventory.travel_light.description": "Enter the Nether with empty pockets and no pack",
   "advancements.impactsinventory.travel_light.title": "Travel Light",
   "block.impactsinventory.placed_pack": "Placed Pack",
-  "button.impactsinventory.open_chest_pack": "Open chest pack (%s)",
-  "button.impactsinventory.open_pack": "Open back pack (%s)",
   "button.impactsinventory.sort_pack": "Sort the pack",
   "container.impactsinventory.weight": "Weight %s / %s",
   "container.impactsinventory.weight_label": "Weight",

@@ -8,6 +8,7 @@ import com.impact.lib.wood.WoodKind;
 import com.impact.realisticcrafting.CraftingMod;
 import com.impact.realisticcrafting.block.MakeshiftTable;
 import com.impact.realisticcrafting.item.BucketMold;
+import com.impact.realisticcrafting.item.BucketMoldItem;
 import com.impact.realisticcrafting.item.CraftingPart;
 import com.impact.realisticcrafting.item.CraftingTool;
 import com.impact.realisticcrafting.item.CraftingToolItem;
@@ -85,9 +86,7 @@ public final class CraftingItems {
             BANNER_CLOTHS.put(color, registrar.register(Registries.ITEM, color.getName() + "_banner_cloth", () -> new SheetItem(color)));
         }
         for (BucketMold stage : BucketMold.values()) {
-            BUCKET_MOLDS.put(stage, registrar.register(Registries.ITEM, stage.path, () -> stage == BucketMold.MOLTEN
-                    ? new MoltenBucketMoldItem(new Item.Properties().stacksTo(stage.stackSize).fireResistant())
-                    : new Item(new Item.Properties().stacksTo(stage.stackSize))));
+            BUCKET_MOLDS.put(stage, registrar.register(Registries.ITEM, stage.path, () -> newBucketMold(stage)));
         }
         for (LooseIron looseIron : LooseIron.values()) {
             LOOSE_IRON.put(looseIron, registrar.register(Registries.ITEM, looseIron.path,
@@ -163,6 +162,15 @@ public final class CraftingItems {
     }
 
     /** The bucket mold at one stage of casting: unfired clay, fired, filled with iron, or molten. */
+    private static Item newBucketMold(BucketMold stage) {
+        Item.Properties properties = new Item.Properties().stacksTo(stage.stackSize);
+        return switch (stage) {
+            case MOLTEN -> new MoltenBucketMoldItem(properties.fireResistant());
+            case FIRED -> new BucketMoldItem(properties);
+            default -> new Item(properties);
+        };
+    }
+
     public static Item bucketMold(BucketMold stage) {
         return BUCKET_MOLDS.get(stage).get();
     }

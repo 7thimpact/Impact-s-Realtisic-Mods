@@ -36,11 +36,16 @@ public final class RetiredItem extends Item {
         if (level.isClientSide || !(carrier instanceof Player player) || stack.isEmpty()) {
             return;
         }
+        int count = stack.getCount();
         ItemStack replaced = replacement.get();
-        replaced.setCount(stack.getCount());
         stack.setCount(0);
-        ImpactsItems.giveOrDrop(player, replaced);
+        // Bottles don't stack, so the replacement comes in as many stacks as it needs.
+        for (int left = count; left > 0; left -= replaced.getMaxStackSize()) {
+            ItemStack part = replaced.copy();
+            part.setCount(Math.min(left, replaced.getMaxStackSize()));
+            ImpactsItems.giveOrDrop(player, part);
+        }
         LOG.debug(VitalityLogCategories.GEAR, "retired item replaced", "player", player.getScoreboardName(), "item", ResourceIds.itemId(this),
-                "into", ResourceIds.itemId(replaced.getItem()), "count", replaced.getCount());
+                "into", ResourceIds.itemId(replaced.getItem()), "count", count);
     }
 }

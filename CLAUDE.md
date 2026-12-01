@@ -42,7 +42,7 @@ Read this file first in every session, then [ROADMAP.md](ROADMAP.md) (what comes
   - **Change** (letters): every other change, bug fixes included.
 - `mod_version` in each mod's `gradle.properties` holds `<release>.<iteration>.<change>`. Bump only the mods that changed.
 - Change letters go `a` … `z`, then `za` … `zz`, then `zza` …, so that Forge's version ordering (Maven's) keeps them in order. Never put a digit after a letter: Maven reads `a1`, `b2`, `m3` as alpha, beta and milestone versions, which count as older than the release.
-- History: the first build was 1.0.a (shipped as 1.0.0); 1.0.b fixed the missing mixin refmaps in Food and Vitality; Vitality 1.0.c changed the temperature dial; 2.0.a (every mod) is the second playtest's overhaul (`docs/plans/playtest-2.md`).
+- History: the first build was 1.0.a (shipped as 1.0.0); 1.0.b fixed the missing mixin refmaps in Food and Vitality; Vitality 1.0.c changed the temperature dial; 2.0.a (every mod) is the second playtest's overhaul (`docs/plans/playtest-2.md`); 3.0.a (Inventory, Food, Vitality, Crafting; Lib 2.1.a) is the third playtest's add-on pivot (`docs/plans/playtest-3.md`).
 
 ## Code rules
 
@@ -62,15 +62,18 @@ Read this file first in every session, then [ROADMAP.md](ROADMAP.md) (what comes
 
 These come from `impacts-lib/SPEC.md` ("Integration API and rules").
 
-- Every mod runs with only its required mods installed (decided by the user, Nov 2026):
+- Every mod runs with only its required mods installed (decided by the user, Nov 2026; add-ons since the third playtest, Dec 2026):
 
   | Mod | Requires |
   | --- | --- |
   | Lib | playerAnimator, Curios |
-  | Inventory, Food, Vitality | Lib (so also playerAnimator and Curios) |
+  | Inventory | Lib (so also playerAnimator and Curios) |
   | Crafting | Lib and Salty's Realistic Forging |
+  | Food | Lib and Crafting (so also SRF) |
+  | Vitality | Lib, Cold Sweat, Thin Air (with Puzzles Lib) and Thirst Was Taken 2 |
 
-- Every Inventory, Food and Vitality item keeps a recipe for when Crafting isn't installed. Each mod's `*RecipeCoverageGameTests` lists the items made by hand instead and fails on any other item without a recipe.
+- Mods from Modrinth's Maven: `mod_requires_modrinth=<project>:<version>,...` in a mod's `gradle.properties` compiles and runs it (and every mod and setup built on it) with them; `mod_compiles_with_modrinth` only compiles against them. Vitality's code reaches them only through small link interfaces in `common` (`com.impact.realisticvitality.link`), implemented in its `forge` module.
+- Every Inventory and Vitality item keeps a recipe for when Crafting isn't installed. Each mod's `*RecipeCoverageGameTests` lists the items made by hand instead and fails on any other item without a recipe.
 - No Impact mod imports another Impact mod's classes. Mods meet only through Lib's API, shared items, tags and recipe conditions (`forge:mod_loaded`, `forge:not`).
 - Refer to other mods' items by registry ID at runtime. Tag entries for them use `"required": false`.
 - Interaction handlers act only on items they own (or items in Lib's shared interactions table) and return PASS for everything else.
@@ -108,7 +111,7 @@ These come from `impacts-lib/SPEC.md` ("Integration API and rules").
 ## Curios
 
 - Required by Lib, and so by every mod (`curios`, Maven `top.theillusivec4.curios:curios-forge:<curios_version>` from https://maven.theillusivec4.top/). Lib and Inventory set `mod_requires_curios=true`; a mod's runs and every test setup load whatever the listed mods (and the Impact mods they build on) require. `mod_uses_curios=true` (Vitality) only compiles against Curios's API.
-- Impact's Realistic Vitality uses Curios's slots: headwear in `head`; its Air Tanks and Hydration Pack in `back`, drawn on the back, with or without Inventory; the Thermometer in `charm`; its own equip sounds. Its Curios code lives in `com.impact.realisticvitality.forge.compat.curios`.
+- Impact's Realistic Vitality uses Curios's slots: headwear in `head`; its Air Tanks and Hydration Pack in `back`, drawn on the back, with or without Inventory; the Pressure Gauge in `charm`; its own equip sounds. Its Curios code lives in `com.impact.realisticvitality.forge.compat.curios`.
 - Without Inventory, Lib's shared back slot is Curios's `back` slot (`com.impact.lib.forge.compat.curios`).
 - IRI's back slot is Curios's `back` slot, and a second pack can be worn on the chest in Curios's `body` slot. IRI's data gives players both slots (`data/impactsinventory/curios/entities/player_back.json` and `player_body.json`, gated by `impactsinventory:back_slot_enabled` and `impactsinventory:chest_slot_enabled`) and tags its packs `#curios:back` and `#curios:body`. Curios saves, syncs and drops them.
 - Code that imports Curios lives in IRI's `forge` module (`com.impact.realisticinventory.forge.curios`), behind `WornSlotBackend` in `common` (`WornSlots`, with `WornOn.BACK` and `WornOn.CHEST`).

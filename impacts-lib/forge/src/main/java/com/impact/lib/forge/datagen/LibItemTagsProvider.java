@@ -36,6 +36,10 @@ final class LibItemTagsProvider extends ItemTagsProvider {
         tag(ItemTemperatures.TAKES_TEMPERATURE);
         tag(Gloves.GLOVES).add(Gloves.leatherGloves(), Gloves.workGloves());
         // Lib's own rough tools: the wooden and stone grinders. Other mods add their hammers.
+        // Salty's Realistic Forging's Blacksmith's Tongs hold hot items (optional: SRF isn't always installed).
+        tag(Gloves.TONGS).addOptional(ResourceIds.of("realisticforgingores", "blacksmithstongs"));
+        tag(Gloves.HOT_ITEMS);
+        tag(Gloves.COOL_HANDLED);
         tag(Gloves.ROUGH_TOOLS).add(Grinding.woodenStick(), Grinding.stoneStick(), Grinding.woodenBowl(), Grinding.stoneBowl());
         tag(TagKey.create(Registries.ITEM, ResourceIds.of(CURIOS_MOD_ID, CuriosGloveSlot.HANDS_SLOT_TYPE))).add(Gloves.leatherGloves(), Gloves.workGloves());
     }

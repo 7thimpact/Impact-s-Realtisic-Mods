@@ -27,7 +27,21 @@ public final class ContainerTemperatureHooks {
     /** Items that attach to containers for exact readings, and read held items' temperatures from the off hand. Vitality's Thermometer is one. */
     public static final TagKey<Item> THERMOMETERS = TagKey.create(Registries.ITEM, ResourceIds.of(ImpactsLib.MOD_ID, "thermometers"));
 
+    /** While a container stays open, its contents catch up this often, so a cold chest's food visibly keeps longer than a warm one's. */
+    private static final int OPEN_CATCH_UP_TICKS = 100;
+
     private ContainerTemperatureHooks() {
+    }
+
+    /** Every player tick: the containers behind an open menu catch up every few seconds. */
+    public static void onPlayerTick(ServerPlayer player) {
+        AbstractContainerMenu menu = player.containerMenu;
+        if (menu == player.inventoryMenu || player.tickCount % OPEN_CATCH_UP_TICKS != 0) {
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        ContainerTemperatures temperatures = ContainerTemperatures.of(level);
+        blockContainersIn(player, menu).forEach((position, container) -> temperatures.catchUp(level, position, container));
     }
 
     /** A player opened a menu: the containers behind it catch up, and the player's client learns the temperature. */

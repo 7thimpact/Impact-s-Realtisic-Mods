@@ -237,6 +237,16 @@ The user's second playtest. One milestone per line, in this order; each ships wi
 - [x] Compat: with Cold Sweat, Vitality leaves temperature to it; with Thirst Was Taken (1 or 2), Vitality leaves thirst (and thin air) to it
 - [x] Finish: every family setup passes (plus `vitality-with-handover-mods` with Cold Sweat, Thirst Was Taken and Thin Air), a multiplayer check on a dedicated server, all five mods at 2.0.a in `releases/1.20.1-forge/`
 
+## Third playtest: add-on pivot, 3.0.a (Dec 2026)
+
+Plan: `docs/plans/playtest-3.md`.
+
+- [x] P1 Vitality: an add-on to Cold Sweat, Thin Air and Thirst Was Taken 2 (required). Its duplicate systems and items are gone, the retired items turn into their replacements, the water grades sit on Thirst Was Taken 2's purity, tanks feed hose masks through Thin Air, and there's a new Pressure Gauge
+- [x] P3 Food requires Crafting; its recipes for playing without Crafting are gone, and so are the `food-alone`, `food-with-srf` and `vitality-with-handover-mods` setups
+- [ ] P2 Crafting: SRF's tongs hold hot items (#3)
+- [ ] Changes #1, #2, #3, #6, #7, #8, #9, #10, #11 and bugs B2, B3, B4, B5, B6
+- [ ] Finish: every family setup passes, screenshots, Inventory, Food, Vitality and Crafting at 3.0.a, Lib at 2.1.a, release jars
+
 ## Later (noted by the user, Nov 2026)
 
 - **More temperature gear.** Cooling and warming gear for each climate, beyond the Straw Hat and the armor linings: hats, cloaks, scarves, light desert clothing, insulated coats and boots, ideally worn in Curios slots too.

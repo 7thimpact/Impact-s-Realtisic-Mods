@@ -63,7 +63,7 @@ public final class InventoryEncumbranceGameTests {
         ItemStack backpack = packWith(InventoryItems.backpack(), new ItemStack(Items.COBBLESTONE, 64));
         double cobblestone = ItemWeights.of(new ItemStack(Items.COBBLESTONE, 64));
         helper.assertTrue(cobblestone > 0.0, "Cobblestone weighs something");
-        helper.assertTrue(Math.abs(PackWeights.weightOf(backpack) - (1.5 + cobblestone)) < CLOSE, "A full Backpack weighs itself and what's inside");
+        helper.assertTrue(Math.abs(PackWeights.weightOf(backpack) - (1.5 + cobblestone * 0.95)) < CLOSE, "A full Backpack weighs itself and 95% of what's inside");
         helper.succeed();
     }
 

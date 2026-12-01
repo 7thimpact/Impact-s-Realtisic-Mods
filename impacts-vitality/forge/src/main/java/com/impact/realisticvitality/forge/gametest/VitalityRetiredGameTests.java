@@ -10,6 +10,7 @@ import com.impact.realisticvitality.thirst.WaterPurity;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -35,9 +36,12 @@ public final class VitalityRetiredGameTests {
                 ItemStack carried = new ItemStack(retired, CARRIED_COUNT);
                 player.getInventory().setItem(FIRST_SLOT, carried);
                 retired.inventoryTick(carried, helper.getLevel(), player, FIRST_SLOT, false);
-                ItemStack replaced = player.getInventory().getItem(FIRST_SLOT);
-                helper.assertTrue(replaced.getItem() == retired.replacement().getItem() && replaced.getCount() == CARRIED_COUNT,
-                        ResourceIds.itemId(retired) + " turns into 2 " + ResourceIds.itemId(retired.replacement().getItem()) + ", got " + replaced);
+                Item replacement = retired.replacement().getItem();
+                int replacedCount = player.getInventory().countItem(replacement);
+                helper.assertTrue(replacedCount == CARRIED_COUNT && player.getInventory().countItem(retired) == 0,
+                        ResourceIds.itemId(retired) + " turns into 2 " + ResourceIds.itemId(replacement) + ", got " + replacedCount);
+                player.getInventory().items.forEach(slotStack -> helper.assertTrue(slotStack.getCount() <= slotStack.getMaxStackSize(),
+                        "No stack is bigger than it may be: " + slotStack));
             }
         } finally {
             MockPlayers.leaveWorld(player);

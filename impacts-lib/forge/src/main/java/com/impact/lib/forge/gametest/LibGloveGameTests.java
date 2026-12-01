@@ -3,6 +3,7 @@ package com.impact.lib.forge.gametest;
 import com.impact.lib.ImpactsLib;
 import com.impact.lib.config.LibServerConfig;
 import com.impact.lib.forge.compat.curios.CuriosGloveSlot;
+import com.impact.lib.gametest.ConfigOverrides;
 import com.impact.lib.gametest.MockPlayers;
 import com.impact.lib.gloves.Gloves;
 import com.impact.lib.temperature.ItemTemperatures;
@@ -10,14 +11,17 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import top.theillusivec4.curios.api.CuriosApi;
 
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /** Gloves: bare-handed wood leaves splinters (once another Impact mod is installed), and worn gloves take them instead. */
@@ -46,8 +50,8 @@ public final class LibGloveGameTests {
     }
 
     @GameTest(template = EMPTY_TEMPLATE)
-    public static void wornGlovesTakeTheSplinter(GameTestHelper helper) {
-        withPlayer(helper, player -> {
+    public static void wornGlovesSpareTheHandsSometimes(GameTestHelper helper) {
+        withPlayer(helper, player -> ConfigOverrides.withValue(LibServerConfig.get().gloves.glovedHurtChance, 0.0, () -> {
             ItemStack gloves = new ItemStack(Gloves.leatherGloves());
             CuriosApi.getCuriosInventory(player).resolve()
                     .flatMap(curios -> curios.getStacksHandler(CuriosGloveSlot.HANDS_SLOT_TYPE))
@@ -55,30 +59,37 @@ public final class LibGloveGameTests {
             helper.assertTrue(Gloves.wornGloves(player).is(Gloves.leatherGloves()), "Lib's data gives players Curios's hands slot for gloves");
             float healthBefore = player.getHealth();
             breakLogs(player, WOOD_BLOCKS_PER_SPLINTER);
-            helper.assertTrue(player.getHealth() == healthBefore, "Gloves keep the hands whole");
+            helper.assertTrue(player.getHealth() == healthBefore, "With no chance to hurt through them, gloves keep the hands whole");
             int expectedWear = ImpactsLib.registeredImpactMods().isEmpty() ? 0 : 1;
             helper.assertTrue(Gloves.wornGloves(player).getDamageValue() == expectedWear, "and lose a use for it");
-        });
+        }));
     }
 
     @GameTest(template = EMPTY_TEMPLATE)
-    public static void aHotItemBurnsOnlyTheOffHand(GameTestHelper helper) {
+    public static void aHotItemBurnsEitherHandUnlessTongsHoldIt(GameTestHelper helper) {
+        ItemStack hot = new ItemStack(Items.STONE);
+        ItemTemperatures.set(hot, HOT_FAHRENHEIT);
+        helper.assertTrue(Gloves.burns(hot, true) && Gloves.burns(hot, false), "A hot item burns in either hand");
+        helper.assertFalse(Gloves.burns(new ItemStack(Items.STONE), true), "A cool one doesn't");
         withPlayer(helper, player -> {
-            ItemStack hot = new ItemStack(Items.STONE);
-            ItemTemperatures.set(hot, HOT_FAHRENHEIT);
             player.tickCount = LibServerConfig.get().gloves.hotItemBurnIntervalTicks.get();
             float healthBefore = player.getHealth();
             player.setItemInHand(InteractionHand.MAIN_HAND, hot.copy());
             Gloves.onPlayerTick(player);
-            helper.assertTrue(player.getHealth() == healthBefore, "The main hand holds a hot item safely");
-            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            player.setItemInHand(InteractionHand.OFF_HAND, hot.copy());
-            Gloves.onPlayerTick(player);
             boolean isHurting = !ImpactsLib.registeredImpactMods().isEmpty();
             helper.assertTrue((player.getHealth() < healthBefore) == isHurting,
-                    (isHurting ? "A hot item in the bare off hand burns" : "Lib alone adds no gameplay") + ": " + player.getHealth());
+                    (isHurting ? "A hot item in the bare main hand burns" : "Lib alone adds no gameplay") + ": " + player.getHealth());
+            Optional<Item> tongs = ForgeRegistries.ITEMS.tags().getTag(Gloves.TONGS).stream().findFirst();
+            tongs.ifPresent(tongItem -> {
+                player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(tongItem));
+                float healthWithTongs = player.getHealth();
+                player.invulnerableTime = 0;
+                Gloves.onPlayerTick(player);
+                helper.assertTrue(player.getHealth() == healthWithTongs, "Tongs in the other hand hold it safely");
+            });
         });
     }
+
 
     private static void breakLogs(ServerPlayer player, int count) {
         for (int log = 0; log < count; log++) {

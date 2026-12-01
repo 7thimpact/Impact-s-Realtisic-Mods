@@ -1,6 +1,7 @@
 package com.impact.realisticfood.forge.datagen;
 
 import com.impact.lib.ResourceIds;
+import com.impact.lib.gloves.Gloves;
 import com.impact.lib.temperature.ItemTemperatures;
 import com.impact.realisticfood.FoodMod;
 import com.impact.realisticfood.food.BakingIngredient;
@@ -49,6 +50,8 @@ final class FoodItemTags extends ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider lookup) {
+        // A Hot Pebble has a cool side: the main hand holds it by that.
+        tag(Gloves.COOL_HANDLED).add(FoodItems.hotPebble());
         tag(FoodTags.KNIVES).add(FoodItems.knives().toArray(Item[]::new));
         tag(FoodTags.MEAT_CUTS).add(piecesWhere(FoodPiece::isMeatCut));
         tag(FoodTags.FISH_FILLETS).add(piecesWhere(FoodPiece::isFishFillet));

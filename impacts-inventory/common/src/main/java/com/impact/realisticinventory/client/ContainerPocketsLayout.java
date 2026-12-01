@@ -23,7 +23,8 @@ import java.util.WeakHashMap;
 
 /**
  * Other containers' screens (chests, furnaces, crafting tables, modded machines): the player's part shows the 9 pockets
- * as a 3 by 3 grid with the main hand beside it, drawn over a plain panel that covers vanilla's 36-slot background.
+ * as a 3 by 3 grid with the main hand beside it and the off hand above that, drawn over a plain panel that covers
+ * vanilla's 36-slot background.
  * Only the client's slot positions move; clicks still go by slot index.
  */
 public final class ContainerPocketsLayout {
@@ -94,6 +95,12 @@ public final class ContainerPocketsLayout {
         }
         moveTo(mainHand.get(), gridLeft + GRID_SIZE + MAIN_HAND_GAP, gridTop + (POCKET_COLUMNS - 1) * SLOT_SPACING);
         moved.add(mainHand.get());
+        Optional<Slot> offHand = menu.slots.stream()
+                .filter(slot -> slot.container == playerInventory && slot.getContainerSlot() == InventoryLayout.OFF_HAND_INDEX).findFirst();
+        offHand.ifPresent(slot -> {
+            moveTo(slot, gridLeft + GRID_SIZE + MAIN_HAND_GAP, gridTop + (POCKET_COLUMNS - 2) * SLOT_SPACING);
+            moved.add(slot);
+        });
         LOG.debug(InventoryLogCategories.SCREEN, "container pockets laid out", "menu", menu.getClass().getSimpleName(),
                 "gridLeft", gridLeft, "gridTop", gridTop);
         return Optional.of(new ContainerPocketsLayout(area, moved, mainHand.get()));

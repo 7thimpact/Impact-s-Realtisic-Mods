@@ -1,6 +1,6 @@
 # Plan: third playtest notes (Dec 2026)
 
-Status: **direction decided, waiting for the user's review of the plan.** Order: Plan → Review Plan → Code → Finish.
+Status: **coding.** P1 (Vitality add-on) and P3 (Food requires Crafting) are done; the changes and bugs below are next. Order: Plan → Review Plan → Code → Finish.
 
 ## 0. Direction first (the user's note)
 
@@ -68,10 +68,11 @@ The questions to the user (asked with this plan) pick between:
 - **P2 Crafting:** already requires SRF; add the tong integration (#3).
 - **P3 Food:** requires Crafting. Remove Food's without-Crafting recipes and recipe coverage, and update the family setups (food-alone and food-and-vitality become setups with Crafting).
 - **P4 Setups:** `vitality-*` setups load Cold Sweat, Thin Air (Puzzles Lib) and Thirst Was Taken from Modrinth's Maven. A second setup runs with Thirst Was Taken 2.
-- **P5 Removed with the pivot:**
-  - B1 (cloud icon) and #5 (temperature gauge size) go with Vitality's HUD.
-  - B7 (bottles freezing) becomes Lib's item temperature plus Thirst Was Taken's drinks.
-  - B8 (Respirator air) is redone on Thin Air.
+- **P5 Removed with the pivot (done):**
+  - B1 (cloud icon) and #5 (temperature gauge size) went with Vitality's HUD.
+  - B7 (bottles freezing): Vitality has no bottles of its own any more; water bottles are Thirst Was Taken 2's, and cold is Cold Sweat's.
+  - B8 (Respirator air) is redone on Thin Air: any hose mask (Thin Air's Respirator or a Rebreather) plus an Air Tank supplies air underwater and in yellow or red air, lava smoke included.
+  - #4 Pressure Gauge is done with the pivot.
 
 ## 1. Changes
 

@@ -13,7 +13,8 @@ import java.util.OptionalDouble;
 
 /**
  * What packs weigh and how much they slow you, from {@code packs.weights} and {@code packs.slowness}: the pack
- * itself (lightened by Feathering) and what's inside (lightened by Floating Bag or Pull Ups). The Ender Pack's contents
+ * itself (lightened by Feathering) and what's inside (lightened by {@code encumbrance.packContentsReduction}, then by
+ * Floating Bag or Pull Ups). The Ender Pack's contents
  * stay in the Ender Chest and weigh nothing.
  */
 public final class PackWeights {
@@ -40,13 +41,14 @@ public final class PackWeights {
         return baseSlowness(packItem.kind()) * PackEnchantments.ownShare(pack);
     }
 
-    /** The whole pack's weight: itself and what's inside, each lightened by its enchantments. */
+    /** The whole pack's weight: itself and what's inside, the contents lightened by being packed, and each by its enchantments. */
     public static double weightOf(ItemStack pack) {
         if (!(pack.getItem() instanceof PackItem packItem)) {
             return ItemWeights.of(pack);
         }
         double own = ownWeight(packItem.kind()) * PackEnchantments.ownShare(pack) * pack.getCount();
-        return own + contentsWeight(pack) * PackEnchantments.contentsShare(pack);
+        double packedShare = 1.0 - InventoryServerConfig.get().encumbrance.packContentsReduction.get();
+        return own + contentsWeight(pack) * packedShare * PackEnchantments.contentsShare(pack);
     }
 
     /** What the pack's contents weigh, before enchantments. */

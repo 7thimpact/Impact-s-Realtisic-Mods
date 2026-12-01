@@ -172,6 +172,8 @@ public final class LibServerConfig {
         public final ConfigValue<Integer> workGlovesDurability;
         public final ConfigValue<Double> hotItemBurnDamage;
         public final ConfigValue<Integer> hotItemBurnIntervalTicks;
+        public final ConfigValue<Double> glovedHurtChance;
+        public final ConfigValue<Boolean> isGloveHasteOn;
 
         private GloveSettings(ConfigSpecBuilder builder) {
             isEnabled = builder.defineBoolean("enabled", true, "Bare hands get hurt by the work below.");
@@ -182,11 +184,14 @@ public final class LibServerConfig {
                     "Chance of a splinter per blow of a hold-to-use action (hammering, grinding, knapping) with a rough tool (#impactslib:rough_tools) in either hand.");
             thornDamage = builder.defineDouble("thornDamage", 1.0, 0.0, 100.0,
                     "Damage of breaking or picking from a thorny block (#impactslib:thorny_blocks: cactus, sweet berry bushes) by hand.");
-            leatherGlovesDurability = builder.defineInteger("leatherGlovesDurability", 200, 1, 100000, "Uses Leather Gloves last (one per block or blow they protect from).");
+            leatherGlovesDurability = builder.defineInteger("leatherGlovesDurability", 200, 1, 100000, "Uses Leather Gloves last (one per splinter or thorn they meet).");
             workGlovesDurability = builder.defineInteger("workGlovesDurability", 500, 1, 100000, "Uses Work Gloves last.");
             hotItemBurnDamage = builder.defineDouble("hotItemBurnDamage", 1.0, 0.0, 100.0,
-                    "Damage of holding a Hot item (a Hot Pebble) in the off hand without gloves. The main hand holds it by its cool side.");
-            hotItemBurnIntervalTicks = builder.defineInteger("hotItemBurnIntervalTicks", 40, 1, 72000, "Ticks between burns from a Hot item in the off hand.");
+                    "Damage of holding a Hot item without tongs (#impactslib:tongs) in the other hand. Gloves don't help.");
+            hotItemBurnIntervalTicks = builder.defineInteger("hotItemBurnIntervalTicks", 40, 1, 72000, "Ticks between burns from a Hot item.");
+            glovedHurtChance = builder.defineDouble("glovedHurtChance", 0.5, 0.0, 1.0,
+                    "Chance a splinter or thorn still hurts through worn gloves (0.5 = half as often as bare-handed).");
+            isGloveHasteOn = builder.defineBoolean("gloveHaste", true, "Worn gloves give Haste I.");
         }
     }
 }

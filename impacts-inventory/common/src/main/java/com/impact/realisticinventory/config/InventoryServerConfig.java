@@ -154,6 +154,7 @@ public final class InventoryServerConfig {
         public final ConfigValue<Double> capacity;
         public final ConfigValue<Double> strengthBonus;
         public final ConfigValue<Boolean> isArmorCounted;
+        public final ConfigValue<Double> packContentsReduction;
         public final List<LevelSettings> levels;
 
         private EncumbranceSettings(ConfigSpecBuilder builder) {
@@ -161,6 +162,8 @@ public final class InventoryServerConfig {
             capacity = builder.defineDouble("capacity", 25.0, 0.1, 100000.0, "Weight you carry without any Heavy Load.");
             strengthBonus = builder.defineDouble("strengthBonus", 5.0, 0.0, 100000.0, "Capacity each level of Strength adds.");
             isArmorCounted = builder.defineBoolean("armorCounts", false, "Worn armor counts toward the carried weight.");
+            packContentsReduction = builder.defineDouble("packContentsReduction", 0.05, 0.0, 1.0,
+                    "A pack carries its contents better: they weigh this much less (0.05 = 5%). Enchantments lighten them further.");
             List<LevelSettings> configured = new ArrayList<>();
             for (int level = 0; level < LEVEL_AT.length; level++) {
                 builder.pushSection("level" + (level + 1), "Heavy Load level " + (level + 1) + ".");

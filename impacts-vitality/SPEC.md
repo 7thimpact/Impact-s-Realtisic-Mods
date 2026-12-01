@@ -4,6 +4,12 @@ Nov 14, 2026 · @Supa
 
 ## Overview
 
+> **3.0 add-on pivot (third playtest, Dec 2026, decided by the user).** Vitality is now an add-on to **Cold Sweat**, **Thin Air** and **Thirst Was Taken 2**, which are required and own temperature, air and thirst. Everything below that those mods already do is gone. The rest of this spec describes 2.0 and stays as history; where it disagrees with this box, this box wins. See "3.0: add-on to Cold Sweat, Thin Air and Thirst Was Taken 2" under Implementation changes for the details.
+>
+> - **Kept:** the seven water grades (on top of Thirst Was Taken 2's purity), the Wooden Cup, Tidebound Canteen, Hydration Pack and Rain Barrel, drinking from Crafting's Wooden Bucket, the Cloth Mask and Rebreathers, Air Tanks, the Shulker Air Tank, the loose Air Tank, the Air Compressor, the Hand Air Pump, Bottled Air, and the Straw Hat.
+> - **New:** the Pressure Gauge.
+> - **Removed:** body and ambient temperature, the thirst bar, air bubbles and air quality, the health cap, the dry-food rule, sipping, Parched, gestures, the handovers, every HUD piece but the Pressure Gauge, the Sewing Table, linings, Fur and Linen clothing, the Thermometer, the Waterskin, Canteen and Insulated Flask, the Water Filter and Copper Still, the Charcoal Filter, the Respirator and the Air Bladder.
+
 Impact's Realistic Vitality (IRV) adds three survival needs on top of health and hunger: **thirst**, **temperature** and **air**. They feed into each other: heat makes you thirsty, thirst and hunger together decide how far you can heal, and the Nether is both hot and smoky.
 
 **Target platform**
@@ -483,3 +489,31 @@ Changes made during implementation, following the handoff rule "follow the API a
   - Whether a water grade should map onto Thirst Was Taken's purity was left optional by the user, and isn't done.
   - `VitalityHandoverGameTests` checks the switches.
 - **Straw Hat brim (second playtest, Dec 2026):** a wide flat brim (16 by 1 by 16 pixels, 4 pixels past the head on every side, at the hat band) is drawn around the head of a player wearing the Straw Hat in the helmet slot or Curios's head slot. It's a player render layer (`client/StrawHatBrim`, texture `textures/entity/straw_hat_brim.png`), and the hat's own armor layer is its crown. Mobs and armor stands wearing it show only the crown.
+
+- **3.0: add-on to Cold Sweat, Thin Air and Thirst Was Taken 2 (third playtest, Dec 2026, decided by the user):**
+  - **Requirements:** Cold Sweat (`cold_sweat` 2.4+), Thin Air (`thinair` 8.1+, with Puzzles Lib) and Thirst Was Taken 2 (`thirstwastaken2` 1.12+) are mandatory in `mods.toml`. The build gets them from Modrinth's Maven (`mod_requires_modrinth` in `gradle.properties`). Thirst Was Taken 1 isn't supported: the user's pack uses 2, and supporting both wasn't cheap.
+  - **Links:** common code reaches the two APIs only through `link/ThirstLink` and `link/AirLink`, which the Forge module implements (`forge/link`). One mixin, `ThirstFillCaptureMixin`, targets Thirst Was Taken 2's `FillCapture` by name.
+  - **Water grades:**
+    - Grades map onto Thirst Was Taken 2's purity: Pure 3, Clean 2, Decent 2, Unclean 1, Dirty 0, Filthy 0, and Salt as its salt water.
+    - Filthy and Decent are a Vitality mark on the stack, `impactsvitality:grade`. A mark counts only while the purity still matches it, so boiling or filtering in Thirst Was Taken 2 clears it by itself.
+    - Filthy: Thirst Was Taken 2's dirty water filled where `purity.filthyFrom` (3) blocks of `#impactsvitality:dirties_water` touch it.
+    - Decent: water from the Rain Barrel.
+    - Through Thirst Was Taken 2's drink event, Decent water quenches `purity.decentQuenchedFactor` (0.75) as much. Dirty and Filthy water can make you throw up (`purity.vomitChances`, dirty 0.1, filthy 0.35). Throwing up cancels the drink, adds `purity.vomitExhaustion` thirst exhaustion and costs hunger.
+  - **Containers:** the Wooden Cup, Tidebound Canteen, Hydration Pack and Crafting's Wooden Bucket drink with a Thirst Was Taken 2 bottle's points for their purity, then Vitality's grade.
+    - Unsafe water from them can give Hunger (`purity.sicknessChances`), since they don't go through Thirst Was Taken 2's own sickness.
+    - A data file (`thirstwastaken2/drinks/*.json`, 0 thirst) keeps Thirst Was Taken 2 from also matching them by name.
+  - **Air:**
+    - The Cloth Mask is Thin Air breathing equipment (`thinair:breathing_equipment`). The Rebreathers are also heavy breathing equipment.
+    - A carried or worn Air Tank supplies air with a hose mask on: a Rebreather or Thin Air's Respirator. It works underwater and wherever Thin Air's air isn't breathable (yellow and red, lava smoke included). A low-priority `LivingBreatheEvent` handler does it, after Thin Air.
+    - Tanks refill in Thin Air's green air.
+    - The Hand Air Pump now fills an Air Tank in the off hand up to its rating, since Thin Air has its own Air Bladder.
+  - **Pressure Gauge:** carried or in Curios's charm slot, it shows the fullest tank's PSI next to the hotbar, on the side away from the off-hand slot. CLIENT `display.pressureGauge` turns it off.
+  - **Straw Hat:** it's only a Cold Sweat heat insulator (6 heat). The other insulator files went with the clothing and linings.
+  - **Retired items:** the removed items stay registered, so old worlds keep them.
+    - Out of the creative tab, each turns into its replacement as soon as a player carries it (`item/RetiredItems`). Old water bottles become Thirst Was Taken 2 bottles of the same grade.
+    - Gear the other mods replaced becomes theirs, by registry ID: Waterskin, Copper Canteen, Iron Flask, Respirator, Air Bladder, Thermometer and Sewing Table.
+    - The rest becomes its main material, and old clothing becomes the leather piece for the same slot.
+    - The removed blocks (Water Filter, Copper Still, Sewing Table) disappear from old worlds.
+  - **Achievements:** the tab keeps water and air branches only: Stay Hydrated, Something in the Water (throw up), Worth Its Salt, Clean Living, Skin in the Game (get a Hydration Pack), Well Watered, Hat Trick, Breathtaking (breathe from a tank), Masked Up (a tank in the Nether), It feels like… nothing, and Into Thin Air.
+  - **Config:** the SERVER file keeps `purity`, `containers`, `waterBlocks`, `breathing`, `counters` and `players`. The COMMON file keeps one switch per gear item and debug.
+  - **Network:** the channel (protocol 2) carries only the Hydration Pack's sip key.

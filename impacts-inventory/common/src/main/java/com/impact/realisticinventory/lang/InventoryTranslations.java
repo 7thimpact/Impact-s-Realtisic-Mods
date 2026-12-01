@@ -16,9 +16,7 @@ import java.util.Map;
 public final class InventoryTranslations {
     public static final String POCKETS_FULL = "message.impactsinventory.pockets_full";
     public static final String OPEN_PACK_KEY = "key.impactsinventory.open_pack";
-    public static final String OPEN_PACK_BUTTON = "button.impactsinventory.open_pack";
     public static final String OPEN_CHEST_PACK_KEY = "key.impactsinventory.open_chest_pack";
-    public static final String OPEN_CHEST_PACK_BUTTON = "button.impactsinventory.open_chest_pack";
     public static final String SORT_PACK_BUTTON = "button.impactsinventory.sort_pack";
     public static final String WORN_PACKS_TITLE = "container.impactsinventory.worn_packs";
     public static final String TOO_BIG_FOR_CHEST = "message.impactsinventory.too_big_for_chest";
@@ -71,9 +69,7 @@ public final class InventoryTranslations {
         Map<String, String> english = new LinkedHashMap<>();
         english.put(POCKETS_FULL, "Pockets full");
         english.put(OPEN_PACK_KEY, "Open Back Pack");
-        english.put(OPEN_PACK_BUTTON, "Open back pack (%s)");
         english.put(OPEN_CHEST_PACK_KEY, "Open Chest Pack");
-        english.put(OPEN_CHEST_PACK_BUTTON, "Open chest pack (%s)");
         english.put(WORN_PACKS_TITLE, "Packs");
         english.put(TOO_BIG_FOR_CHEST, "Only a Satchel or a Backpack fits on your chest");
         english.put(SORT_PACK_BUTTON, "Sort the pack");

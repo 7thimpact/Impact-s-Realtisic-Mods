@@ -22,7 +22,6 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
-import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
@@ -66,16 +65,6 @@ final class FoodRecipes extends RecipeProvider {
     }
 
     private static void knives(Consumer<FinishedRecipe> output) {
-        Consumer<FinishedRecipe> aloneOutput = conditional(output,
-                new FeatureEnabledCondition(FoodFeature.CUTTING), ConditionalRecipes.modNotLoaded(FoodMod.CRAFTING_MOD_ID));
-        knife(aloneOutput, KnifeMaterial.FLINT, Items.FLINT);
-        knife(aloneOutput, KnifeMaterial.IRON, Items.IRON_INGOT);
-        // Three sticks in a row: two sticks would clash with Salty's Realistic Forging's two_sticks recipe.
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Spits.spitItem())
-                .pattern("SSS")
-                .define('S', Items.STICK)
-                .unlockedBy("has_stick", has(Items.STICK))
-                .save(conditional(output, new FeatureEnabledCondition(FoodFeature.SPIT), ConditionalRecipes.modNotLoaded(FoodMod.CRAFTING_MOD_ID)));
         knivesWithCrafting(output);
     }
 
@@ -110,15 +99,6 @@ final class FoodRecipes extends RecipeProvider {
         return ResourceIds.of(FoodMod.MOD_ID, path + WITH_CRAFTING_SUFFIX);
     }
 
-    private static void knife(Consumer<FinishedRecipe> output, KnifeMaterial material, Item blade) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, FoodItems.knife(material))
-                .pattern("B")
-                .pattern("S")
-                .define('B', blade)
-                .define('S', Items.STICK)
-                .unlockedBy("has_blade", has(blade))
-                .save(output);
-    }
 
     private static void cuts(Consumer<FinishedRecipe> output) {
         Consumer<FinishedRecipe> cuttingOutput = conditional(output, new FeatureEnabledCondition(FoodFeature.CUTTING));
