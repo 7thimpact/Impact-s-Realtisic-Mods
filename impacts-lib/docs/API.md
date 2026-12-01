@@ -130,7 +130,7 @@ ImpactsDump.registerBlockSection("crafting", (level, position, state) -> level.g
 - Create every `ResourceLocation` through `ResourceIds.of(namespace, path)`. Forge 47.4 deprecates the constructor ahead of 1.21, so a port changes only that one method.
 - Register advancement triggers through `LoaderPlatform.current().registerCriterionTrigger(trigger)`, on the main thread (from `ImpactsLib.onModsReady`). Vanilla keeps the registration method private.
 - For an event with no conditions of its own, use `new EventTrigger(ResourceIds.of(modId, "pack_placed"))`: fire it with `trigger(player)`, and use `anyPlayer()` as the criterion in data generation.
-- Registries: `LoaderPlatform.current().registrar(modId)` registers items, blocks, menus and recipe serializers during mod construction; `blockEntityType(...)` and `menuTypeWithData(...)` build the types vanilla keeps closed, and `openMenuWithData(...)` opens a menu with extra data.
+- Registries: `LoaderPlatform.current().registrar(modId)` registers items, blocks, menus and recipe serializers during mod construction; `blockEntityType(...)`, `menuType(...)` (a menu opened with vanilla's `openMenu`) and `menuTypeWithData(...)` build the types vanilla keeps closed, and `openMenuWithData(...)` opens a menu with extra data.
 
 ## GameTests with a logged-in player
 
@@ -157,7 +157,7 @@ if (BackSlot.isAvailable() && BackSlot.accepts(stack)) {
 ItemStack worn = BackSlot.get(player);   // empty when no mod provides a back slot
 ```
 
-Inventory registers the provider with `BackSlot.registerBackSlotProvider("impactsinventory", provider)`. Other mods make an item fit by adding it to `#impactslib:back_slot_items`. `isAvailable()` is false when no mod provides a back slot, or when the provider has it switched off (Inventory's `packs.backSlot`). `set` returns false and changes nothing then, and also when that player has no back slot; the caller still holds the stack, so give it back with `ImpactsItems.giveOrDrop`. Inventory's back slot is Curios's `back` slot, so Curios-aware mods see it too.
+Inventory registers the provider with `BackSlot.registerBackSlotProvider("impactsinventory", provider)`. Other mods make an item fit by adding it to `#impactslib:back_slot_items`. `isAvailable()` is false when no mod provides a back slot, or when the provider has it switched off (Inventory's `packs.backSlot`). `set` returns false and changes nothing then, and also when that player has no back slot; the caller still holds the stack, so give it back with `ImpactsItems.giveOrDrop`. Inventory's back slot is Curios's `back` slot, so Curios-aware mods see it too. **Without Inventory, when Curios is installed**, Lib registers Curios's own `back` slot as the provider once every mod is ready (`hasProvider()` tells whether one exists); it's on while players have that slot, which a mod with back items gives them through Curios's entity data (Vitality does, when Inventory isn't installed), and the items need `#curios:back` too.
 
 ## Crafting progress
 
@@ -224,6 +224,7 @@ Counters are kept through death. Advancements use `impactslib:count` through `Co
 - `ImpactsAdvancementBuilder.of(id, icon).parent(...).criterion(...).challenge().build()` follows the tab conventions. Its translation keys come from the ID: `advancements.<modid>.<path>.title` and `.description`.
 - Each mod's Forge data generation extends `ImpactsAdvancementProvider` and can attach Forge conditions, for example `ConditionalRecipes.modLoaded("impactscrafting")`.
 - `ConditionalRecipes.pair(output, "impactscrafting", withoutCrafting, withCrafting)` writes both versions of a recipe, so exactly one loads.
+- `ForeignRecipeBuilder.of(serializer)` writes a recipe that uses another Impact mod's items. That mod isn't loaded while yours generates its data, so its items and tags go in by ID (`ForeignRecipeBuilder.item("impactscrafting:twine")`, `tag(...)`), your own through `ingredient(Ingredient)`. It takes `ingredient`, `pattern`/`key`, `tool`, `result(id, count)` and any other field (`field("copy_nbt_from", ...)`). The recipe has no unlock advancement. Gate it with `ConditionalRecipes.withConditions(recipe, ConditionalRecipes.modLoaded(...))`. A recipe of another mod's type (Vitality's hammering recipe uses Crafting's) starts from `ForeignRecipeBuilder.ofType("impactscrafting:hammering")`, which writes the type by ID.
 
 ## Mixins
 
@@ -306,9 +307,10 @@ HoldToUse.register(ModItems.IRON_HAMMER.get(), new HammeringAction());     // on
 // getUseDuration -> HoldToUse.USE_DURATION_TICKS, getUseAnimation -> HoldToUse.USE_ANIMATION (UseAnim.NONE).
 ```
 
-- A `HoldAction` gives its `id()`, `cycleTicks(player, held)`, `canContinue(player, held)` (both sides, every tick), `completeCycle(serverPlayer, held)` (returns whether to keep going) and a `motion()` (`STIR`, `HAMMER`, `TURN`).
+- A `HoldAction` gives its `id()`, `cycleTicks(player, held)`, `canContinue(player, held)` (both sides, every tick), `completeCycle(serverPlayer, held)` (returns whether to keep going) and a `motion()` (`STIR`, `HAMMER`, `TURN`, `CRAFT`).
 - Vanilla's item-use hold ends it: letting go, switching hands, eating. The cycle in progress is lost, nothing else.
-- **Animations:** each action names a `HoldMotion` (`STIR`, `HAMMER`, `TURN`), which says which hand works (the hammer's off hand, the grinding stick's main hand, both for turning) and how long a stroke takes (a hammer stroke lands on each 10-tick blow). With playerAnimator installed, Lib's layer poses the arms; without it, Lib poses them itself in third person and moves the working hand in first person. Both use `HoldMotionPoses`, so they look alike.
+- **Animations:** each action names a `HoldMotion` (`STIR`, `HAMMER`, `TURN`; `CRAFT`, `SIP`, `WIPE_BROW` and `SHIVER` are for work motions), which says which hand works (the hammer's off hand, the grinding stick's main hand, both for turning and crafting) and how long a stroke takes (a hammer stroke lands on each 10-tick blow). In third person, with playerAnimator installed, Lib's layer poses the arms and adds what only playerAnimator can: bent elbows, an upper body that leans into each blow and over the work, and a 4-tick eased fade in, between motions and back to rest. Without playerAnimator, Lib poses the arms itself (no bends or fades). In first person Lib moves the working hand either way. All of it comes from `HoldMotionPoses`, so both paths look alike.
+- **Work motions:** mods show motions on a player for what they're doing beyond an item's hold: Crafting's timed crafts (`CRAFT`), Vitality's gestures (`SIP`, `WIPE_BROW`, `SHIVER`). Call `WorkMotions.show(serverPlayer, source, Optional.of(motion))` while it lasts and `Optional.empty()` when it ends, under your own source ID (`impactscrafting:crafting`, `impactsvitality:gestures`); calling it every tick is fine. The player shows the strongest motion of every source by `HoldMotion.Priority` (an item held in use, then work, then drinking, then feelings), so mods never override each other. Lib sends each change on its channel to everyone who sees the player, repeats it every 2 seconds while it lasts for players who come into view, logs `work motion started` / `stopped` (with the motion and its source) under `holdtouse`, and forgets the player when they leave. Clients draw it like a hold motion, and a player can hide any of them with `holdToUse.hiddenWorkMotions` in Lib's client config. `WorkMotions.shownMotion(player)` reads the server's state.
 - Each finished cycle swings the arm, fires `impactslib:hold_action` (optional `action` ID, and an optional `item` predicate on the item held as the cycle started, such as the loose item being hammered; `HoldActionTrigger.TriggerInstance.holding(actionId, predicate)` in datagen) and logs under `holdtouse`. With playerAnimator installed, the arms follow the action's motion. A bar under the crosshair shows the cycle (`holdToUse.showProgressBar`).
 
 ## Grinding (`impactslib:grinding`)
@@ -330,3 +332,34 @@ HoldToUse.register(ModItems.IRON_HAMMER.get(), new HammeringAction());     // on
 ## JEI base plugin
 
 Lib's plugin (`impactslib:jei`) shows every `tool_crafting` and `grinding` recipe in two shared categories. Mods add catalysts to them through `LibJeiRecipeTypes.TOOL_CRAFTING` and `LibJeiRecipeTypes.GRINDING` in their own JEI plugins. A mod that has JEI pages sets `mod_uses_jei=true` in its `gradle.properties` (compile-only API); `mod_runs_with_jei=true` also loads JEI in its runs.
+
+JEI's + button works on the Tool Crafting page for the Crafting Table and the player's 2x2 grid: the shape's ingredients go in their places and each tool in a free grid slot (a gap in the shape counts), from `ToolCraftingGridLayout.gridIndexes(recipe, width, height)` in common code. A mod with its own crafting menu registers it with `ToolCraftingTransferInfo.forGrid(menuClass, Optional.of(menuType), new ToolCraftingTransferInfo.Grid(firstGridSlot, width, height, firstPlayerSlot, 36))` in its JEI plugin's `registerRecipeTransferHandlers` (Crafting does, for its Makeshift Tables).
+
+## Item and container temperatures (`com.impact.lib.temperature`)
+
+- `ItemTemperatures`: a stack's own temperature, whole °F under `impactslib:temperature`. `get`, `set`, `clear`, `of(stack, surroundings)`. Items without one are at their surroundings. `exchange(stack, surroundings, elapsedTicks, speedup, rounding)` moves a stack toward its surroundings (`temperature.itemCoolingSeconds`; a bigger gap changes faster) and returns the stack to keep. `roundingFor(gameTime)` gives the tick's shared rounding threshold, so equal stacks keep stacking.
+- `ItemAging` and `ItemTemperatures.registerAging(aging)`: something that happens to items as time passes at their temperature (Food's spoiling). `passTime(stack, surroundings, elapsedTicks, speedup, gameTime)` warms or cools a stack, then ages it. Lib calls it for carried items, items on the ground, and container contents when a container is caught up. `age(...)` runs only the aging part.
+- `registerChange(item, change)`: what an item turns into at a temperature (a bowl of water freezing, ice cubes melting). `needsUpdate(stack)`: only stacks with a temperature or a change are updated.
+- `#impactslib:takes_temperature`: foods and drinks that keep a cold or hot container's temperature when they come out. Food and Vitality fill it.
+- `Surroundings`: `airAt(level, pos)` (Lib's simple model, or the one a mod registers with `useAmbientProvider`; Vitality does), `waterAt(level, pos)`.
+- Carried items, items on the ground (faster in water) and container contents update. Pack contents are insulated.
+- `ContainerTemperatures` (per-level saved data): `temperatureOf(level, pos, container)` is the air there, never warmer than the container's coldest coolant (`temperature.coolants`). Contents catch up when the container is opened or closed. `addTimeListener(ContainerTimeListener)` hears the elapsed time (Food spoils food and melts ice cubes with it).
+- `#impactslib:thermometers`: sneak-right-click a container to attach one (exact readings when looking at it and in its screen; it drops when the container is broken). In the off hand, it shows the main-hand item's temperature next to the hotbar.
+- `TemperatureWord`: Freezing, Cold, Average, Warm, Hot (`temperature.freezingBelow`, `coldBelow`, `warmAbove`, `hotAbove`). Items with their own temperature show the word on their tooltip.
+- Units: Lib's client config `temperature.units` (°F or °C), `TemperatureUnit.format`.
+
+## Item weights (`com.impact.lib.weight`)
+
+- `ItemWeights.of(stack)` (one item's weight × count), `weightOf(item)` (weight and `WeightSource`: OVERRIDE, RECIPE, RAW).
+- Worked out by `WeightCalculator` on the server at start and after `/reload`, and sent to clients. A crafted item weighs its lightest recipe's consumed ingredients divided by the result count (3 iron ingots weigh what a bucket does). Raw items weigh `weights.blockStackWeight` or `weights.itemStackWeight` divided by their stack size. `weights.overrides` (`item=weight`) flow into everything made from them.
+- `/impacts weight` shows the held item's weight and its source. Lib's client config `temperature.weightTooltip` adds a weight line to tooltips (off by default).
+
+## Gloves (`com.impact.lib.gloves`)
+
+- Leather Gloves and Work Gloves, worn in Curios's `hands` slot (Lib's data gives players the slot). `Gloves.wornGloves(player)`.
+- An item that reads Hot (a Hot Pebble) in the off hand burns a bare hand every `gloves.hotItemBurnIntervalTicks` (damage type `impactslib:hand_burn`, `hotItemBurnDamage`); the main hand holds it safely. `Gloves.onPlayerTick(player)`, called each tick by Lib's Forge module.
+- Only while another Impact mod is installed (Lib alone adds no gameplay): every `gloves.woodBlocksPerSplinter` blocks in `#impactslib:splintering_blocks` broken with an empty hand leave a splinter; a hold-to-use blow with a `#impactslib:rough_tools` item in either hand can splinter (`gloves.roughToolSplinterChance`); breaking or picking from `#impactslib:thorny_blocks` pricks. Worn gloves lose a use instead. Damage types `impactslib:splinter` and `impactslib:hand_thorns`.
+
+## Expandable tooltips (`com.impact.lib.client.ExpandableTooltip`)
+
+- Client only. `ExpandableTooltip.create().quote(...).text(...).section(title, text).appendTo(tooltip)`: one gray "[Hold SHIFT to show how to use]" line, or the whole text, wrapped, while Shift is held. Every Impact mod's item hints use it.

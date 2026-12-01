@@ -58,11 +58,13 @@ public final class WaterFilterBlockEntity extends BlockEntity {
         dripTicks = 0;
         WaterPurity pouredPurity = input.purity();
         input.take(1);
-        output.add(1, WaterPurity.PURIFIED);
+        // The charcoal catches the soot (Dirty and Filthy come out Unclean); anything else comes out Clean.
+        output.add(1, pouredPurity.filtered());
         wearFilter(settings.waterFilterWearPerDrink.get());
         setChanged();
         LOG.debug(VitalityLogCategories.PURITY, "water filtered", "position", worldPosition.toShortString(), "from", pouredPurity.serializedName,
-                "waiting", input.drinks(), "purified", output.drinks());
+                "to", pouredPurity.filtered().serializedName,
+                "waiting", input.drinks(), "filtered", output.drinks());
     }
 
     public WaterTank input() {

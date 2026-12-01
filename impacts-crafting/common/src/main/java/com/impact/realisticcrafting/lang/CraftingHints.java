@@ -11,8 +11,8 @@ import java.util.Map;
  * for families ({@code pebble}, {@code sheet}, {@code banner_cloth}, {@code wooden_tool_head}, {@code stone_tool_head}).
  */
 public final class CraftingHints {
-    public static final String MADE_FROM_KEY = "tooltip." + CraftingMod.MOD_ID + ".hint.made_from";
-    public static final String NEXT_KEY = "tooltip." + CraftingMod.MOD_ID + ".hint.next";
+    public static final String NEXT_TITLE_KEY = "tooltip." + CraftingMod.MOD_ID + ".hint.next_title";
+    public static final String MADE_FROM_TITLE_KEY = "tooltip." + CraftingMod.MOD_ID + ".hint.made_from_title";
     static final Map<String, Hint> ENGLISH = buildEnglish();
 
     private CraftingHints() {

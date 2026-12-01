@@ -4,6 +4,7 @@ import com.impact.lib.advancement.ImpactsAdvancementBuilder;
 import com.impact.lib.registry.CreativeTabs;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.advancement.VitalityAdvancements;
+import com.impact.realisticvitality.item.WeatherClothing;
 import com.impact.realisticvitality.registry.VitalityDamageTypes;
 import com.impact.realisticvitality.registry.VitalitySounds;
 import com.impact.realisticvitality.temperature.ArmorLining;
@@ -42,14 +43,37 @@ public final class VitalityTranslations {
     public static final String CHARCOAL_FILTER_TOOLTIP = "tooltip.impactsvitality.charcoal_filter";
     public static final String STRAW_HAT_TOOLTIP = "tooltip.impactsvitality.straw_hat";
     public static final String THERMOMETER_TOOLTIP = "tooltip.impactsvitality.thermometer";
+    public static final String THERMOMETER_CHARM_TOOLTIP = "tooltip.impactsvitality.thermometer_charm";
+    public static final String THIRST_VALUE_TOOLTIP = "tooltip.impactsvitality.thirst_value";
+    public static final String THIRST_AND_HYDRATION_TOOLTIP = "tooltip.impactsvitality.thirst_and_hydration";
+    public static final String WARMS_TOOLTIP = "tooltip.impactsvitality.warms";
+    public static final String COOLS_TOOLTIP = "tooltip.impactsvitality.cools";
+    public static final String WARMTH_TOOLTIP = "tooltip.impactsvitality.warmth";
+    public static final String COOLING_TOOLTIP = "tooltip.impactsvitality.cooling";
     public static final String BOTTLED_AIR_TOOLTIP = "tooltip.impactsvitality.bottled_air";
+    public static final String FROZEN_SOLID = "message.impactsvitality.frozen_solid";
+    public static final String HOW_TO_FILL_TITLE = "tooltip.impactsvitality.how_to.fill";
+    public static final String HOW_TO_WORK_TITLE = "tooltip.impactsvitality.how_to.work";
+    public static final String HOW_TO_TAKE_TITLE = "tooltip.impactsvitality.how_to.take";
+    public static final String WATER_FILTER_FILL = "tooltip.impactsvitality.water_filter.fill";
+    public static final String WATER_FILTER_WORK = "tooltip.impactsvitality.water_filter.work";
+    public static final String WATER_FILTER_TAKE = "tooltip.impactsvitality.water_filter.take";
+    public static final String COPPER_STILL_FILL = "tooltip.impactsvitality.copper_still.fill";
+    public static final String COPPER_STILL_WORK = "tooltip.impactsvitality.copper_still.work";
+    public static final String COPPER_STILL_TAKE = "tooltip.impactsvitality.copper_still.take";
+    public static final String RAIN_BARREL_WORK = "tooltip.impactsvitality.rain_barrel.work";
+    public static final String RAIN_BARREL_TAKE = "tooltip.impactsvitality.rain_barrel.take";
     private static final String SUBTITLE_PREFIX = "subtitles.impactsvitality.";
     private static final String JEI_INFO_PREFIX = "jei.impactsvitality.info.";
     private static final Map<BottledWater, String> WATER_TOOLTIPS = new EnumMap<>(Map.of(
-            BottledWater.UNCLEAN, "May make you Parched. Boil or smelt it to purify it",
-            BottledWater.SALT, "Makes thirst worse. Boil or smelt it to purify it",
-            BottledWater.PURIFIED, "Clean drinking water. Brews like a water bottle",
-            BottledWater.COLD, "Purified and chilled: cools you right down"));
+            BottledWater.FILTHY, "Full of soot. Run it through a Water Filter before boiling",
+            BottledWater.DIRTY, "Sooty. Run it through a Water Filter before boiling",
+            BottledWater.UNCLEAN, "May make you Parched. Boil it to make it clean",
+            BottledWater.DECENT, "Rainwater: almost safe. Boil it to make it clean",
+            BottledWater.CLEAN, "Safe to drink",
+            BottledWater.SALT, "Makes thirst worse. Boil it to make it clean",
+            BottledWater.PURIFIED, "Distilled and safe to drink. Brews like a water bottle",
+            BottledWater.COLD, "Turns into cold Pure Water"));
     private static final Map<String, String> SUBTITLES = Map.of(
             VitalitySounds.PANT, "Player pants",
             VitalitySounds.SHIVER, "Player shivers",
@@ -76,15 +100,41 @@ public final class VitalityTranslations {
             Map.entry("air_compressor", "Use a tank on it, then any furnace fuel: it fills the tank in 5 seconds, even in thin air."),
             Map.entry("thermometer", "Carry it anywhere in your inventory to see the temperature under the gauge."),
             Map.entry("straw_hat", "Shade: in the sun it widens the hot side of your comfortable range."),
-            Map.entry("linings", "Sew a lining into any armor at an anvil: 3 wool for warmth, 4 rabbit hide for more warmth, or 3 leather to stay cool. The armor keeps its enchantments and damage."));
+            Map.entry("sewing_table", "Sews a lining into armor: armor, then 3 wool, 4 rabbit hide or 3 leather, then string. Shears in the lining slot cut a lining out."),
+            Map.entry("fur_clothing", "The Fur Hood, Coat, Trousers and Boots keep you much warmer than leather. The hood also fits a Curios head slot."),
+            Map.entry("linen_clothing", "The Linen Wrap, Shirt, Trousers and Sandals keep you much cooler than chainmail. The wrap also fits a Curios head slot."),
+            Map.entry("linings", "Sew a lining into any armor at a Sewing Table, or at an anvil (with Impact's Realistic Crafting, in a crafting grid with Twine and the Bone Needle instead): 3 wool for warmth, 4 rabbit hide for more warmth, or 3 leather to stay cool. The armor keeps its enchantments and damage."));
     public static final String MASK_DAMP = "tooltip.impactsvitality.mask.damp";
     public static final String MASK_DRY = "tooltip.impactsvitality.mask.dry";
     public static final String MASK_FILTER = "tooltip.impactsvitality.mask.filter";
+    public static final String MASK_SCRUBS = "tooltip.impactsvitality.mask.scrubs";
+    public static final String MASK_DIRTY = "tooltip.impactsvitality.mask.dirty";
+    public static final String TANK_PRESSURE = "tooltip.impactsvitality.tank.pressure";
+    public static final String HAND_PUMP_TITLE = "tooltip.impactsvitality.hand_air_pump.title";
+    public static final String HAND_PUMP_HOW_TO = "tooltip.impactsvitality.hand_air_pump.how_to";
+    public static final String BLADDER_NEEDS_PUMP = "message.impactsvitality.bladder_needs_pump";
+    public static final String TANK_OVER_RATED = "tooltip.impactsvitality.tank.over_rated";
     public static final String MASK_NO_FILTER = "tooltip.impactsvitality.mask.no_filter";
-    public static final String MASK_NEVER_SMOKE = "tooltip.impactsvitality.mask.never_smoke";
-    public static final String TANK_AIR = "tooltip.impactsvitality.tank.air";
     public static final String TANK_NEEDS_RESPIRATOR = "tooltip.impactsvitality.tank.needs_respirator";
+    public static final String LOOSE_AIR_TANK_HINT = "tooltip.impactsvitality.loose_air_tank";
     public static final String BLADDER_USES = "tooltip.impactsvitality.air_bladder.uses";
+    public static final String SEWING_TABLE_TITLE = "container.impactsvitality.sewing_table";
+    public static final String SEWING_WARMTH = "container.impactsvitality.sewing_table.warmth";
+    public static final String SEWING_COOLING = "container.impactsvitality.sewing_table.cooling";
+    public static final String SEWING_HINT = "container.impactsvitality.sewing_table.hint";
+    public static final String SEWING_IN_TITLE = "tooltip.impactsvitality.sewing_table.in_title";
+    public static final String SEWING_IN_HOW_TO = "tooltip.impactsvitality.sewing_table.in";
+    public static final String SEWING_OUT_TITLE = "tooltip.impactsvitality.sewing_table.out_title";
+    public static final String SEWING_OUT_HOW_TO = "tooltip.impactsvitality.sewing_table.out";
+    private static final Map<WeatherClothing, String> CLOTHING_NAMES = new EnumMap<>(Map.of(
+            WeatherClothing.FUR_HOOD, "Fur Hood",
+            WeatherClothing.FUR_COAT, "Fur Coat",
+            WeatherClothing.FUR_TROUSERS, "Fur Trousers",
+            WeatherClothing.FUR_BOOTS, "Fur Boots",
+            WeatherClothing.LINEN_WRAP, "Linen Wrap",
+            WeatherClothing.LINEN_SHIRT, "Linen Shirt",
+            WeatherClothing.LINEN_TROUSERS, "Linen Trousers",
+            WeatherClothing.SANDALS, "Sandals"));
     private static final Map<String, String> BREATHING_ITEM_NAMES = Map.of(
             "cloth_mask", "Cloth Mask",
             "respirator", "Respirator",
@@ -93,7 +143,8 @@ public final class VitalityTranslations {
             "air_tank", "Air Tank",
             "shulker_air_tank", "Shulker Air Tank",
             "air_bladder", "Air Bladder",
-            "bottled_air", "Bottled Air");
+            "bottled_air", "Bottled Air",
+            "loose_air_tank", "Loose Air Tank");
     private static final Map<ArmorLining, String> LINING_NAMES = new EnumMap<>(Map.of(
             ArmorLining.WOOL, "Wool Lining: warmer",
             ArmorLining.FUR, "Fur Lining: much warmer",
@@ -106,9 +157,13 @@ public final class VitalityTranslations {
             WaterContainer.TIDEBOUND_CANTEEN, "Tidebound Canteen",
             WaterContainer.HYDRATION_PACK, "Hydration Pack"));
     private static final Map<BottledWater, String> WATER_NAMES = new EnumMap<>(Map.of(
+            BottledWater.FILTHY, "Filthy Water",
+            BottledWater.DIRTY, "Dirty Water",
             BottledWater.UNCLEAN, "Unclean Water",
+            BottledWater.DECENT, "Decent Water",
+            BottledWater.CLEAN, "Clean Water",
             BottledWater.SALT, "Salt Water",
-            BottledWater.PURIFIED, "Purified Water",
+            BottledWater.PURIFIED, "Pure Water",
             BottledWater.COLD, "Cold Water"));
     private static final String DEATH_PREFIX = "death.attack.";
     private static final String WHILE_FIGHTING_SUFFIX = ".player";
@@ -185,6 +240,18 @@ public final class VitalityTranslations {
         english.put(PARCHED, "Parched");
         english.put(CREATIVE_TAB, "Impact's Realistic Vitality");
         WATER_NAMES.forEach((water, name) -> english.put(itemName(water), name));
+        english.put(FROZEN_SOLID, "It's frozen solid. Let it thaw first");
+        english.put(HOW_TO_FILL_TITLE, "Filling:");
+        english.put(HOW_TO_WORK_TITLE, "How it works:");
+        english.put(HOW_TO_TAKE_TITLE, "Taking water:");
+        english.put(WATER_FILTER_FILL, "Right-click with water (a bottle, bucket or container) to pour it in, and with a Charcoal Filter to fit one.");
+        english.put(WATER_FILTER_WORK, "Water drips through the charcoal one drink at a time. The filter catches soot: Dirty and Filthy water come out Unclean (boil it after), any other water Clean. Each drink wears the filter.");
+        english.put(WATER_FILTER_TAKE, "Right-click with an empty bottle or container.");
+        english.put(COPPER_STILL_FILL, "Right-click with water, or put it in the water slot. It needs a heat source below (fire, a campfire or lava).");
+        english.put(COPPER_STILL_WORK, "Boils the water and catches the steam: any water, even salt or Filthy, comes out Pure.");
+        english.put(COPPER_STILL_TAKE, "Right-click with an empty bottle or container, or put glass bottles in its bottle slot.");
+        english.put(RAIN_BARREL_WORK, "Under open sky, rain fills it a drink at a time. Rainwater is Decent: almost safe, safer boiled.");
+        english.put(RAIN_BARREL_TAKE, "Right-click with an empty bottle or container.");
         CONTAINER_NAMES.forEach((container, name) -> english.put(ITEM_KEY_PREFIX + container.itemPath, name));
         english.put(ITEM_KEY_PREFIX + "charcoal_filter", "Charcoal Filter");
         english.put(BLOCK_KEY_PREFIX + "rain_barrel", "Rain Barrel");
@@ -206,6 +273,13 @@ public final class VitalityTranslations {
         english.put(CHARCOAL_FILTER_TOOLTIP, "Fits a Respirator, Rebreather or Water Filter");
         english.put(STRAW_HAT_TOOLTIP, "Shade: cooler in the sun");
         english.put(THERMOMETER_TOOLTIP, "Carry it to see the temperature");
+        english.put(THERMOMETER_CHARM_TOOLTIP, "Works from a charm slot too");
+        english.put(THIRST_VALUE_TOOLTIP, "%s Thirst");
+        english.put(THIRST_AND_HYDRATION_TOOLTIP, "%s Thirst, %s Hydration");
+        english.put(WARMS_TOOLTIP, "Warms you up (%s)");
+        english.put(COOLS_TOOLTIP, "Cools you down (%s)");
+        english.put(WARMTH_TOOLTIP, "%s Warmth");
+        english.put(COOLING_TOOLTIP, "%s Cooling");
         english.put(BOTTLED_AIR_TOOLTIP, "Breathe it in for 5 bubbles");
         SUBTITLES.forEach((soundPath, text) -> english.put(subtitle(soundPath), text));
         JEI_PAGES.forEach((page, text) -> english.put(jeiInfo(page), text));
@@ -214,12 +288,29 @@ public final class VitalityTranslations {
         english.put(MASK_DAMP, "Damp: halves smoke for %s more seconds");
         english.put(MASK_DRY, "Dry: use it on water to dampen it");
         english.put(MASK_FILTER, "Charcoal Filter: %s seconds of smoke left");
+        english.put(MASK_SCRUBS, "Scrubs smoke itself, wearing as it does");
+        english.put(MASK_DIRTY, "Dirty: blocks less smoke. Dampen it with Decent water or better to clean it");
+        english.put(TANK_PRESSURE, "%s / %s PSI");
+        english.put(HAND_PUMP_TITLE, "Pumping:");
+        english.put(HAND_PUMP_HOW_TO, "Hold an Air Bladder in your off hand and hold right-click with the pump, in good air. Each stroke fills it a little.");
+        english.put(BLADDER_NEEDS_PUMP, "Pump it full with a Hand Air Pump");
+        english.put(ITEM_KEY_PREFIX + "hand_air_pump", "Hand Air Pump");
+        english.put(TANK_OVER_RATED, "Over its rating: it could burst");
         english.put(MASK_NO_FILTER, "No filter: put a Charcoal Filter in it in a crafting grid");
-        english.put(MASK_NEVER_SMOKE, "Smoke never affects you");
-        english.put(TANK_AIR, "Air: %s of %s seconds");
         english.put(TANK_NEEDS_RESPIRATOR, "Supplies thin air while you wear a Respirator or Rebreather");
+        english.put(LOOSE_AIR_TANK_HINT, "Hold it and hammer it with a pebble or Iron Hammer in the other hand");
         english.put(BLADDER_USES, "%s of %s breaths: fill it in good air, use it in thin air");
         english.put(ITEM_KEY_PREFIX + "thermometer", "Thermometer");
+        CLOTHING_NAMES.forEach((piece, name) -> english.put(ITEM_KEY_PREFIX + piece.itemPath, name));
+        english.put(BLOCK_KEY_PREFIX + "sewing_table", "Sewing Table");
+        english.put(SEWING_TABLE_TITLE, "Sewing Table");
+        english.put(SEWING_WARMTH, "Warmth %s \u2192 %s");
+        english.put(SEWING_COOLING, "Cooling %s \u2192 %s");
+        english.put(SEWING_HINT, "Armor, lining and thread");
+        english.put(SEWING_IN_TITLE, "Sewing a lining in:");
+        english.put(SEWING_IN_HOW_TO, "Put armor in the first slot, 3 wool (warmer), 4 rabbit hide (much warmer) or 3 leather (cooler) in the second, and string in the third. The screen shows the warmth and cooling before and after.");
+        english.put(SEWING_OUT_TITLE, "Cutting a lining out:");
+        english.put(SEWING_OUT_HOW_TO, "Put lined armor in the first slot and shears in the second.");
         for (ResourceKey<DamageType> damageType : VitalityDamageTypes.ALL) {
             String deathKey = DEATH_PREFIX + VitalityDamageTypes.messageId(damageType);
             english.put(deathKey, DEATH_MESSAGES.get(damageType));

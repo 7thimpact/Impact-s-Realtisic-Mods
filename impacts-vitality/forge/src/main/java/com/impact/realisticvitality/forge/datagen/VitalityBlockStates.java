@@ -36,6 +36,9 @@ final class VitalityBlockStates extends BlockStateProvider {
                 modLoc("block/air_compressor_side")).texture("particle", modLoc("block/air_compressor_side"));
         getVariantBuilder(VitalityBlocks.airCompressor()).forAllStates(state -> ConfiguredModel.builder().modelFile(compressor).build());
         simpleBlockItem(VitalityBlocks.airCompressor(), compressor);
+        ModelFile sewingTable = cube("sewing_table", "sewing_table_top");
+        getVariantBuilder(VitalityBlocks.sewingTable()).forAllStates(state -> ConfiguredModel.builder().modelFile(sewingTable).build());
+        simpleBlockItem(VitalityBlocks.sewingTable(), sewingTable);
     }
 
     // Each block's side and bottom textures share its first word set, e.g. rain_barrel_side and rain_barrel_bottom.

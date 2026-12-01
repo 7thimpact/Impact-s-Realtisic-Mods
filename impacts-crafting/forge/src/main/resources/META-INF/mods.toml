@@ -55,7 +55,7 @@ Made with AI: written in large part by Claude Code (Anthropic). Forks must discl
 
 [[dependencies.${mod_id}]]
     modId="realisticforgingores"
-    mandatory=false
+    mandatory=true
     versionRange="${srf_version_range}"
     ordering="NONE"
     side="BOTH"

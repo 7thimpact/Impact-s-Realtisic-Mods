@@ -47,7 +47,7 @@ public final class RainBarrelBlockEntity extends BlockEntity {
             return;
         }
         rainTicks = 0;
-        tank.add(1, settings.purity.isRainClean.get() ? WaterPurity.PURIFIED : WaterPurity.UNCLEAN);
+        tank.add(1, settings.purity.rainWater.get());
         onTankChanged();
         LOG.debug(VitalityLogCategories.DRINK, "rain collected", "position", worldPosition.toShortString(), "drinks", tank.drinks(),
                 "purity", tank.purity().serializedName);

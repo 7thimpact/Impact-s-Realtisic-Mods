@@ -6,8 +6,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Draws a timed craft's progress: an arrow that fills from left to right, and a faded output slot while the craft
- * runs. Client side only. Each screen passes the positions of its own arrow and output slot.
+ * Draws a timed craft's progress: an arrow that fills from left to right, and the output's item faded above a line that
+ * sweeps up as the craft runs. Client side only. Each screen passes the positions of its own arrow and output slot.
  */
 public final class CraftingProgressRenderer {
     private static final ResourceLocation FURNACE_TEXTURE = ResourceIds.of("minecraft", "textures/gui/container/furnace.png");
@@ -55,14 +55,21 @@ public final class CraftingProgressRenderer {
         }
     }
 
-    /** Covers the output slot, whose top-left corner is given, so its item looks faded until the craft finishes. */
+    /**
+     * Fades the output slot's item, whose slot's top-left corner is given, above a line that sweeps up from the bottom as
+     * the craft runs: the result shows full size, faded, and fills in until it's solid when the craft finishes.
+     */
     public static void renderFadedOutput(GuiGraphics graphics, int slotLeft, int slotTop, CraftingProgress.Progress progress) {
         if (progress.isFinished()) {
             return;
         }
+        int fadedHeight = SLOT_SIZE - Math.round(SLOT_SIZE * progress.fraction());
+        if (fadedHeight <= 0) {
+            return;
+        }
         graphics.pose().pushPose();
         graphics.pose().translate(0.0F, 0.0F, ABOVE_ITEMS_DEPTH);
-        graphics.fill(slotLeft, slotTop, slotLeft + SLOT_SIZE, slotTop + SLOT_SIZE, FADED_SLOT_COLOR);
+        graphics.fill(slotLeft, slotTop, slotLeft + SLOT_SIZE, slotTop + fadedHeight, FADED_SLOT_COLOR);
         graphics.pose().popPose();
     }
 }

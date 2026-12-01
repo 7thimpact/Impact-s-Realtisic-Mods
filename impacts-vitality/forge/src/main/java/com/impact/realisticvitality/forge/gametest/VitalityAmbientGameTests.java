@@ -52,7 +52,7 @@ public final class VitalityAmbientGameTests {
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
     public static void heightCoolsAboveOneHundred(GameTestHelper helper) {
-        assertClose(helper, AmbientTemperature.heightAdjustment(140), -10.0, "Y 140");
+        assertClose(helper, AmbientTemperature.heightAdjustment(160), -20.0, "Y 160: 1°F colder every 3 blocks above Y 100");
         assertClose(helper, AmbientTemperature.heightAdjustment(90), 0.0, "Y 90");
         helper.succeed();
     }
@@ -62,7 +62,8 @@ public final class VitalityAmbientGameTests {
         double surface = 62.0;
         assertClose(helper, surface + AmbientTemperature.undergroundAdjustment(surface, 30), 55.0, "A cave 20 blocks under Y 50");
         assertClose(helper, surface + AmbientTemperature.undergroundAdjustment(surface, 40), 58.5, "Halfway into the cave blend");
-        assertClose(helper, surface + AmbientTemperature.undergroundAdjustment(surface, -64), 75.0, "The deepest caves");
+        assertClose(helper, surface + AmbientTemperature.undergroundAdjustment(surface, -32), 45.0, "Caves cool below Y 0");
+        assertClose(helper, surface + AmbientTemperature.undergroundAdjustment(surface, -64), 35.0, "The deepest caves are the coldest");
         assertClose(helper, AmbientTemperature.undergroundAdjustment(surface, 60), 0.0, "Above Y 50");
         helper.succeed();
     }
@@ -70,10 +71,10 @@ public final class VitalityAmbientGameTests {
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
     public static void lavaWarmsAndIceCools(GameTestHelper helper) {
         BlockPos center = helper.absolutePos(BlockPos.ZERO);
-        assertClose(helper, blockDelta(helper, center, Blocks.LAVA.defaultBlockState()), 25.0, "Lava right next to you");
+        assertClose(helper, blockDelta(helper, center, Blocks.LAVA.defaultBlockState()), 30.0, "Lava right next to you");
         assertClose(helper, blockDelta(helper, center, Blocks.ICE.defaultBlockState()), -10.0, "Ice right next to you");
-        assertClose(helper, blockDelta(helper, center, Blocks.FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.LIT, true)), 10.0,
-                "A lit furnace warms a sealed room");
+        assertClose(helper, blockDelta(helper, center, Blocks.FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.LIT, true)), 20.0,
+                "A lit furnace right next to you warms you well");
         assertClose(helper, blockDelta(helper, center, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false)), 0.0,
                 "An unlit campfire gives no heat");
         helper.succeed();
@@ -103,15 +104,16 @@ public final class VitalityAmbientGameTests {
     }
 
     // The difference one block makes right next to the spot, so other blocks around the test don't matter.
+    // The heat the block gives right next to you. Read from the block itself, not as the change in the sum around the
+    // player: tests run side by side, and a neighbor's lava under the heat cap would shrink that change.
     private static double blockDelta(GameTestHelper helper, BlockPos center, BlockState placed) {
         ServerLevel level = helper.getLevel();
         BlockPos neighbor = center.above();
         BlockState original = level.getBlockState(neighbor);
-        double without = BlockTemperatures.near(level, center);
         level.setBlockAndUpdate(neighbor, placed);
-        double with = BlockTemperatures.near(level, center);
+        double heat = BlockTemperatures.valueAt(level, neighbor);
         level.setBlockAndUpdate(neighbor, original);
-        return with - without;
+        return heat;
     }
 
     private static Holder<Biome> biome(GameTestHelper helper, ResourceKey<Biome> biome) {

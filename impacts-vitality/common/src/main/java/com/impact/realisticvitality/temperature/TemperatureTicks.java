@@ -3,7 +3,7 @@ package com.impact.realisticvitality.temperature;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.advancement.VitalityAchievements;
-import com.impact.realisticvitality.config.VitalityCommonConfig;
+import com.impact.realisticvitality.compat.Handovers;
 import com.impact.realisticvitality.config.VitalityNeed;
 import com.impact.realisticvitality.config.VitalityServerConfig;
 import com.impact.realisticvitality.debug.VitalityLogCategories;
@@ -21,7 +21,7 @@ public final class TemperatureTicks {
     }
 
     public static boolean isOn() {
-        return VitalityCommonConfig.get().isOn(VitalityNeed.TEMPERATURE);
+        return Handovers.isRunning(VitalityNeed.TEMPERATURE);
     }
 
     public static void tick(ServerPlayer player) {
@@ -37,7 +37,8 @@ public final class TemperatureTicks {
         AmbientReading reading = AmbientTemperature.at(player.level(), bodyPosition(player), player.isInWater());
         temperature.setAmbient((float) reading.total());
         logReading(player, reading);
-        BodyTemperature.tickSecond(player, temperature.ambient());
+        // Cold drinks and other cold things carried (not in packs) take some of the air's warmth while they warm up.
+        BodyTemperature.tickSecond(player, temperature.ambient() - (float) BodyTemperature.carriedChill(player));
         VitalityAchievements.onSecond(player);
     }
 

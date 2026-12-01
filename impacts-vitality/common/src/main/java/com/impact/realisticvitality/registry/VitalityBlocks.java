@@ -5,6 +5,7 @@ import com.impact.lib.registry.ModRegistrar;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.air.block.AirCompressorBlock;
 import com.impact.realisticvitality.air.block.AirCompressorBlockEntity;
+import com.impact.realisticvitality.sewing.SewingTableBlock;
 import com.impact.realisticvitality.thirst.block.CopperStillBlock;
 import com.impact.realisticvitality.thirst.block.CopperStillBlockEntity;
 import com.impact.realisticvitality.thirst.block.RainBarrelBlock;
@@ -23,7 +24,7 @@ import net.minecraft.world.level.material.MapColor;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Vitality's blocks, their items and block entities: the Rain Barrel, Water Filter, Copper Still and Air Compressor. */
+/** Vitality's blocks, their items and block entities: the Rain Barrel, Water Filter, Copper Still, Air Compressor and Sewing Table. */
 public final class VitalityBlocks {
     private static final float WOODEN_STRENGTH = 2.5F;
     private static final float COPPER_STRENGTH = 3.0F;
@@ -37,6 +38,7 @@ public final class VitalityBlocks {
     private static volatile Supplier<BlockEntityType<CopperStillBlockEntity>> copperStillEntity;
     private static volatile Supplier<AirCompressorBlock> airCompressor;
     private static volatile Supplier<BlockEntityType<AirCompressorBlockEntity>> airCompressorEntity;
+    private static volatile Supplier<SewingTableBlock> sewingTable;
 
     private VitalityBlocks() {
     }
@@ -58,6 +60,8 @@ public final class VitalityBlocks {
         registrar.register(Registries.ITEM, "rain_barrel", () -> new BlockItem(rainBarrel.get(), new Item.Properties()));
         registrar.register(Registries.ITEM, "water_filter", () -> new BlockItem(waterFilter.get(), new Item.Properties()));
         registrar.register(Registries.ITEM, "copper_still", () -> new BlockItem(copperStill.get(), new Item.Properties()));
+        sewingTable = registrar.register(Registries.BLOCK, "sewing_table", () -> new SewingTableBlock(woodenProperties()));
+        registrar.register(Registries.ITEM, "sewing_table", () -> new BlockItem(sewingTable.get(), new Item.Properties()));
         rainBarrelEntity = registrar.register(Registries.BLOCK_ENTITY_TYPE, "rain_barrel",
                 () -> LoaderPlatform.current().blockEntityType(RainBarrelBlockEntity::new, rainBarrel.get()));
         waterFilterEntity = registrar.register(Registries.BLOCK_ENTITY_TYPE, "water_filter",
@@ -86,8 +90,12 @@ public final class VitalityBlocks {
         return airCompressorEntity.get();
     }
 
+    public static SewingTableBlock sewingTable() {
+        return sewingTable.get();
+    }
+
     public static List<Block> all() {
-        return List.of(rainBarrel(), waterFilter(), copperStill(), airCompressor());
+        return List.of(rainBarrel(), waterFilter(), copperStill(), airCompressor(), sewingTable());
     }
 
     public static BlockEntityType<RainBarrelBlockEntity> rainBarrelEntity() {

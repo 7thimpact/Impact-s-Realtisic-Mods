@@ -16,6 +16,7 @@ public enum VitalityGear {
     COPPER_STILL("copperStill", VitalityNeed.THIRST),
     CLOTH_MASK("clothMask", VitalityNeed.AIR),
     AIR_BLADDER("airBladder", VitalityNeed.AIR),
+    HAND_AIR_PUMP("handAirPump", VitalityNeed.AIR),
     BOTTLED_AIR("bottledAir", VitalityNeed.AIR),
     RESPIRATOR("respirator", VitalityNeed.AIR),
     CHARCOAL_FILTER("charcoalFilter", VitalityNeed.AIR, VitalityNeed.THIRST),
@@ -25,7 +26,16 @@ public enum VitalityGear {
     SHULKER_AIR_TANK("shulkerAirTank", VitalityNeed.AIR),
     AIR_COMPRESSOR("airCompressor", VitalityNeed.AIR),
     STRAW_HAT("strawHat", VitalityNeed.TEMPERATURE),
-    THERMOMETER("thermometer", VitalityNeed.TEMPERATURE);
+    THERMOMETER("thermometer", VitalityNeed.TEMPERATURE),
+    SEWING_TABLE("sewingTable", VitalityNeed.TEMPERATURE),
+    FUR_HOOD("furHood", VitalityNeed.TEMPERATURE),
+    FUR_COAT("furCoat", VitalityNeed.TEMPERATURE),
+    FUR_TROUSERS("furTrousers", VitalityNeed.TEMPERATURE),
+    FUR_BOOTS("furBoots", VitalityNeed.TEMPERATURE),
+    LINEN_WRAP("linenWrap", VitalityNeed.TEMPERATURE),
+    LINEN_SHIRT("linenShirt", VitalityNeed.TEMPERATURE),
+    LINEN_TROUSERS("linenTrousers", VitalityNeed.TEMPERATURE),
+    SANDALS("sandals", VitalityNeed.TEMPERATURE);
 
     /** The config key under {@code gear}. */
     public final String configKey;

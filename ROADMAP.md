@@ -8,12 +8,12 @@ Steps are ordered from least to most effort. The one exception is Impact's Lib, 
 | --- | --- | --- | --- |
 | 0 | Workspace setup | S | Done |
 | 1 | Impact's Lib core | M | Done |
-| 2 | Impact's Realistic Inventory (IRI) | M | Done on its own (milestone 8, the IRV and IRC parts, lands in steps 4 and 5) |
-| 3 | Impact's Realistic Food (IRF), plus Lib's food systems | L | Done, with Vitality (IRC parts in step 5) |
-| 4 | Impact's Realistic Vitality (IRV) | L+ | Done on its own (milestone 10's IRC parts land in step 5) |
-| 5 | Impact's Realistic Crafting (IRC), plus Lib's crafting systems, then every mod's "with IRC" features | XL | In progress (milestone 1 done) |
-| 6 | Salty's Realistic Forging pass for all four mods | M | Source review done; each mod's SRF GameTests land with that mod |
-| 7 | All family test setups pass: 1.20.1 Forge release candidate | M | Planned |
+| 2 | Impact's Realistic Inventory (IRI) | M | Done, with Vitality and Crafting |
+| 3 | Impact's Realistic Food (IRF), plus Lib's food systems | L | Done, with Vitality and Crafting |
+| 4 | Impact's Realistic Vitality (IRV) | L+ | Done, with Food, Inventory and Crafting |
+| 5 | Impact's Realistic Crafting (IRC), plus Lib's crafting systems, then every mod's "with IRC" features | XL | Done |
+| 6 | Salty's Realistic Forging pass for all four mods | M | Done (the uploaded jar is all of SRF that loads in game) |
+| 7 | All family test setups pass: 1.20.1 Forge release candidate | M | All 18 setups pass; waiting for your playtest |
 | 8 | NeoForge 1.20.1 | S | Planned |
 | 9 | Forge and NeoForge, Minecraft 1.20.2 up to 1.21, one version at a time | L | Planned |
 
@@ -68,7 +68,7 @@ These are the milestones from `impacts-inventory/SPEC.md`.
 - [x] 5 First-join migration and creative mode
 - [x] 6 Packs
 - [x] 7 Placed packs
-- [ ] 8 Integration: IRV parts done in step 4 (Air Tanks and the Hydration Pack in the back slot, Vitality's HUD lined up with the two-slot hotbar, the Frame Pack's thirst, the `inventory-and-vitality` setup); IRC parts in step 5
+- [x] 8 Integration: IRV parts done in step 4 (Air Tanks and the Hydration Pack in the back slot, Vitality's HUD lined up with the two-slot hotbar, the Frame Pack's thirst, the `inventory-and-vitality` setup); IRC parts in step 5 (pack recipes from Crafting's parts, the arrow in IRI's screen, the `crafting-and-inventory` setup)
 - [x] 9 SRF pass: the four GameTests from `docs/srf-notes.md`, and the `inventory-with-srf` setup
 - [x] 10 Achievements
 - [x] 11 Polish and compatibility: pack tooltips, generated lang, the `inventory-alone` and `inventory-with-srf` setups. JEI pages for packs come with Lib's JEI base plugin (step 3); the other setups with IRI come with their mods.
@@ -98,7 +98,7 @@ These are the milestones from `impacts-food/SPEC.md`.
 - [x] 7 Spit roasting: the Spit item, mounting on a lit campfire, 6 slots on top of the campfire's 4, 1.25x and turned 1.5x speed, taking it down, staying while the campfire is out and dropping when it breaks, saved and synced on the campfire, drawn by vanilla's campfire renderer
 - [x] 8 Raw food risk: `#impactsfood:raw_risky`, the Hunger roll on Forge's finished-eating event, per-food overrides, the switch
 - [x] 9 Baking: Flour from a stone grinder (with seeds), Dough with any water bottle, Loaf Dough, Dough Bun, Flatbread, Dumpling, bread from Loaf Dough, cake, cookies, pie and porridge from Flour, grid baking off, the grinders' standalone recipes
-- [ ] 10 IRC integration (moves to step 5)
+- [x] 10 IRC integration (done in step 5): knives and the spit from Crafting's parts, Hot Pebbles heated on a campfire from any of Crafting's pebbles, the stone-boiling pot from the Water-filled Wooden Bucket, Stone Soup, and the `crafting-and-food` setup
 - [x] 11 IRV, IRI and SRF checks: IRI (byproducts with no room drop, with or without its locked slots), SRF (the cauldron pass-through with SRF's raw gold ore, in the new `food-with-srf` setup) and IRV (the campfire bucket as a Lib water vessel, so Vitality fills Purified Water from it while it boils; the food tags Vitality reads; the `food-and-vitality` setup)
 - [x] 12 Polish: all 26 achievements, JEI (Boiling, Soups and Spit Roasting categories; cutting in Lib's Tool Crafting; info on the cooking styles, the spit and the campfire bucket), tooltips (styles, tools, raw pieces, the raw-food risk on vanilla items too), Food's own sound events with subtitles
 
@@ -115,14 +115,14 @@ These are the milestones from `impacts-vitality/SPEC.md`. The IRF and IRI parts 
 - [x] 7 Insulation: warm, cooling and conductive armor tags (leather, chainmail, iron), Wool, Fur and Leather Linings sewn at an anvil without Crafting (keeping the armor's NBT; the Bone Needle recipe comes with Crafting in step 5), lining tooltips, the Straw Hat (cooling in the sun), being Wet, and the Thermometer's ambient readout under the gauge
 - [x] 8 Air: Overworld height bands, the Nether (smoky) and End (thin) from `air_quality` data files any datapack can add to, lava and lava cauldrons fuming within 3 and 1 blocks, a bubble lost every so often with vanilla's refill held back, 2 damage every 2 seconds once out (`thin_air` or `fumes`, none on Peaceful), Water Breathing, Conduit Power and Respiration, and the cloud at the end of the bubble row
 - [x] 9 Breathing gear: the Cloth Mask (damp from water, halves smoke), Air Bladder, Bottled Air, Respirator and Charcoal Filters (fitted in a grid, worn down by smoke), Air Tank (thin air with a Respirator on, from the inventory or back slot, refilling in good air), Rebreather (filters and tanks last twice as long), Air Compressor (fuel fills a tank in 5 seconds), Netherite Rebreather (smithing; smoke never affects you) and Shulker Air Tank
-- [ ] 10 Integration. IRF and IRI parts done: bottles and containers fill from Food's campfire bucket through Lib's new water vessels (purified while it boils), Food's soups, boiled, toasted and dried foods in the drink and food-temperature tables, the Frame Pack (`#impactsvitality:heavy_packs`) adding 10% to exertion thirst, tanks and the Hydration Pack in Inventory's back slot, the HUD lined up with Inventory's two-slot hotbar, and the `food-and-vitality` and `inventory-and-vitality` setups. SRF: no heat entries needed (SRF "no tools" has no hot blocks), and the `vitality-with-srf` setup checks the cauldron. IRC parts in step 5
+- [x] 10 Integration. IRF and IRI parts done: bottles and containers fill from Food's campfire bucket through Lib's new water vessels (purified while it boils), Food's soups, boiled, toasted and dried foods in the drink and food-temperature tables, the Frame Pack (`#impactsvitality:heavy_packs`) adding 10% to exertion thirst, tanks and the Hydration Pack in Inventory's back slot, the HUD lined up with Inventory's two-slot hotbar, and the `food-and-vitality` and `inventory-and-vitality` setups. SRF: no heat entries needed (SRF "no tools" has no hot blocks), and the `vitality-with-srf` setup checks the cauldron. IRC parts done in step 5 (gear from Crafting's parts, needle-sewn linings, the loose Air Tank, drinking from the Wooden Bucket, the `crafting-and-vitality` setup)
 - [x] 11 Achievements: all 22 in the "Realistic Vitality" tab, Vitality's six triggers (`drank`, `temperature_state`, `air_lost`, `health_capped`, `dry_food_refused`, `gear_used`), and Lib counters behind "Well Watered" and "In Balance"
 - [x] 12 Polish: JEI info pages (water and purity, sipping, containers, water blocks, breathing gear, the Thermometer, the Straw Hat, linings), tooltips, English text for everything, and panting, shivering and coughing sounds with subtitles (client config `display.needSounds`)
 
 ## 5. Impact's Realistic Crafting, plus Lib's crafting systems
 
 - [x] **Lib systems for this step:** `WoodData`, and `/impacts dump held` and `/impacts dump block`
-- [ ] IRC milestones from `impacts-crafting/SPEC.md`. The SRF part of milestone 14 moves to step 6.
+- [x] IRC milestones from `impacts-crafting/SPEC.md`. The SRF part of milestone 14 moves to step 6.
   - [x] 1 Skeleton: configs (with a worldgen dimension list and biome blacklist), debug categories, the Stone Pebble (64 unused, 1 once worn), loose pebbles in worldgen (surface and cave features, a biome modifier for Overworld biomes), pebbles from gravel and stone (a global loot modifier, plus a break handler for stone broken by hand), the `impactscrafting:overhaul_enabled` recipe condition, and the `crafting-alone` and `crafting-with-srf` setups
   - [x] 2 Makeshift Table and tiers: both makeshift tables (3×3 grid through vanilla's crafting menu, three wear stages, uses kept on the item, falling apart like an anvil), the tier tags and `TierResolver`, the tier check in every crafting grid (the 2×2 included) with a "Needs a ..." hint over the refused result, the vanilla Crafting Table recipe switched off
   - [x] 3 Tool crafting and starting parts: planks (1 by hand, 2 with a trimming tool) and sticks (vanilla's shape plus a trimming tool) replacing vanilla's, per-wood Trimmed Planks (tinted and named by wood), Trimmed Sticks, Shaped Stone, Stone Hinge, Twine, String Clump, Wood Scraps (a config count per craft, none from nether wood, fuel and compost), the Bone Needle and Flint Chisel; wooden parts burn
@@ -137,21 +137,65 @@ These are the milestones from `impacts-vitality/SPEC.md`. The IRF and IRI parts 
   - [x] 12 Combat, leather, textiles: the Bow Stave (with a Wood Scrap), bow, arrows, crossbow, fishing rod and leads; the loose shield (hammered); the Leather Panel and leather armor, horse armor and books sewn with the Bone Needle; carpet cut with shears (Stone Table), 16 Banner Cloths (dyeable in the vat) and banners, candles, and wool from String Clumps; vanilla's recipes for all of these switched off
   - [x] 13 Polish: the 26-achievement "Realistic Crafting" tab (Crafting's triggers, Lib counters checked against the config, Lib's `hold_action` with an item predicate and a grind listener), JEI Hammering and Dye Vat categories with info pages, wood subtypes and every crafting recipe's table and time, next-step tooltips on every item, Crafting's own sound events with subtitles, and Dye Vat particles
   - [x] 14 Audit (the SRF part is in step 6): the in-game recipe audit labels every vanilla crafting recipe (0 unlabeled, 0 conflicts), the tree check GameTest, endgame materials in the advanced tier, and Crafting versions of the soul campfire, smooth stone slab and bamboo sticks
-- [ ] **"With IRC" features:**
-  - IRI milestone 8: pack recipes with IRC parts, IRC's crafting arrow in IRI's screen
-  - IRF milestone 10: recipe switching, stone boiling
-  - IRV: gear recipes, linings sewn with the Bone Needle, drinking from the Wooden Bucket, the loose Air Tank
+- [x] **"With IRC" features:**
+  - [x] IRI milestone 8: pack recipes with IRC parts (the Satchel takes a second Twine so it doesn't match IRC's leather boots), IRC's crafting arrow in IRI's screen, packs in the Dye Vat, the `crafting-and-inventory` setup
+  - [x] IRF milestone 10: recipe switching, stone boiling (Hot Pebbles, the stone-boiling pot), Stone Soup, the `crafting-and-food` setup
+  - IRV:
+    - [x] gear recipes from Crafting's parts (the Waterskin takes a Leather Strip so it doesn't match Crafting's leather boots), linings sewn with the Bone Needle, the loose Air Tank and its hammering, the `crafting-and-vitality` setup
+    - [x] drinking from (and pouring out) the Water-filled Wooden Bucket, with its purity from Lib's water-filled event
 
 ## 6. Salty's Realistic Forging pass
 
 - [x] One read of SRF 4.1.6's source ("no tools" version), covering the checklist in each spec
 - [x] `docs/srf-notes.md` in each mod
-- [ ] Optional tag entries and a GameTest for each case, added with each mod
+- [x] Optional tag entries and a GameTest for each case, added with each mod: Crafting's hammers and tier tags list SRF's smithing hammers and metal items (`SrfTagEntries`), tested by `CraftingSrfGameTests`; Inventory, Food and Vitality need no tag entries and are checked by their `*-with-srf` setups
 - [x] Add SRF detection (`realisticforgingores`) to every startup log line (`StartupSummary.log`)
 
 ## 7. Family test setups
 
-- [ ] Lib alone, each mod alone, IRC+IRF, IRC+IRV, IRC+IRI, IRF+IRV, IRI+IRV, all four, all four + SRF (full), all four + SRF ("no tools"). Every setup with IRI loads Curios too (IRI requires it).
+- [x] Lib alone, each mod alone, IRC+IRF, IRC+IRV, IRC+IRI, IRF+IRV, IRI+IRV, all four, all four + SRF ("no tools"), plus each mod with SRF, plus Vitality with Curios alone: 18 setups, every one passing its GameTests (383 in `all-four`) with no Impact warnings or errors. Every setup with IRI loads Curios too (IRI requires it).
+- [x] All four + SRF: `all-four-with-srf` covers it. The uploaded jar, though named "no tools", is all of SRF that loads in game: its registry has no tool or armor forging items (only leftover textures), so there is no separate full version to test (see `impacts-lib/docs/srf-notes.md`). If a build that forges tools and armor turns up, it gets its own setup then.
+- [ ] Your playtest of the release candidate on 1.20.1 Forge, then NeoForge 1.20.1 (step 8)
+
+## More packs (Nov 2026)
+
+Asked for by the user: more pack tiers, each a net gain past the Frame Pack.
+
+- [x] Explorer's Pack (18 slots, no slowdown; phantom membranes), Expedition Pack (27; diamonds and gold), Netherite Pack (36, fireproof; smithing upgrade), and the Ender Pack (opens your Ender Chest, worn or placed)
+- [x] Recipes without and with Crafting, models, textures, four achievements, GameTests
+
+## Vanilla compatibility review (Nov 2026)
+
+Asked for after the release candidate, before porting: every mixin, event handler, data override, loot modifier and worldgen feature checked against vanilla behavior and other mods.
+
+- [x] No `@Redirect` left (Inventory's pickup notice and hotbar keys, Crafting's tier check): plain injections, which other mods' mixins can share
+- [x] Food: heated powder snow cauldrons boil nothing; styled foods stay out of other Impact mods' tags
+- [x] Vitality: vanilla anvil repair of leather armor; glass bottles aimed at blocks or beside the dragon's breath act as vanilla's
+- [x] Inventory: a swap never shortens an existing cooldown
+- [x] Crafting: loose pebbles replaceable (building, trees); occupied beds aren't recolored
+- [x] A GameTest for each, all family setups passing
+- [x] Vanilla and shared Forge tags: every block in its tool tag (and copper in `needs_stone_tool`), Food's fillets and pork in `fishes` and `piglin_food`, tools in `minecraft:tools`, cloth in `dampens_vibrations`, the placed pack guarded by piglins, and the shared names other mods read (`forge:tools/knives`, `forge:flour`, `forge:dough`, `forge:plates/iron`, `forge:rods/iron`, `forge:rods/wooden`, `forge:armors/helmets`)
+
+## QoL pass (Nov 2026)
+
+Quality-of-life features while the user can't playtest.
+
+- [x] Vitality tooltips: thirst and Hydration per food and drink, warming and cooling foods, armor warmth and cooling
+- [x] Inventory: a fullness bar on packs, and the hands refilling from the pockets and packs when a stack runs out
+- [x] JEI's + button for tool-crafting recipes and Crafting's tables, which also become JEI catalysts
+- [x] Inventory's JEI pages for the packs
+- [x] Crafting: a Makeshift Table's screen shows its uses left (red once it's falling apart)
+- [x] Inventory: a sort button in the pack screen
+
+## playerAnimator and Curios review (Nov 2026)
+
+- [x] playerAnimator: Lib's layer through playerAnimator's factory, with bent elbows, a torso lean into each blow, and eased fades in, between and out (first person stays vanilla's view: playerAnimator's first-person model filled the screen with the held item)
+- [x] A crafting motion while a timed craft runs, seen by everyone nearby (Lib's synced work motions, shown by Crafting)
+- [x] Curios: Vitality's Air Tanks and Hydration Pack show on the player's back in the back slot, and Vitality's gear plays its own equip sound in Curios slots
+- [x] Inventory: a second pack on the chest (Curios's body slot): sneak-right-click to wear it, N or a button to open it
+- [x] Vitality's back gear in Curios's back slot without Inventory (Lib's Curios-backed back slot; new `vitality-with-curios` setup)
+- [x] Vitality: the Thermometer works from Curios's charm slot
+- [x] Vitality gestures: shivering when freezing, wiping the brow when overheating, cupped-hand sips (Lib's work motions from several mods, strongest shown)
 
 ## Playtest feedback (Nov 2026)
 
@@ -166,6 +210,33 @@ Fixes from the user's first playtest, worked through before the remaining milest
 - [x] Crafting: loose items with real finishing steps (boats assembled from hull and oars, the bucket cast in a clay mold, fasteners driven into pistons, doors and minecarts, the blast furnace sealed with mortar)
 - [x] Hold-to-use animations (hammering, grinding and the other interactions) visible like SRF's, with or without playerAnimator
 
+## Playtest feedback 2 (Nov 2026)
+
+The user's second playtest. One milestone per line, in this order; each ships with a version bump (see CLAUDE.md).
+
+- [x] Vitality HUD: the temperature dial shows only while the player carries a Thermometer, centered over the hotbar, with no numbers; without one, the player reads their temperature from gestures, the frost and heat effects
+- [x] Vitality: no thirst numbers in tooltips by default; with AppleSkin installed, water drops beside its food values
+- [x] Inventory: one pack screen like a chest, with the back and chest packs joined (each keeps its own items) and scrolling for big packs; only the Satchel (tier 1) and Backpack (tier 2) fit the chest
+- [x] Inventory: pack weight; packs past the Frame Pack slow the player (the Frame Pack and Ender Pack don't), heavier for more space
+- [x] Inventory: encumbrance from everything carried (Project Zomboid-like, highly configurable); item weights derived from their recipes (3 iron ingots weigh what a bucket does), raw items by default and config overrides per item
+- [x] Inventory: pack enchantments Floating Bag I–V (a dropped bag floats for 20 s at III+), Pull Ups I–V (slower falls, less fall damage; more at III+ unless sneaking), Feathering I–II; Floating Bag and Pull Ups exclude each other; Feathering II with either one at V removes all pack weight and encumbrance
+- [x] Crafting: unhammered tools break apart when used, dropping their ingredients in front of the player
+- [x] Crafting: tooltips like SRF's, with a "Hold SHIFT" line and the full text while Shift is held
+- [x] Vitality: water grades Filthy, Dirty, Unclean, Decent, Clean, Pure (Filthy/Dirty from water next to natural blocks, need filtering, can make the player throw up; rain is Decent; Clean and Pure are safe)
+- [x] Vitality: Cold and Frozen as marks on any bottle instead of separate items; cold and frozen bottles carried outside packs cool the player
+- [x] Vitality: temperature-lining table for armor; dedicated cold-weather and hot-weather armor sets
+- [x] Food: all food slowly spoils; containers have a temperature (Freezing, Cold, Average, Warm, Hot without a Thermometer); ice cubes from glass bowls and bowls; Thermometers attached to containers give precise readings
+
+- [x] Dependencies: Lib requires playerAnimator and Curios; Crafting requires SRF; every other mod keeps recipes for when Crafting is absent
+- [x] Lib: gloves in Curios's hands slot; punching wood and handling rough tools without them hurts
+- [x] Vitality air: loss scales with activity (idle slower than now); tanks drain underwater too; tanks in PSI with a rating (over-pressurizing is possible, using past the rating is risky); rebreathers by durability only; Bottled Air used up at once; a hand-held wooden air compressor for early bladders
+- [x] Vitality water: Cloth Mask dampened from an off-hand bottle of Decent water or better (worse makes a dirty mask); a boiling cauldron gives one bottle of purified water, then drains without giving water; tooltips for the Water Filter and Copper Still; furnaces and other hot blocks warm a player standing next to them
+- [x] Temperatures on items (water and food alike): an off-hand Thermometer shows the main-hand item's temperature; Hot Pebbles don't burn in the main hand and cool into their surroundings (faster in the cold) instead of on a timer
+- [x] Food tooltips: preparation hints on vanilla foods (wheat...), no "raw" warnings; boiling shows a small copy of the item floating in the vessel; the grinder bowl looks filled with what's in it, and the bowl and stick explain grinding
+- [x] Immersion: the Straw Hat model stands out from the head; Crafting's results shown properly instead of as tiny icons; no "Recipe by ..." lines
+- [x] Compat: with Cold Sweat, Vitality leaves temperature to it; with Thirst Was Taken (1 or 2), Vitality leaves thirst (and thin air) to it
+- [x] Finish: every family setup passes (plus `vitality-with-handover-mods` with Cold Sweat, Thirst Was Taken and Thin Air), a multiplayer check on a dedicated server, all five mods at 2.0.a in `releases/1.20.1-forge/`
+
 ## Later (noted by the user, Nov 2026)
 
 - **More temperature gear.** Cooling and warming gear for each climate, beyond the Straw Hat and the armor linings: hats, cloaks, scarves, light desert clothing, insulated coats and boots, ideally worn in Curios slots too.
@@ -177,4 +248,4 @@ Fixes from the user's first playtest, worked through before the remaining milest
 
 - Lib's `FuelHelper` is `FuelRegistry` plus `CompostRegistry` (clean-naming rule 6), as proposed in the approved plan.
 - Dedicated-server start checks: the user accepted the Minecraft EULA for test runs (Nov 2026). `eula=true` goes only into git-ignored run folders.
-- "All four + SRF (full)" needs the full SRF jar, which the user will upload later. Until then that setup reports the missing jar.
+- SRF: the uploaded jar registers no tool or armor forging items (leftover assets only), so the setups with SRF cover all of it. A build of SRF that forges vanilla tools and armor would need checking against Crafting's tool recipes.

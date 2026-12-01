@@ -1,6 +1,7 @@
 package com.impact.realisticvitality.air;
 
 import com.impact.realisticvitality.config.VitalityServerConfig;
+import com.impact.realisticvitality.item.BreathingMaskItem;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -26,8 +27,15 @@ public final class AirProtection {
             return OptionalInt.empty();
         }
         boolean isDampened = quality.isSmoke && BreathingGear.isDampMaskWorn(player);
-        double slowing = isDampened ? VitalityServerConfig.get().breathing.dampMaskSmokeSlowing.get() : 1.0;
+        double slowing = isDampened ? dampMaskSlowing(player) : 1.0;
         return OptionalInt.of((int) Math.ceil(withoutGear.getAsInt() * slowing));
+    }
+
+    // A damp mask slows smoky air; a dirty one less so.
+    private static double dampMaskSlowing(Player player) {
+        VitalityServerConfig.BreathingSettings settings = VitalityServerConfig.get().breathing;
+        boolean isDirty = BreathingGear.wornMaskStack(player).filter(BreathingMaskItem::isDirty).isPresent();
+        return isDirty ? settings.dirtyMaskSmokeSlowing.get() : settings.dampMaskSmokeSlowing.get();
     }
 
     /** Ticks per bubble lost counting only effects and Respiration: what the gear would have to answer. */

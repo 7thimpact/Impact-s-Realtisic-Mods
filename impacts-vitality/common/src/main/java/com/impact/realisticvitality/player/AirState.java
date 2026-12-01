@@ -11,17 +11,28 @@ public final class AirState {
     private static final String DRAIN_TICKS_KEY = "DrainTicks";
     private static final String DAMAGE_TICKS_KEY = "DamageTicks";
 
-    private int drainTicks;
+    // Ticks of breathing toward the next bubble lost: harder work counts more per tick, standing still less.
+    private double drainProgress;
+    // Not saved: air owed underwater at slow breathing rates, below one point.
+    private double underwaterBreath;
     private int damageTicks;
     private AirQuality quality = AirQuality.GOOD;
     private boolean isDraining;
 
-    public int drainTicks() {
-        return drainTicks;
+    public double drainProgress() {
+        return drainProgress;
     }
 
-    public void setDrainTicks(int ticks) {
-        drainTicks = ticks;
+    public void setDrainProgress(double progress) {
+        drainProgress = progress;
+    }
+
+    public double underwaterBreath() {
+        return underwaterBreath;
+    }
+
+    public void setUnderwaterBreath(double breath) {
+        underwaterBreath = breath;
     }
 
     public int damageTicks() {
@@ -50,13 +61,13 @@ public final class AirState {
 
     CompoundTag save() {
         CompoundTag tag = new CompoundTag();
-        tag.putInt(DRAIN_TICKS_KEY, drainTicks);
+        tag.putDouble(DRAIN_TICKS_KEY, drainProgress);
         tag.putInt(DAMAGE_TICKS_KEY, damageTicks);
         return tag;
     }
 
     void load(CompoundTag tag) {
-        drainTicks = tag.getInt(DRAIN_TICKS_KEY);
+        drainProgress = tag.getDouble(DRAIN_TICKS_KEY);
         damageTicks = tag.getInt(DAMAGE_TICKS_KEY);
     }
 }

@@ -88,7 +88,7 @@ public final class CauldronPots extends SavedData {
             return;
         }
         if (isStateUpdateTick && (pot.isBoiling() || pot.holdsSoup())) {
-            FoodNetwork.sendPotState(level, position, host.surfaceCenter(), pot.isBoiling(), SoupState.of(pot));
+            FoodNetwork.sendPotState(level, position, host.surfaceCenter(), pot);
         }
     }
 

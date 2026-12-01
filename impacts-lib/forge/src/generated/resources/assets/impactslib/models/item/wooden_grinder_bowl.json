@@ -1,5 +1,43 @@
 {
   "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "impactslib:item/wooden_grinder_bowl_grain",
+      "predicate": {
+        "impactslib:contents": 0.1
+      }
+    },
+    {
+      "model": "impactslib:item/wooden_grinder_bowl_seeds",
+      "predicate": {
+        "impactslib:contents": 0.2
+      }
+    },
+    {
+      "model": "impactslib:item/wooden_grinder_bowl_sugar_cane",
+      "predicate": {
+        "impactslib:contents": 0.3
+      }
+    },
+    {
+      "model": "impactslib:item/wooden_grinder_bowl_flowers",
+      "predicate": {
+        "impactslib:contents": 0.4
+      }
+    },
+    {
+      "model": "impactslib:item/wooden_grinder_bowl_bone",
+      "predicate": {
+        "impactslib:contents": 0.5
+      }
+    },
+    {
+      "model": "impactslib:item/wooden_grinder_bowl_ground",
+      "predicate": {
+        "impactslib:contents": 0.6
+      }
+    }
+  ],
   "textures": {
     "layer0": "impactslib:item/wooden_grinder_bowl"
   }

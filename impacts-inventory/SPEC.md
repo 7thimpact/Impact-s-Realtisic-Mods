@@ -92,6 +92,10 @@ The 2×2 crafting grid stays, separate from the pockets, so early crafting (and 
 | Satchel | 3 (1 row) | 3 leather + 2 string | 2 Leather Panels + Twine + (Bone Needle) | None |
 | Backpack | 9 (3×3) | Satchel + 4 leather + chest | Satchel + 2 Leather Panels + Chest Top + Twine + (Bone Needle) | None |
 | Frame Pack | 18 (two 3×3 grids) | Backpack + 4 iron ingots + 2 sticks | Backpack + Wooden Frame + 2 Iron Rods + Iron Rivets, at the Makeshift Stone Table | 10% slower walking while worn |
+| Explorer's Pack | 18 (two 3×3 grids) | Frame Pack + 2 phantom membranes + 2 leather | Frame Pack + 2 phantom membranes + 2 Leather Panels + Twine + (Bone Needle) | None: the membranes lighten the frame |
+| Expedition Pack | 27 (three 3×3 grids) | Explorer's Pack + 2 diamonds + gold ingot + 2 leather | Explorer's Pack + 2 diamonds + gold ingot + 2 Leather Panels + Twine + (Bone Needle), at the Crafting Table | None |
+| Netherite Pack | 36 (four 3×3 grids) | Smithing table: Expedition Pack + Netherite Upgrade + netherite ingot | Same | None, and it survives fire and lava like netherite gear |
+| Ender Pack | Opens your Ender Chest (27, shared with every ender chest) | Ender chest + 2 shulker shells + 3 leather | Ender chest + 2 shulker shells + 2 Leather Panels + Twine + (Bone Needle), at the Crafting Table | Holds nothing itself; pickups don't go into it |
 
 **Using packs**
 
@@ -137,7 +141,7 @@ The 2×2 crafting grid stays, separate from the pockets, so early crafting (and 
 
 ## Achievements
 
-IRI's advancement tab, "Realistic Inventory", has 12 achievements. **Goals** mark big steps; **challenges** give 50 XP.
+IRI's advancement tab, "Realistic Inventory", has 16 achievements. **Goals** mark big steps; **challenges** give 50 XP.
 
 | Achievement | How to get it | Unlocks after | Type |
 | --- | --- | --- | --- |
@@ -151,6 +155,10 @@ IRI's advancement tab, "Realistic Inventory", has 12 achievements. **Goals** mar
 | Packing Light | Wear a Satchel | Pocket Space | task |
 | Pack Mule | Wear a Backpack | Packing Light | task |
 | Heavy Lifting | Wear a Frame Pack | Pack Mule | goal |
+| Light on Your Feet | Wear an Explorer's Pack | Heavy Lifting | task |
+| Into the Wild | Wear an Expedition Pack | Light on Your Feet | goal |
+| Fireproof Luggage | Wear a Netherite Pack | Into the Wild | challenge |
+| Pocket Dimension | Wear an Ender Pack | Pack Mule | goal |
 | Home Away From Home | Set a pack down as a block | Packing Light | task |
 | Travel Light | Enter the Nether with empty pockets and no pack | Hands Full | challenge |
 
@@ -244,3 +252,41 @@ Changes made during implementation, following the handoff rule "follow the API a
   - **One hotbar slot and vanilla's off hand.** The hotbar is one slot (the main hand, inventory index 0, highlighted) with vanilla's off-hand slot beside it, always drawn. There is no active slot any more: vanilla's swap-hands key (F) swaps the hands, and the scroll wheel sends the same swap. Number keys do nothing. Vanilla moves and syncs the items, which ends the moment where an item showed in both slots. Swaps still count toward Hands Full, Juggler, Second Nature and Quick Draw, and `hotbar.swapCooldownTicks` now applies to the item coming into the main hand. `hotbar.keepActiveSlotWithKeepInventory` and the client's `hotbar.showSlotLabels` are gone, and so are the hotbar network messages (protocol version 2).
   - **No back slot in IRI's screens.** The back slot is only Curios's `back` slot, in Curios's own screen. A pack goes on with a right-click, as before. The inventory menu keeps vanilla's 46 slots. IRI's screen shows the pockets with the main hand below them, and the off hand in vanilla's frame beside the player. The open-pack button sits next to the main hand.
   - **Other containers show the pockets as a 3×3 grid.** Chests, furnaces, crafting tables and modded machines lay the player's slots out as the 3×3 pockets with the main hand beside them, over a plain panel that covers vanilla's 36-slot background. Only the client's slot positions move.
+- **Pack recipes with IRC (milestone 8):** the three recipes are Lib `impactslib:tool_crafting` recipes named `<pack>_with_impactscrafting`, gated by `impactsinventory:packs_enabled` and `forge:mod_loaded impactscrafting`. IRC's items are written by ID (Lib's `ForeignRecipeBuilder`), so IRI never loads IRC's classes. The Backpack and Frame Pack keep the smaller pack's NBT through `copy_nbt_from`.
+  - **The Satchel takes 2 Twine** (2 Leather Panels + 2 Twine + Bone Needle). With one Twine it had exactly the ingredients of IRC's leather boots, and Lib's conflict check refuses two recipes that match the same grid. The second Twine is the strap.
+  - **The Frame Pack's tier comes from its parts.** IRC gives a recipe the highest tier among its ingredients, and Iron Rods and Iron Rivets are in `#impactscrafting:tier/stone`, so the recipe needs the Makeshift Stone Table without a tag entry of IRI's own. The Frame Pack itself stays out of IRC's tier tags.
+  - **Dyeing:** IRC's Dye Vat already dyes any `DyeableLeatherItem`, so packs dip like leather armor. Nothing new was needed.
+  - **Checked by** `InventoryCraftingGameTests` (which recipe set loads, sewing, kept contents and dye, the Frame Pack's tier) in IRI's own run and in the new `crafting-and-inventory` setup, and by a screenshot of IRC's filling arrow in IRI's screen.
+- **Vanilla compatibility review (Nov 2026):**
+  - The "Pockets full" notice and the disabled hotbar number keys no longer use `@Redirect` (two mods redirecting the same call crash the game). The notice compares the stack's count just before and after vanilla's `Inventory.add` in `ItemEntity.playerTouch`; the number keys' presses are used up at the start of `Minecraft.handleKeybinds`, before vanilla reads them.
+  - With `hotbar.swapCooldownTicks` above 0, a swap never shortens a cooldown the item already has (a thrown ender pearl keeps its own).
+- **Vanilla tags (Nov 2026):** a placed pack is in `#minecraft:guarded_by_piglins`, like other storage.
+- **More packs (requested by the user, Nov 2026):** the user found three packs too few, with the last one only slowing you down. Four more, each a plain gain:
+  - **Explorer's Pack** (`explorers_pack`, 18 slots): the Frame Pack's room without its slowdown.
+  - **Expedition Pack** (`expedition_pack`, 27 slots).
+  - **Netherite Pack** (`netherite_pack`, 36 slots): fire resistant like netherite gear, so a pack dropped in lava on death can be fished out. Made at the smithing table, as netherite gear is; vanilla's smithing keeps the pack's contents and dye. The same recipe with or without Crafting.
+  - **Ender Pack** (`ender_pack`): holds nothing itself. Worn (B or the button) or set down, it opens the Ender Chest of whoever opens it, as an ender chest block does. It isn't an upgrade, so no pack's contents go into it, and pickups never go into the Ender Chest.
+  - Each holding pack upgrades the last and keeps its contents and dye (`impactsinventory:pack_upgrade` without Crafting, `copy_nbt_from` with it). Slot counts are `packs.explorersPackSlots` (18), `packs.expeditionPackSlots` (27) and `packs.netheritePackSlots` (36). Only the Frame Pack slows walking (`PackKind.slowsWalking`), and only it is in Vitality's `#impactsvitality:heavy_packs`.
+  - Undyed, each later pack has its own color (olive canvas, slate-blue canvas, netherite gray, ender purple) instead of leather brown, so the tiers read apart; dye replaces it as before.
+  - Each has its own worn model: the Explorer's Pack on light posts under a bedroll, the Expedition and Netherite Packs deep with three pockets and a bedroll, the Ender Pack a backpack under a shulker-shell lid. Placed, they use the same models.
+  - Four achievements follow the ladder: Light on Your Feet, Into the Wild (goal), Fireproof Luggage (challenge), Pocket Dimension (goal).
+  - **Checked by** `InventoryPackTierGameTests`: the sizes and no slowdown, the contents and dye kept from the Frame Pack through the smithing upgrade, the Netherite Pack in lava, and the Ender Pack worn and placed.
+- **A second pack on the chest (requested by the user, Nov 2026):** packs also fit Curios's `body` slot, so a player can wear one pack on the back and another on the chest.
+  - Inventory's data gives every player the `body` slot (`impactsinventory:player_body`, gated by `impactsinventory:chest_slot_enabled`, which reads the new common setting `packs.chestSlot`, default on) and tags the packs `#curios:body`. Curios saves, syncs and drops it like the back.
+  - Sneak-right-click in the air wears the held pack on the chest (a plain right-click still wears it on the back); Curios's own screen works for both. N (`key.impactsinventory.open_chest_pack`) opens the chest pack as B opens the back one, and the inventory screen shows a button for each beside the main hand: the chest pack's on the left, the back pack's on the right. In a pack screen, either key closes it.
+  - Pickups fill the pack on the back first, then the chest pack. A Frame Pack slows walking on either side, and two don't slow you more than one. Only the back slot is Lib's shared back slot, so other mods' back items (Vitality's Air Tanks) and Vitality's heavy-pack thirst still read the back.
+  - The chest pack is drawn with the same model, turned to face forward. Every pack fits the chest.
+  - In code the back slot's storage became `WornSlots` with a `WornOn` place (`BACK`, `CHEST`), and the loader backend `WornSlotBackend` (Curios's `back` and `body` slots in `CuriosWornSlots`). The open-pack message carries the place; the channel's protocol is now 3.
+  - **Checked by** `InventoryChestPackGameTests`: the body slot and its Curios tag, sneak-wearing, two packs at once, pickups filling back then chest, opening the chest pack on its own, and the Frame Pack's slowdown on either side.
+- **Hands refill and packs show how full they are (QoL, Nov 2026):**
+  - When a hand's stack is used up (the last block placed, the last food eaten, a snowball thrown, a tool broken), the same item from the pockets, then the worn packs (back first), takes its place. Tools and armor match by item alone (another pickaxe, however worn); everything else by item and NBT. It's watched once a tick (`hotbar/HandRefill`): a hand that went empty while that item left the player's inventory, cursor and 2x2 grid altogether was used up, so a dropped, swapped or moved stack doesn't refill, and nothing refills while another menu is open, in creative, or for an item tossed that tick. Forge has no event for every way a stack runs out, hence the watch. Server setting `hotbar.autoRefill` (default on); each refill logs `hand refilled` under `hotbar`.
+  - Pack items show a fullness bar under their icon, like a bundle's: used slots out of the pack's slots. The Ender Pack shows none.
+  - **Checked by** `InventoryRefillGameTests`, and in a client: placing the last plank brought the pocket's 20 planks to the hand.
+- **JEI pages (QoL, Nov 2026):** Inventory has an optional JEI plugin (`forge/compat/jei/InventoryJeiPlugin`, with `mod_uses_jei` and `mod_runs_with_jei`): an info page on every pack (wearing them on the back or chest, B and N or the buttons, pickups going in, refilling hands, setting them down, upgrades keeping contents and dye), and pages on the Ender, Netherite and Frame Packs. The pack recipes were already in JEI's crafting pages.
+- **A sort button in the pack screen (QoL, Nov 2026):** a small button at the top right of the pack screen (worn or placed packs) merges partial stacks and lines everything up from the first slot by item ID, then NBT (`pack/PackSorting`). Nothing is lost: merging only frees slots. It's a serverbound message on Inventory's channel (protocol 4) and logs `pack sorted` with the stacks before and after.
+- **Second playtest (Nov 2026): one chest-like pack screen, weight, Heavy Loads, pack enchantments.**
+  - The pack screen is laid out like a chest (9-wide rows). With packs on the back and the chest, both open together (B or N): the back pack's rows, then the chest pack's, each under a divider naming it, each keeping its own items. More than 6 rows scroll (mouse wheel or the scroll bar; the scroll position reaches the server as a menu button click, so both sides show the same slots). Shift-click fills the back pack, then the chest pack. The sort button sorts each pack within itself.
+  - Only the Satchel and the Backpack fit on the chest (Curios's body slot, `curios:body` lists only them, and sneak-right-clicking a bigger pack says so).
+  - Weight: packs weigh `packs.weights` empty (heavier the roomier, the Frame Pack and the Ender Pack nothing) plus their contents (Lib's recipe weights). Packs past the Frame Pack slow walking on their own (`packs.slowness`: 5%, 8%, 10%); the Frame Pack's flat slowness (`packs.framePackSlowness`) is gone.
+  - Heavy Loads (`encumbrance.*`, like Project Zomboid): capacity 25 (+5 per Strength level); levels 1 to 4 past 1, 1.25, 1.5 and 2 times it slow walking 10/25/45/70%, add exhaustion, stop sprinting from level 2, lower jumps, add fall damage, and at level 4 stop swimming up. Creative and spectator are exempt. A kettlebell with the level shows left of the hands, and "Weight x / y" shows in the inventory and pack screens.
+  - Pack enchantments (registered in the Forge module, since the enchanting-table check is Forge's): Floating Bag I–V (contents 15% lighter per level; from III a dropped pack floats for 20 s), Pull Ups I–V (contents 10% lighter per level; slower, softer falls, more from III unless sneaking), Feathering I–II (the pack itself 50% lighter per level). Floating Bag and Pull Ups exclude each other; Feathering II with either at V makes the pack weigh and slow nothing. Dropped packs without Floating Bag sink in water.

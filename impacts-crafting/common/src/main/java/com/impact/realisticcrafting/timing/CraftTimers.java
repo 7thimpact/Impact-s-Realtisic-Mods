@@ -1,12 +1,16 @@
 package com.impact.realisticcrafting.timing;
 
+import com.impact.lib.ResourceIds;
 import com.impact.lib.crafting.CraftingProgress;
+import com.impact.lib.hold.HoldMotion;
+import com.impact.lib.hold.WorkMotions;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticcrafting.CraftingMod;
 import com.impact.realisticcrafting.advancement.CraftingAchievements;
 import com.impact.realisticcrafting.debug.CraftingLogCategories;
 import com.impact.realisticcrafting.menu.CraftingStation;
 import com.impact.realisticcrafting.registry.CraftingSounds;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +32,7 @@ public final class CraftTimers {
     private static final float FINISH_VOLUME = 0.3F;
     private static final float FINISH_PITCH = 1.4F;
     private static final ImpactsLog LOG = ImpactsLog.of(CraftingMod.MOD_ID);
+    private static final ResourceLocation MOTION_SOURCE = ResourceIds.of(CraftingMod.MOD_ID, "crafting");
 
     private CraftTimers() {
     }
@@ -55,8 +60,17 @@ public final class CraftTimers {
                 "ticks", ticks);
     }
 
-    /** Server, every tick: the open grid's craft runs; a queued repeat takes each finished craft. */
+    /**
+     * Server, every tick: the open grid's craft runs, and a queued repeat takes each finished craft. While a craft runs,
+     * everyone nearby sees the player working at it (Lib's crafting motion).
+     */
     public static void tick(ServerPlayer player) {
+        runOpenGrid(player);
+        boolean isCrafting = isOutputLocked(player.containerMenu);
+        WorkMotions.show(player, MOTION_SOURCE, isCrafting ? Optional.of(HoldMotion.CRAFT) : Optional.empty());
+    }
+
+    private static void runOpenGrid(ServerPlayer player) {
         AbstractContainerMenu menu = player.containerMenu;
         Optional<CraftTimer> timer = timerOf(menu);
         if (timer.isEmpty()) {

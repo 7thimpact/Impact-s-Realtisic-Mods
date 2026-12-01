@@ -29,9 +29,20 @@ Read this file first in every session, then [ROADMAP.md](ROADMAP.md) (what comes
 
 - `./gradlew build`
 - `./gradlew :<mod>:forge:runData` whenever generated data changes. Never hand-edit files under `src/generated/`.
-- `./gradlew :<mod>:forge:runGameTestServer`, which must exit with code 0.
-- `./gradlew runFamilyTestSetups` before finishing a mod: every family setup in `test-setups/` must pass. Setups with SRF need `libs/realisticforgingores-4.1.6.jar`.
-- HUD and screen work: take screenshots with `tools/client-screenshot.sh <mod folder or test-setups/<name>> <output.png> [steps]` (a setup's folder starts a client with exactly that setup's mods). It starts the mod's Quick Play client on a virtual display in a copy of the GameTest world with cheats on, then runs the steps: chat commands, `key:<name>` presses, `click:`/`rclick:`/`move:<x>,<y>` mouse steps, `rdown`/`rup` to hold the right button, `wait:<seconds>`, and `shot:<file>` extra screenshots. It needs `xdotool` and ImageMagick (`apt-get install -y xdotool imagemagick`).
+- `./gradlew :<mod>:forge:runGameTestServer`, which must exit with code 0. Each GameTest run deletes the run folder's Impact config files first (`run/config/impactslib`, `run/world/serverconfig/impactslib`), so tests always check the default values.
+- `./gradlew runFamilyTestSetups` before finishing a mod: every family setup in `test-setups/` must pass. Crafting's runs and every setup with Crafting or `setup_srf=true` need `libs/realisticforgingores-4.1.6.jar`.
+- Before a release: `tools/multiplayer-check.sh test-setups/all-four <output.png> [steps]` starts the setup's dedicated server (offline mode, in `run-server/`), joins it with a client, runs the steps, and fails on any Impact warning or error on either side.
+- HUD and screen work: take screenshots with `tools/client-screenshot.sh <mod folder or test-setups/<name>> <output.png> [steps]` (a setup's folder starts a client with exactly that setup's mods). It starts the mod's Quick Play client on a virtual display in a copy of the GameTest world with cheats on, then runs the steps: chat commands, `key:<name>` presses, `click:`/`rclick:`/`move:<x>,<y>` mouse steps, `rdown`/`rup` to hold the right button, `keydown:`/`keyup:<key>` to hold a key (`Shift_L` to sneak), `wait:<seconds>`, and `shot:<file>` extra screenshots. It needs `xdotool` and ImageMagick (`apt-get install -y xdotool imagemagick`).
+
+## Versions and jar names
+
+- Every change that ships gets a new version. Jars are named `impacts<mod>-<Minecraft version>-<release>.<iteration>.<change>.jar`, for example `impactsfood-1.20.1-1.0.b.jar`.
+  - **Release** (number): major changes and overhauls. Resets iteration to 0 and change to `a`.
+  - **Iteration** (number): smaller but noticeable changes, such as a new feature. Resets change to `a`.
+  - **Change** (letters): every other change, bug fixes included.
+- `mod_version` in each mod's `gradle.properties` holds `<release>.<iteration>.<change>`. Bump only the mods that changed.
+- Change letters go `a` … `z`, then `za` … `zz`, then `zza` …, so that Forge's version ordering (Maven's) keeps them in order. Never put a digit after a letter: Maven reads `a1`, `b2`, `m3` as alpha, beta and milestone versions, which count as older than the release.
+- History: the first build was 1.0.a (shipped as 1.0.0); 1.0.b fixed the missing mixin refmaps in Food and Vitality; Vitality 1.0.c changed the temperature dial; 2.0.a (every mod) is the second playtest's overhaul (`docs/plans/playtest-2.md`).
 
 ## Code rules
 
@@ -51,7 +62,15 @@ Read this file first in every session, then [ROADMAP.md](ROADMAP.md) (what comes
 
 These come from `impacts-lib/SPEC.md` ("Integration API and rules").
 
-- Every mod runs with only Impact's Lib installed. The one exception: Impact's Realistic Inventory also requires Curios (its back slot is Curios's `back` slot; decided by the user, Nov 2026).
+- Every mod runs with only its required mods installed (decided by the user, Nov 2026):
+
+  | Mod | Requires |
+  | --- | --- |
+  | Lib | playerAnimator, Curios |
+  | Inventory, Food, Vitality | Lib (so also playerAnimator and Curios) |
+  | Crafting | Lib and Salty's Realistic Forging |
+
+- Every Inventory, Food and Vitality item keeps a recipe for when Crafting isn't installed. Each mod's `*RecipeCoverageGameTests` lists the items made by hand instead and fails on any other item without a recipe.
 - No Impact mod imports another Impact mod's classes. Mods meet only through Lib's API, shared items, tags and recipe conditions (`forge:mod_loaded`, `forge:not`).
 - Refer to other mods' items by registry ID at runtime. Tag entries for them use `"required": false`.
 - Interaction handlers act only on items they own (or items in Lib's shared interactions table) and return PASS for everything else.
@@ -79,18 +98,20 @@ These come from `impacts-lib/SPEC.md` ("Integration API and rules").
 - Never copy SRF's code or assets.
 - Findings are in `<mod>/docs/srf-notes.md`; shared facts are in `impacts-lib/docs/srf-notes.md`.
 - To read the jar again: unzip the user's upload into `/home/user/reference/jars/`, decompile with Vineflower, then turn SRG names (`m_12345_`) into readable names with `tools/remap_srg_names.py <mappings.tsrg> <source folder> <output folder>`. The mapping file is ForgeGradle's `impacts-lib/forge/build/createMcpToSrg/output.tsrg`.
-- For runtime tests, put the SRF jar in `libs/` (git-ignored). The build loads it, deobfuscated, when it is there.
+- Crafting requires SRF (`mod_requires_srf=true`). SRF isn't on any Maven repository, so its jar goes in `libs/` (git-ignored). Building works without it; Crafting's runs and the setups with Crafting fail with a message until it's there. Other setups add SRF with `setup_srf=true`.
 
 ## playerAnimator
 
-- Optional dependency (`playeranimator`, Maven `dev.kosmx.player-anim:player-animation-lib-forge`). Lib uses it for hold-to-use animations (hammering, grinding, sewing, …) when it is installed, and falls back to vanilla arm swings when it isn't.
-- Code that touches playerAnimator classes lives in its own Forge client classes, which load only when the mod is present.
+- Required by Lib (`playeranimator`, Maven `dev.kosmx.player-anim:player-animation-lib-forge`, `mod_requires_player_animator=true`), so every run and setup loads it. Lib draws hold-to-use motions (hammering, grinding, …) and work motions (`WorkMotions`: crafting at a table, Vitality's gestures) through it, with elbow bends, a torso lean and fades. First person always uses Lib's own hand motion (`HoldMotionPoses`), which is also the third-person fallback if playerAnimator is ever missing.
+- Code that touches playerAnimator classes lives in its own Forge client classes.
 
 ## Curios
 
-- Required by Impact's Realistic Inventory only (`curios`, Maven `top.theillusivec4.curios:curios-forge:<curios_version>` from https://maven.theillusivec4.top/). A mod opts in with `mod_requires_curios=true` in its `gradle.properties`: it then compiles against Curios's API jar, its runs load Curios, and every test setup that lists it loads Curios too.
-- IRI's back slot is Curios's `back` slot. IRI's data gives players that slot (`data/impactsinventory/curios/entities/player_back.json`, gated by `impactsinventory:back_slot_enabled`) and tags its packs `#curios:back`. Curios saves, syncs and drops it.
-- Code that imports Curios lives in IRI's `forge` module (`com.impact.realisticinventory.forge.curios`), behind `BackSlotBackend` in `common`.
+- Required by Lib, and so by every mod (`curios`, Maven `top.theillusivec4.curios:curios-forge:<curios_version>` from https://maven.theillusivec4.top/). Lib and Inventory set `mod_requires_curios=true`; a mod's runs and every test setup load whatever the listed mods (and the Impact mods they build on) require. `mod_uses_curios=true` (Vitality) only compiles against Curios's API.
+- Impact's Realistic Vitality uses Curios's slots: headwear in `head`; its Air Tanks and Hydration Pack in `back`, drawn on the back, with or without Inventory; the Thermometer in `charm`; its own equip sounds. Its Curios code lives in `com.impact.realisticvitality.forge.compat.curios`.
+- Without Inventory, Lib's shared back slot is Curios's `back` slot (`com.impact.lib.forge.compat.curios`).
+- IRI's back slot is Curios's `back` slot, and a second pack can be worn on the chest in Curios's `body` slot. IRI's data gives players both slots (`data/impactsinventory/curios/entities/player_back.json` and `player_body.json`, gated by `impactsinventory:back_slot_enabled` and `impactsinventory:chest_slot_enabled`) and tags its packs `#curios:back` and `#curios:body`. Curios saves, syncs and drops them.
+- Code that imports Curios lives in IRI's `forge` module (`com.impact.realisticinventory.forge.curios`), behind `WornSlotBackend` in `common` (`WornSlots`, with `WornOn.BACK` and `WornOn.CHEST`).
 
 ## AI notice
 

@@ -29,6 +29,16 @@ public final class FoodTags {
     public static final TagKey<Item> SOUPS = itemTag("soups");
     /** Bowls a ready soup can be ladled into: vanilla's bowl, and any a pack adds. */
     public static final TagKey<Item> BOWLS = itemTag("bowls");
+    /** Items that spoil besides every edible item (empty by default). */
+    public static final TagKey<Item> SPOILS = itemTag("spoils");
+    /** Edible items that never spoil: honey, golden food, and what's already rotten. */
+    public static final TagKey<Item> NEVER_SPOILS = itemTag("never_spoils");
+    /** Meat and fish, which spoil into Rotten Flesh. */
+    public static final TagKey<Item> SPOILS_TO_ROTTEN_FLESH = itemTag("spoils_to_rotten_flesh");
+    /** Soups and stews in a bowl, which spoil into a Spoiled Stew (eating it gives the bowl back). */
+    public static final TagKey<Item> SPOILS_IN_BOWL = itemTag("spoils_in_bowl");
+    /** Ice that melts away over time: ice cubes and bowls of ice cubes. */
+    public static final TagKey<Item> MELTS = itemTag("melts");
 
     private FoodTags() {
     }

@@ -1,9 +1,12 @@
 package com.impact.realisticvitality.item;
 
+import com.impact.realisticvitality.lang.VitalityTranslations;
 import com.impact.realisticvitality.thirst.BottledWater;
+import com.impact.realisticvitality.thirst.ColdWater;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -29,7 +32,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * A bottle of Vitality's water. It drinks like a water bottle (its thirst and Hydration come from the drink table when
- * drinking finishes), turns dirt into mud, pours into cauldrons and leaves a glass bottle in crafting grids.
+ * drinking finishes), turns dirt into mud, pours into cauldrons and leaves a glass bottle in crafting grids. Frozen
+ * solid (Freezing by its own temperature), it can't be drunk.
  */
 public final class WaterBottleItem extends Item {
     private static final int DRINK_TICKS = 32;
@@ -42,8 +46,14 @@ public final class WaterBottleItem extends Item {
         this.water = water;
     }
 
+    /** A frozen bottle can't be drunk: it has to thaw first. */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (ColdWater.isFrozen(held)) {
+            player.displayClientMessage(Component.translatable(VitalityTranslations.FROZEN_SOLID), true);
+            return InteractionResultHolder.fail(held);
+        }
         return ItemUtils.startUsingInstantly(level, player, hand);
     }
 

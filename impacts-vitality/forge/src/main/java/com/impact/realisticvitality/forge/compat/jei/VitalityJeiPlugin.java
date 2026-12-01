@@ -4,6 +4,8 @@ import com.impact.lib.ResourceIds;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.air.AirTank;
 import com.impact.realisticvitality.air.BreathingMask;
+import com.impact.realisticvitality.item.ClothingArmorMaterial;
+import com.impact.realisticvitality.item.WeatherClothing;
 import com.impact.realisticvitality.lang.VitalityTranslations;
 import com.impact.realisticvitality.registry.VitalityBlocks;
 import com.impact.realisticvitality.registry.VitalityItems;
@@ -59,10 +61,17 @@ public final class VitalityJeiPlugin implements IModPlugin {
         info(registration, stacks(VitalityItems.thermometer()), "thermometer");
         info(registration, stacks(VitalityItems.strawHat()), "straw_hat");
         info(registration, stacks(Items.WHITE_WOOL, Items.RABBIT_HIDE, Items.LEATHER), "linings");
+        info(registration, stacks(VitalityBlocks.sewingTable()), "sewing_table");
+        info(registration, clothing(ClothingArmorMaterial.FUR), "fur_clothing");
+        info(registration, clothing(ClothingArmorMaterial.LINEN), "linen_clothing");
     }
 
     private static void info(IRecipeRegistration registration, List<ItemStack> stacks, String page) {
         registration.addIngredientInfo(stacks, VanillaTypes.ITEM_STACK, Component.translatable(VitalityTranslations.jeiInfo(page)));
+    }
+
+    private static List<ItemStack> clothing(ClothingArmorMaterial material) {
+        return WeatherClothing.of(material).stream().map(piece -> new ItemStack(VitalityItems.clothing(piece))).toList();
     }
 
     private static List<ItemStack> stacks(ItemLike... items) {

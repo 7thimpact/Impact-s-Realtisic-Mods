@@ -1,0 +1,10 @@
+{
+  "type": "impactsvitality:chilled_bottle",
+  "category": "misc",
+  "conditions": [
+    {
+      "type": "impactsvitality:feature_enabled",
+      "feature": "thirst"
+    }
+  ]
+}

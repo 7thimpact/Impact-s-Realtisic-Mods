@@ -4,6 +4,7 @@ import com.impact.lib.ImpactsLib;
 import com.impact.lib.ResourceIds;
 import com.impact.lib.advancement.LibTriggers;
 import com.impact.lib.debug.LibLogCategories;
+import com.impact.lib.gloves.Gloves;
 import com.impact.lib.log.ImpactsLog;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -109,6 +110,7 @@ public final class HoldToUse {
         boolean isContinuing = action.completeCycle(player, held);
         player.swing(player.getUsedItemHand(), true);
         LibTriggers.HOLD_ACTION.trigger(player, action.id(), heldBefore);
+        Gloves.onHoldActionBlow(player);
         if (!isContinuing) {
             player.stopUsingItem();
         }

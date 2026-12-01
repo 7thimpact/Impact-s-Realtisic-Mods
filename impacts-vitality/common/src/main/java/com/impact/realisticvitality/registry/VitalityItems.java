@@ -1,5 +1,6 @@
 package com.impact.realisticvitality.registry;
 
+import com.impact.lib.ImpactsLib;
 import com.impact.lib.platform.LoaderPlatform;
 import com.impact.lib.registry.CreativeTabs;
 import com.impact.lib.registry.ModRegistrar;
@@ -11,10 +12,13 @@ import com.impact.realisticvitality.item.AirTankItem;
 import com.impact.realisticvitality.item.BottledAirItem;
 import com.impact.realisticvitality.item.BreathingMaskItem;
 import com.impact.realisticvitality.item.CharcoalFilterItem;
+import com.impact.realisticvitality.item.HandAirPumpItem;
 import com.impact.realisticvitality.item.HydrationPackItem;
+import com.impact.realisticvitality.item.LooseAirTankItem;
 import com.impact.realisticvitality.item.StrawArmorMaterial;
 import com.impact.realisticvitality.item.WaterBottleItem;
 import com.impact.realisticvitality.item.WaterContainerItem;
+import com.impact.realisticvitality.item.WeatherClothing;
 import com.impact.realisticvitality.thirst.BottledWater;
 import com.impact.realisticvitality.thirst.WaterContainer;
 import net.minecraft.core.registries.Registries;
@@ -41,7 +45,10 @@ public final class VitalityItems {
     private static final Map<BreathingMask, Supplier<BreathingMaskItem>> MASKS = new EnumMap<>(BreathingMask.class);
     private static final Map<AirTank, Supplier<AirTankItem>> TANKS = new EnumMap<>(AirTank.class);
     private static volatile Supplier<AirBladderItem> airBladder;
+    private static volatile Supplier<HandAirPumpItem> handAirPump;
     private static volatile Supplier<BottledAirItem> bottledAir;
+    private static volatile Supplier<LooseAirTankItem> looseAirTank;
+    private static final Map<WeatherClothing, Supplier<ArmorItem>> CLOTHING = new EnumMap<>(WeatherClothing.class);
 
     private VitalityItems() {
     }
@@ -57,6 +64,9 @@ public final class VitalityItems {
         }
         charcoalFilter = registrar.register(Registries.ITEM, "charcoal_filter", CharcoalFilterItem::new);
         strawHat = registrar.register(Registries.ITEM, "straw_hat", () -> new ArmorItem(StrawArmorMaterial.INSTANCE, ArmorItem.Type.HELMET, new Item.Properties()));
+        for (WeatherClothing piece : WeatherClothing.values()) {
+            CLOTHING.put(piece, registrar.register(Registries.ITEM, piece.itemPath, () -> new ArmorItem(piece.material, piece.type, new Item.Properties())));
+        }
         thermometer = registrar.register(Registries.ITEM, "thermometer", () -> new Item(new Item.Properties().stacksTo(1)));
         for (BreathingMask mask : BreathingMask.values()) {
             MASKS.put(mask, registrar.register(Registries.ITEM, mask.itemPath, () -> new BreathingMaskItem(mask, maskProperties(mask))));
@@ -65,7 +75,10 @@ public final class VitalityItems {
             TANKS.put(tank, registrar.register(Registries.ITEM, tank.itemPath, () -> new AirTankItem(tank, new Item.Properties())));
         }
         airBladder = registrar.register(Registries.ITEM, "air_bladder", AirBladderItem::new);
+        handAirPump = registrar.register(Registries.ITEM, "hand_air_pump", HandAirPumpItem::new);
         bottledAir = registrar.register(Registries.ITEM, "bottled_air", BottledAirItem::new);
+        // Registered even without Crafting, so worlds keep it; only Crafting's recipes and hammering make and finish one.
+        looseAirTank = registrar.register(Registries.ITEM, "loose_air_tank", LooseAirTankItem::new);
         CreativeTabs.register(VitalityMod.MOD_ID, () -> bottle(BottledWater.PURIFIED), VitalityItems::creativeTabItems);
     }
 
@@ -98,12 +111,22 @@ public final class VitalityItems {
         return MASKS.get(mask).get();
     }
 
-    /** Everything worn on the head: every breathing mask and the Straw Hat (they also fit Curios's head slot). */
+    public static ArmorItem clothing(WeatherClothing piece) {
+        return CLOTHING.get(piece).get();
+    }
+
+    /** Everything worn on the head: every breathing mask, the Straw Hat, the Fur Hood and the Linen Wrap (they also fit Curios's head slot). */
     public static List<Item> headwear() {
         List<Item> headwear = new ArrayList<>();
         Arrays.stream(BreathingMask.values()).forEach(mask -> headwear.add(mask(mask)));
         headwear.add(strawHat());
+        headwear.add(clothing(WeatherClothing.FUR_HOOD));
+        headwear.add(clothing(WeatherClothing.LINEN_WRAP));
         return headwear;
+    }
+
+    public static LooseAirTankItem looseAirTank() {
+        return looseAirTank.get();
     }
 
     public static AirTankItem tank(AirTank tank) {
@@ -112,6 +135,10 @@ public final class VitalityItems {
 
     public static AirBladderItem airBladder() {
         return airBladder.get();
+    }
+
+    public static HandAirPumpItem handAirPump() {
+        return handAirPump.get();
     }
 
     public static BottledAirItem bottledAir() {
@@ -131,15 +158,21 @@ public final class VitalityItems {
     }
 
     public static List<Item> creativeTabItems() {
-        List<Item> items = new ArrayList<>(waterBottles());
+        // The old Cold Water bottle isn't made any more, so it stays out of the tab.
+        List<Item> items = new ArrayList<>(Arrays.stream(BottledWater.values()).filter(BottledWater::isMade).map(VitalityItems::waterBottle).toList());
         items.addAll(containers());
         VitalityBlocks.all().forEach(block -> items.add(block.asItem()));
         items.add(charcoalFilter());
         items.add(strawHat());
         items.add(thermometer());
+        Arrays.stream(WeatherClothing.values()).map(VitalityItems::clothing).forEach(items::add);
         Arrays.stream(BreathingMask.values()).map(VitalityItems::mask).forEach(items::add);
         items.add(airBladder());
+        items.add(handAirPump());
         items.add(bottledAir());
+        if (ImpactsLib.isLoaded(VitalityMod.CRAFTING_MOD_ID)) {
+            items.add(looseAirTank());
+        }
         Arrays.stream(AirTank.values()).map(VitalityItems::tank).forEach(items::add);
         return items;
     }

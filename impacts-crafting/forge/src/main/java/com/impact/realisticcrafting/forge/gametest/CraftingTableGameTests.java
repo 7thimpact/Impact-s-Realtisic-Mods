@@ -162,11 +162,14 @@ public final class CraftingTableGameTests {
             try {
                 TieredCraftingMenu table = openTable(player, position, MakeshiftTable.WOODEN);
                 player.containerMenu = table;
+                int maxUses = MakeshiftTable.WOODEN.maxUses();
+                helper.assertTrue(table.usesLeft() == maxUses, "The table's screen shows all its uses left");
                 table.grid().setItem(0, new ItemStack(Items.OAK_LOG, 4));
                 CraftingTestGrids.finishCraft(table, player);
                 table.clicked(RESULT_SLOT, 0, ClickType.PICKUP, player);
                 helper.assertTrue(table.getCarried().getCount() == PLANKS_PER_BARE_LOG, "Taking the result gives a bare log's 1 planks");
                 helper.assertTrue(tableEntity(level, position).usesSpent() == 1, "and spends one of the table's uses");
+                helper.assertTrue(table.usesLeft() == maxUses - 1, "which the screen's uses-left count follows");
                 table.setCarried(ItemStack.EMPTY);
                 CraftingTestGrids.finishCraft(table, player);
                 table.clicked(RESULT_SLOT, 0, ClickType.QUICK_MOVE, player);

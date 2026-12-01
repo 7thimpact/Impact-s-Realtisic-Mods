@@ -8,6 +8,7 @@
     "AbstractContainerMenuLocksMixin",
     "InventoryLocksMixin",
     "InventorySelectedSlotMixin",
+    "ItemEntityPackFloatMixin",
     "ItemEntityPickupMixin",
     "ServerGamePacketListenerImplMixin",
     "SlotLocksMixin",

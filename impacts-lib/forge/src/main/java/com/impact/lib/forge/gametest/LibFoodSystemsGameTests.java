@@ -4,6 +4,7 @@ import com.impact.lib.ImpactsLib;
 import com.impact.lib.ResourceIds;
 import com.impact.lib.crafting.Byproduct;
 import com.impact.lib.crafting.CraftRemainder;
+import com.impact.lib.crafting.ToolCraftingGridLayout;
 import com.impact.lib.crafting.ToolCraftingRecipe;
 import com.impact.lib.event.ImpactsEvents;
 import com.impact.lib.event.WaterFilled;
@@ -11,6 +12,9 @@ import com.impact.lib.forge.crafting.WaterBottleIngredient;
 import com.impact.lib.fuel.FuelRegistry;
 import com.impact.lib.gametest.CraftingGrids;
 import com.impact.lib.gametest.MockPlayers;
+import com.impact.lib.grinding.BowlContents;
+import com.impact.lib.grinding.BowlLook;
+import com.impact.lib.grinding.Grinding;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.gametest.framework.GameTest;
@@ -23,7 +27,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -46,6 +52,22 @@ public final class LibFoodSystemsGameTests {
     private static final BlockPos HEAT_TEST_POSITION = BlockPos.ZERO;
 
     private LibFoodSystemsGameTests() {
+    }
+
+    @GameTest(template = EMPTY_TEMPLATE)
+    public static void aGrinderBowlLooksLikeWhatItHolds(GameTestHelper helper) {
+        ItemStack bowl = new ItemStack(Grinding.woodenBowl());
+        helper.assertTrue(BowlLook.of(bowl) == BowlLook.EMPTY, "An empty bowl looks empty");
+        BowlContents.write(bowl, List.of(new ItemStack(Items.WHEAT, 3)));
+        helper.assertTrue(BowlLook.of(bowl) == BowlLook.GRAIN, "Wheat looks like grain");
+        BowlContents.write(bowl, List.of(new ItemStack(Items.SUGAR_CANE)));
+        helper.assertTrue(BowlLook.of(bowl) == BowlLook.SUGAR_CANE, "Sugar cane looks like sugar cane");
+        BowlContents.write(bowl, List.of(new ItemStack(Items.POPPY)));
+        helper.assertTrue(BowlLook.of(bowl) == BowlLook.FLOWERS, "A poppy looks like flowers");
+        BowlContents.write(bowl, List.of(new ItemStack(Items.BLUE_DYE), new ItemStack(Items.GREEN_DYE)));
+        helper.assertTrue(BowlLook.of(bowl) == BowlLook.GROUND, "Anything else is a ground heap");
+        helper.assertTrue(BowlLook.GROUND.propertyValue() > BowlLook.BONE.propertyValue(), "Each look has its own property value");
+        helper.succeed();
     }
 
     @GameTest(template = EMPTY_TEMPLATE)
@@ -139,5 +161,31 @@ public final class LibFoodSystemsGameTests {
     // The food goes in the first slot and the tool in the second.
     private static CraftingContainer gridWith(ItemStack first, ItemStack second) {
         return CraftingGrids.of(first, second);
+    }
+
+    @GameTest(template = EMPTY_TEMPLATE)
+    public static void toolCraftingFitsGridsForJeisPlusButton(GameTestHelper helper) {
+        Ingredient planks = Ingredient.of(Items.OAK_PLANKS);
+        Ingredient saw = Ingredient.of(Items.SHEARS);
+        ShapedRecipe twoAcross = new ShapedRecipe(ResourceIds.of(ImpactsLib.MOD_ID, "test_two_across"), "", CraftingBookCategory.MISC, 2, 1,
+                NonNullList.of(Ingredient.EMPTY, planks, planks), new ItemStack(Items.STICK));
+        helper.assertTrue(ToolCraftingGridLayout.gridIndexes(toolRecipe(twoAcross, saw), 3, 3).equals(Optional.of(List.of(0, 1, 2))),
+                "A two-wide shape takes the first two slots and the tool the next");
+        ShapedRecipe withGap = new ShapedRecipe(ResourceIds.of(ImpactsLib.MOD_ID, "test_with_gap"), "", CraftingBookCategory.MISC, 3, 2,
+                NonNullList.of(Ingredient.EMPTY, planks, Ingredient.EMPTY, planks, planks, planks, planks), new ItemStack(Items.STICK));
+        helper.assertTrue(ToolCraftingGridLayout.gridIndexes(toolRecipe(withGap, saw), 3, 3).equals(Optional.of(List.of(0, 1, 2, 3, 4, 5, 1))),
+                "A tool can take a gap in the shape");
+        helper.assertTrue(ToolCraftingGridLayout.gridIndexes(toolRecipe(withGap, saw), 2, 2).isEmpty(), "A three-wide shape doesn't fit the 2x2 grid");
+        ShapelessRecipe threeLoose = new ShapelessRecipe(ResourceIds.of(ImpactsLib.MOD_ID, "test_three_loose"), "", CraftingBookCategory.MISC,
+                new ItemStack(Items.STICK), NonNullList.of(Ingredient.EMPTY, planks, planks, planks));
+        helper.assertTrue(ToolCraftingGridLayout.gridIndexes(toolRecipe(threeLoose, saw), 2, 2).equals(Optional.of(List.of(0, 1, 2, 3))),
+                "Three loose ingredients and a tool fill the 2x2 grid");
+        helper.assertTrue(ToolCraftingGridLayout.gridIndexes(new ToolCraftingRecipe(threeLoose, List.of(saw, saw), 1, List.of(), List.of(),
+                ToolCraftingRecipe.NO_CRAFT_TICKS, Optional.empty()), 2, 2).isEmpty(), "but not with a second tool");
+        helper.succeed();
+    }
+
+    private static ToolCraftingRecipe toolRecipe(CraftingRecipe shape, Ingredient tool) {
+        return new ToolCraftingRecipe(shape, List.of(tool), 1, List.of(), List.of(), ToolCraftingRecipe.NO_CRAFT_TICKS, Optional.empty());
     }
 }

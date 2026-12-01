@@ -6,6 +6,7 @@ import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.config.VitalityNeed;
 import com.impact.realisticvitality.forge.condition.FeatureEnabledCondition;
 import com.impact.realisticvitality.registry.VitalityItems;
+import com.impact.realisticvitality.registry.VitalityRecipeSerializers;
 import com.impact.realisticvitality.thirst.BottledWater;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.ItemPredicate;
@@ -13,8 +14,8 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
-import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
+import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -40,30 +41,31 @@ final class VitalityRecipes extends RecipeProvider {
     @Override
     protected void buildRecipes(Consumer<FinishedRecipe> output) {
         Consumer<FinishedRecipe> thirstOutput = conditional(output, FeatureEnabledCondition.of(VitalityNeed.THIRST.configKey));
-        purifying(thirstOutput, Ingredient.of(VitalityItems.waterBottle(BottledWater.UNCLEAN)), BottledWater.UNCLEAN.itemPath);
-        purifying(thirstOutput, Ingredient.of(VitalityItems.waterBottle(BottledWater.SALT)), BottledWater.SALT.itemPath);
-        purifying(thirstOutput, vanillaWaterBottle(), "water_bottle");
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, VitalityItems.waterBottle(BottledWater.COLD))
-                .requires(VitalityItems.waterBottle(BottledWater.PURIFIED))
-                .requires(Items.ICE)
-                .unlockedBy("has_purified_water", has(VitalityItems.waterBottle(BottledWater.PURIFIED)))
-                .save(thirstOutput);
+        // Boiling makes Clean water, except from Dirty and Filthy water: their soot needs a Water Filter first.
+        for (BottledWater boilable : new BottledWater[] {BottledWater.UNCLEAN, BottledWater.DECENT, BottledWater.SALT}) {
+            boiling(thirstOutput, Ingredient.of(VitalityItems.waterBottle(boilable)), boilable.itemPath);
+        }
+        boiling(thirstOutput, vanillaWaterBottle(), "water_bottle");
+        SpecialRecipeBuilder.special(VitalityRecipeSerializers.chilledBottle())
+                .save(thirstOutput, ResourceIds.of(VitalityMod.MOD_ID, "chilled_bottle").toString());
         VitalityContainerRecipes.build(output);
         VitalityBreathingRecipes.build(output);
+        VitalityClothingRecipes.build(output);
+        VitalityCraftingRecipes.build(output);
     }
 
-    private static void purifying(Consumer<FinishedRecipe> output, Ingredient water, String waterName) {
-        Item purified = VitalityItems.waterBottle(BottledWater.PURIFIED);
+    private static void boiling(Consumer<FinishedRecipe> output, Ingredient water, String waterName) {
+        Item clean = VitalityItems.waterBottle(BottledWater.CLEAN);
         String unlockName = "has_" + waterName;
-        SimpleCookingRecipeBuilder.smelting(water, RecipeCategory.FOOD, purified, PURIFYING_EXPERIENCE, FURNACE_TICKS)
+        SimpleCookingRecipeBuilder.smelting(water, RecipeCategory.FOOD, clean, PURIFYING_EXPERIENCE, FURNACE_TICKS)
                 .unlockedBy(unlockName, inventoryTrigger(water))
-                .save(output, ResourceIds.of(VitalityMod.MOD_ID, "purified_water_from_smelting_" + waterName));
-        SimpleCookingRecipeBuilder.smoking(water, RecipeCategory.FOOD, purified, PURIFYING_EXPERIENCE, SMOKER_TICKS)
+                .save(output, ResourceIds.of(VitalityMod.MOD_ID, "clean_water_from_smelting_" + waterName));
+        SimpleCookingRecipeBuilder.smoking(water, RecipeCategory.FOOD, clean, PURIFYING_EXPERIENCE, SMOKER_TICKS)
                 .unlockedBy(unlockName, inventoryTrigger(water))
-                .save(output, ResourceIds.of(VitalityMod.MOD_ID, "purified_water_from_smoking_" + waterName));
-        SimpleCookingRecipeBuilder.campfireCooking(water, RecipeCategory.FOOD, purified, PURIFYING_EXPERIENCE, CAMPFIRE_TICKS)
+                .save(output, ResourceIds.of(VitalityMod.MOD_ID, "clean_water_from_smoking_" + waterName));
+        SimpleCookingRecipeBuilder.campfireCooking(water, RecipeCategory.FOOD, clean, PURIFYING_EXPERIENCE, CAMPFIRE_TICKS)
                 .unlockedBy(unlockName, inventoryTrigger(water))
-                .save(output, ResourceIds.of(VitalityMod.MOD_ID, "purified_water_from_campfire_cooking_" + waterName));
+                .save(output, ResourceIds.of(VitalityMod.MOD_ID, "clean_water_from_campfire_cooking_" + waterName));
     }
 
     // The recipe book unlocks the recipe once the player holds the water it purifies.

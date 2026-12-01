@@ -8,7 +8,9 @@ import com.impact.lib.grinding.GrinderTier;
 import com.impact.lib.grinding.Grinding;
 import com.impact.lib.grinding.GrindingRecipe;
 import com.impact.lib.hold.HoldAction;
+import com.impact.lib.hold.HoldMotion;
 import com.impact.lib.hold.HoldToUse;
+import com.impact.lib.hold.WorkMotions;
 import net.minecraft.core.NonNullList;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -24,9 +26,10 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Lib's food slice: grinder bowls, grinding recipes and hold-to-use cycles. */
+/** Lib's food slice: grinder bowls, grinding recipes, hold-to-use cycles, and the work motions mods show. */
 @GameTestHolder(ImpactsLib.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class LibGrindingGameTests {
@@ -87,6 +90,31 @@ public final class LibGrindingGameTests {
             helper.assertTrue(finishedCycles.get() == 1, "Letting go loses the cycle in progress");
         } finally {
             Grinding.registerHoldActions();
+            MockPlayers.leaveWorld(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_TEMPLATE)
+    public static void workMotionsShowTheStrongestOfEveryModsMotion(GameTestHelper helper) {
+        ServerPlayer player = MockPlayers.joinWorld(helper.getLevel());
+        ResourceLocation crafting = ResourceIds.of(ImpactsLib.MOD_ID, "test_crafting");
+        ResourceLocation feelings = ResourceIds.of(ImpactsLib.MOD_ID, "test_feelings");
+        try {
+            helper.assertTrue(WorkMotions.shownMotion(player).isEmpty(), "A player shows no work motion at first");
+            WorkMotions.show(player, feelings, Optional.of(HoldMotion.SHIVER));
+            helper.assertTrue(WorkMotions.shownMotion(player).equals(Optional.of(HoldMotion.SHIVER)), "A mod shows a shiver");
+            WorkMotions.show(player, crafting, Optional.of(HoldMotion.CRAFT));
+            WorkMotions.show(player, feelings, Optional.of(HoldMotion.SHIVER));
+            helper.assertTrue(WorkMotions.shownMotion(player).equals(Optional.of(HoldMotion.CRAFT)), "Crafting outranks shivering");
+            WorkMotions.show(player, crafting, Optional.empty());
+            helper.assertTrue(WorkMotions.shownMotion(player).equals(Optional.of(HoldMotion.SHIVER)), "and the shiver shows again after the craft");
+            WorkMotions.show(player, feelings, Optional.empty());
+            helper.assertTrue(WorkMotions.shownMotion(player).isEmpty(), "Nothing shows once every mod stopped");
+            WorkMotions.show(player, feelings, Optional.of(HoldMotion.SIP));
+            WorkMotions.forget(player);
+            helper.assertTrue(WorkMotions.shownMotion(player).isEmpty(), "A player who leaves is forgotten");
+        } finally {
             MockPlayers.leaveWorld(player);
         }
         helper.succeed();

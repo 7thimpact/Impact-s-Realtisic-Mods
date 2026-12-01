@@ -19,9 +19,11 @@ public final class FoodLogCategories {
     public static final String RAW = "raw";
     public static final String STYLES = "styles";
     public static final String COUNTERS = "counters";
+    public static final String SPOILING = "spoiling";
+    public static final String ICE = "ice";
 
     public static final List<String> ALL = List.of(STARTUP, COMPAT, CUTTING, HEAT, BOILING, SOUP, EVAPORATION, CAMPFIRE_BUCKET, STONE_BOILING,
-            SPIT, RAW, STYLES, COUNTERS);
+            SPIT, RAW, STYLES, COUNTERS, SPOILING, ICE);
 
     private FoodLogCategories() {
     }

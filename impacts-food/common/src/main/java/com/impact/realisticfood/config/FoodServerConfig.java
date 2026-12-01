@@ -41,6 +41,8 @@ public final class FoodServerConfig {
     public final BurntFoodSettings burntFood;
     public final MushSettings mush;
     public final CounterSettings counters;
+    public final SpoilingSettings spoiling;
+    public final IceSettings ice;
     public final ConfigFile file;
 
     private FoodServerConfig(ConfigSpecBuilder builder) {
@@ -82,6 +84,12 @@ public final class FoodServerConfig {
         builder.popSection();
         builder.pushSection("counters", "Achievement counts.");
         counters = new CounterSettings(builder);
+        builder.popSection();
+        builder.pushSection("spoiling", "Food spoiling over time, faster when warm and not at all when frozen.");
+        spoiling = new SpoilingSettings(builder);
+        builder.popSection();
+        builder.pushSection("ice", "Bowls of water freezing into ice cubes, and ice cubes melting.");
+        ice = new IceSettings(builder);
         builder.popSection();
         file = builder.register();
     }
@@ -214,11 +222,20 @@ public final class FoodServerConfig {
 
     public static final class StoneBoilingSettings {
         public final ConfigValue<Integer> boilTicks;
-        public final ConfigValue<Integer> pebbleCoolDownTicks;
+        public final ConfigValue<Double> pebbleHeatFahrenheit;
+        public final ConfigValue<Double> pebbleBoilsAboveFahrenheit;
+        public final ConfigValue<Integer> heatTicks;
+        public final ConfigValue<Integer> potBoils;
 
         private StoneBoilingSettings(ConfigSpecBuilder builder) {
             boilTicks = builder.defineInteger("boilTicks", 600, 1, MAXIMUM_TICKS, "Ticks one Hot Pebble keeps a stone-boiling pot boiling.");
-            pebbleCoolDownTicks = builder.defineInteger("pebbleCoolDownTicks", 600, 1, MAXIMUM_TICKS, "Ticks a Hot Pebble takes to cool back into a Stone Pebble.");
+            pebbleHeatFahrenheit = builder.defineDouble("pebbleHeatFahrenheit", 300.0, 0.0, 3000.0,
+                    "°F a Hot Pebble comes off the campfire at. It cools toward its surroundings (Lib's temperature.itemCoolingSeconds).");
+            pebbleBoilsAboveFahrenheit = builder.defineDouble("pebbleBoilsAboveFahrenheit", 212.0, 0.0, 3000.0,
+                    "A Hot Pebble stays hot enough to boil water above this °F, then turns back into its pebble.");
+            heatTicks = builder.defineInteger("heatTicks", 40, 1, MAXIMUM_TICKS, "Ticks of holding use on a lit campfire to heat a pebble into a Hot Pebble.");
+            potBoils = builder.defineInteger("potBoils", 8, 1, 1000,
+                    "Boils the water of a stone-boiling pot lasts (each item boiled on its own, or every 2 soup servings, uses one).");
         }
     }
 
@@ -233,6 +250,75 @@ public final class FoodServerConfig {
             speed = builder.defineDouble("speed", 1.25, 0.1, MAXIMUM_MULTIPLIER, "Spit items cook this many times faster than on the campfire.");
             turnSpeed = builder.defineDouble("turnSpeed", 1.5, 0.1, MAXIMUM_MULTIPLIER, "Cooking speeds up by this much more for a while after the spit is turned.");
             turnTicks = builder.defineInteger("turnTicks", 100, 1, MAXIMUM_TICKS, "Ticks a turn's speed-up lasts.");
+        }
+    }
+
+    public static final class IceSettings {
+        private static final int MAXIMUM_CUBES = 64;
+        private static final int MAXIMUM_MELT_TICKS = 24000 * 30;
+        private static final double MAXIMUM_DEGREES = 200.0;
+
+        public final ConfigValue<Integer> cubesPerBowl;
+        public final ConfigValue<Integer> meltTicks;
+        public final ConfigValue<Double> meltReferenceFahrenheit;
+        public final ConfigValue<Double> iceCubeFahrenheit;
+        public final ConfigValue<Double> chilledAboveCoolant;
+
+        private IceSettings(ConfigSpecBuilder builder) {
+            cubesPerBowl = builder.defineInteger("cubesPerBowl", 4, 1, MAXIMUM_CUBES, "Ice cubes a Bowl of Ice Cubes empties into.");
+            meltTicks = builder.defineInteger("meltTicks", 12000, 1, MAXIMUM_MELT_TICKS,
+                    "Ticks ice cubes (and a bowl of ice) last at meltReferenceFahrenheit; warmer melts faster, Freezing not at all.");
+            meltReferenceFahrenheit = builder.defineDouble("meltReferenceFahrenheit", 65.0, 33.0, MAXIMUM_DEGREES, "The °F meltTicks is measured at.");
+            iceCubeFahrenheit = builder.defineDouble("iceCubeFahrenheit", 26.0, -MAXIMUM_DEGREES, MAXIMUM_DEGREES,
+                    "An ice cube's °F when Lib's coolant list doesn't name it.");
+            chilledAboveCoolant = builder.defineDouble("chilledAboveCoolant", 10.0, 0.0, MAXIMUM_DEGREES,
+                    "Food chilled with an ice cube in a crafting grid comes out this many °F above the ice cube.");
+        }
+    }
+
+    public static final class SpoilingSettings {
+        private static final double MAXIMUM_DAYS = 3650.0;
+        private static final double MAXIMUM_RATE = 100.0;
+
+        public final ConfigValue<List<String>> shelfLives;
+        public final ConfigValue<Double> defaultShelfLifeDays;
+        public final ConfigValue<Double> freezingRate;
+        public final ConfigValue<Double> coldRate;
+        public final ConfigValue<Double> averageRate;
+        public final ConfigValue<Double> warmRate;
+        public final ConfigValue<Double> hotRate;
+        public final ConfigValue<Double> staleBelow;
+        public final ConfigValue<Double> spoilingBelow;
+        public final ConfigValue<Double> staleSicknessChance;
+        public final ConfigValue<Double> spoilingSicknessChance;
+        public final ConfigValue<Integer> sicknessTicks;
+        public final ConfigValue<Double> rottenFoodCompostChance;
+
+        private SpoilingSettings(ConfigSpecBuilder builder) {
+            shelfLives = builder.defineStringList("shelfLives", List.of(
+                            "#impactsfood:dried_foods=30", "minecraft:dried_kelp=30",
+                            "#impactsfood:raw_risky=2", "minecraft:chicken=2", "minecraft:tropical_fish=2", "minecraft:pufferfish=2",
+                            "#impactsfood:meat_cuts=2", "#impactsfood:fish_fillets=2",
+                            "minecraft:cooked_beef=4", "minecraft:cooked_porkchop=4", "minecraft:cooked_chicken=4", "minecraft:cooked_mutton=4",
+                            "minecraft:cooked_rabbit=4", "minecraft:cooked_cod=4", "minecraft:cooked_salmon=4", "impactsfood:cooked_tropical_fish=4",
+                            "#impactsfood:toasted_foods=6", "#impactsfood:boiled_foods=3", "#impactsfood:soups=3",
+                            "minecraft:mushroom_stew=3", "minecraft:rabbit_stew=3", "minecraft:beetroot_soup=3", "minecraft:suspicious_stew=3",
+                            "minecraft:bread=6", "minecraft:cookie=6", "minecraft:pumpkin_pie=4", "minecraft:baked_potato=4",
+                            "minecraft:carrot=8", "minecraft:potato=8", "minecraft:beetroot=8", "minecraft:apple=8", "minecraft:melon_slice=8",
+                            "minecraft:sweet_berries=8", "minecraft:glow_berries=8"),
+                    "Shelf life in Minecraft days, as item=days or #tag=days (the first match wins; 0 never spoils).");
+            defaultShelfLifeDays = builder.defineDouble("defaultShelfLifeDays", 5.0, 0.0, MAXIMUM_DAYS, "Shelf life of food not listed in shelfLives.");
+            freezingRate = builder.defineDouble("freezingRate", 0.0, 0.0, MAXIMUM_RATE, "How fast Freezing food spoils (1 is the usual pace; 0 stops it).");
+            coldRate = builder.defineDouble("coldRate", 0.5, 0.0, MAXIMUM_RATE, "How fast Cold food spoils.");
+            averageRate = builder.defineDouble("averageRate", 1.0, 0.0, MAXIMUM_RATE, "How fast food at an average temperature spoils.");
+            warmRate = builder.defineDouble("warmRate", 1.5, 0.0, MAXIMUM_RATE, "How fast Warm food spoils.");
+            hotRate = builder.defineDouble("hotRate", 2.5, 0.0, MAXIMUM_RATE, "How fast Hot food spoils.");
+            staleBelow = builder.defineDouble("staleBelow", 0.5, 0.0, 1.0, "Food is Stale once less than this share of its shelf life is left.");
+            spoilingBelow = builder.defineDouble("spoilingBelow", 0.15, 0.0, 1.0, "Food is Spoiling once less than this share is left.");
+            staleSicknessChance = builder.defineDouble("staleSicknessChance", 0.1, 0.0, 1.0, "Chance that eating Stale food gives Hunger.");
+            spoilingSicknessChance = builder.defineDouble("spoilingSicknessChance", 0.4, 0.0, 1.0, "Chance that eating Spoiling food gives Hunger.");
+            sicknessTicks = builder.defineInteger("sicknessTicks", 300, 1, MAXIMUM_TICKS, "Ticks of Hunger from stale or spoiling food.");
+            rottenFoodCompostChance = builder.defineDouble("rottenFoodCompostChance", 0.65, 0.0, 1.0, "Chance Rotten Food raises a composter's level.");
         }
     }
 

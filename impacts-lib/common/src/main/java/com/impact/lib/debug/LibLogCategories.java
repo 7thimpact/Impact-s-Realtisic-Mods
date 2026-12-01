@@ -18,9 +18,12 @@ public final class LibLogCategories {
     public static final String PROVIDERS = "providers";
     public static final String CONFLICTS = "conflicts";
     public static final String AUDIT = "audit";
+    public static final String TEMPERATURE = "temperature";
+    public static final String WEIGHT = "weight";
+    public static final String GLOVES = "gloves";
 
     public static final List<String> ALL = List.of(STARTUP, REGISTRY, TOOL_CRAFTING, GRINDER, HOLD_TO_USE, USES,
-            GIVE_OR_DROP, COUNTERS, LAYOUT, PROVIDERS, CONFLICTS, AUDIT);
+            GIVE_OR_DROP, COUNTERS, LAYOUT, PROVIDERS, CONFLICTS, AUDIT, TEMPERATURE, WEIGHT, GLOVES);
 
     private LibLogCategories() {
     }

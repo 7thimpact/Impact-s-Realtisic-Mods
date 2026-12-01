@@ -10,9 +10,10 @@ import com.impact.realisticfood.food.FixedFood;
 import com.impact.realisticfood.food.FoodBase;
 import com.impact.realisticfood.food.FoodPiece;
 import com.impact.realisticfood.food.FoodStyle;
+import com.impact.realisticfood.item.HotPebbleItem;
 import com.impact.realisticfood.item.KnifeMaterial;
 import com.impact.realisticfood.registry.FoodSounds;
-
+import com.impact.realisticfood.spoiling.Freshness;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.Arrays;
@@ -25,6 +26,7 @@ import java.util.Map;
 public final class FoodTranslations {
     public static final String CREATIVE_TAB = CreativeTabs.titleKey(FoodMod.MOD_ID);
     public static final String CAMPFIRE_BUCKET = "block." + FoodMod.MOD_ID + ".campfire_bucket";
+    public static final String STONE_BOILING_POT = "block." + FoodMod.MOD_ID + ".stone_boiling_pot";
     public static final String JEI_BOILING = "jei.impactsfood.boiling";
     public static final String JEI_SOUP = "jei.impactsfood.soup";
     public static final String JEI_SPIT_ROASTING = "jei.impactsfood.spit_roasting";
@@ -35,10 +37,31 @@ public final class FoodTranslations {
     public static final String JEI_STYLES_INFO = "jei.impactsfood.info.styles";
     public static final String JEI_SPIT_INFO = "jei.impactsfood.info.spit";
     public static final String JEI_CAMPFIRE_BUCKET_INFO = "jei.impactsfood.info.campfire_bucket";
+    public static final String JEI_STONE_BOILING_INFO = "jei.impactsfood.info.stone_boiling";
     public static final String KNIFE_TOOLTIP = "tooltip.impactsfood.knife";
+    public static final String WATER_BOWL_TOOLTIP = "tooltip.impactsfood.water_bowl";
+    public static final String HINT_TITLE = "tooltip.impactsfood.hint.title";
+    public static final String HINT_WHEAT = "tooltip.impactsfood.hint.wheat";
+    public static final String HINT_POTATO = "tooltip.impactsfood.hint.potato";
+    public static final String HINT_SLICES = "tooltip.impactsfood.hint.slices";
+    public static final String HINT_BEETROOT = "tooltip.impactsfood.hint.beetroot";
+    public static final String HINT_MEAT_CUTS = "tooltip.impactsfood.hint.meat_cuts";
+    public static final String HINT_MEAT_PIECES = "tooltip.impactsfood.hint.meat_pieces";
+    public static final String HINT_RABBIT = "tooltip.impactsfood.hint.rabbit";
+    public static final String HINT_FISH = "tooltip.impactsfood.hint.fish";
+    public static final String HINT_EGG = "tooltip.impactsfood.hint.egg";
+    public static final String HINT_BONE = "tooltip.impactsfood.hint.bone";
+    public static final String HINT_MUSHROOM = "tooltip.impactsfood.hint.mushroom";
+    public static final String HINT_BOWL_SOUP = "tooltip.impactsfood.hint.bowl_soup";
+    public static final String HINT_STYLES = "tooltip.impactsfood.hint.styles";
+    public static final String ICE_BOWL_TOOLTIP = "tooltip.impactsfood.ice_bowl";
+    public static final String ICE_CUBES_TOOLTIP = "tooltip.impactsfood.ice_cubes";
+    public static final String EMPTY_BOWL_TOOLTIP = "tooltip.impactsfood.empty_bowl";
     public static final String SPIT_TOOLTIP = "tooltip.impactsfood.spit";
     public static final String PIECE_TOOLTIP = "tooltip.impactsfood.piece";
-    public static final String RAW_RISK_TOOLTIP = "tooltip.impactsfood.raw_risk";
+    public static final String SPOILS_IN_TOOLTIP = "tooltip.impactsfood.spoils_in";
+    private static final Map<Freshness, String> FRESHNESS_NAMES = new EnumMap<>(Map.of(Freshness.FRESH, "Fresh", Freshness.STALE, "Stale",
+            Freshness.SPOILING, "Spoiling", Freshness.SPOILED, "Spoiled"));
     private static final String SUBTITLE_PREFIX = "subtitles.impactsfood.";
     private static final String JEI_VESSEL_PREFIX = "jei.impactsfood.vessel.";
     private static final String JEI_STYLE_INFO_PREFIX = "jei.impactsfood.info.style.";
@@ -93,8 +116,10 @@ public final class FoodTranslations {
     private static void addTooltipsAndSubtitles(Map<String, String> translations) {
         translations.put(KNIFE_TOOLTIP, "Cuts raw food in any crafting grid");
         translations.put(SPIT_TOOLTIP, "Use on a lit campfire");
+        translations.put(HotPebbleItem.TOOLTIP_KEY, "Hot enough to boil water, for now: it cools as it sits, faster in snow or water");
         translations.put(PIECE_TOOLTIP, "Cooks in half the time");
-        translations.put(RAW_RISK_TOOLTIP, "May cause Hunger if eaten raw");
+        translations.put(SPOILS_IN_TOOLTIP, "Spoils in %s days, %s hours");
+        Arrays.stream(Freshness.values()).forEach(freshness -> translations.put(freshness.translationKey(), FRESHNESS_NAMES.get(freshness)));
         translations.put(subtitle(FoodSounds.POT_SIMMER), "Pot simmers");
         translations.put(subtitle(FoodSounds.POT_SPLASH), "Food splashes into a pot");
         translations.put(subtitle(FoodSounds.SOUP_LADLE), "Soup is ladled");
@@ -124,6 +149,9 @@ public final class FoodTranslations {
                 + "empty hand to turn it for a burst of speed, and sneak with an empty hand to take it down.");
         translations.put(JEI_CAMPFIRE_BUCKET_INFO, "Sneak and use a water bucket on the top of a lit campfire to set it down as a small pot. "
                 + "Its water lasts 8 boils. Sneak with an empty hand to take it back.");
+        translations.put(JEI_STONE_BOILING_INFO, "Hold use on a lit campfire with a pebble to heat it into a Hot Pebble, which cools back "
+                + "once it's too cool to boil water (faster in snow or water). Sneak and use a Water-filled Wooden Bucket on the top of a block to set it down, then drop Hot Pebbles "
+                + "in: each one boils the water for 30 seconds and costs the bucket 1 use. Sneak with an empty hand to take the bucket back.");
     }
 
     private static void addAdvancements(Map<String, String> translations) {
@@ -164,6 +192,32 @@ public final class FoodTranslations {
         Map<String, String> translations = new LinkedHashMap<>();
         translations.put(CREATIVE_TAB, "Impact's Realistic Food");
         translations.put(CAMPFIRE_BUCKET, "Campfire Bucket");
+        translations.put(STONE_BOILING_POT, "Stone-boiling Pot");
+        translations.put(itemKey("hot_pebble"), "Hot Pebble");
+        translations.put(itemKey("glass_bowl"), "Glass Bowl");
+        translations.put(itemKey("ice_cubes"), "Ice Cubes");
+        translations.put(itemKey("bowl_of_water"), "Bowl of Water");
+        translations.put(itemKey("glass_bowl_of_water"), "Glass Bowl of Water");
+        translations.put(itemKey("bowl_of_ice_cubes"), "Bowl of Ice Cubes");
+        translations.put(itemKey("glass_bowl_of_ice_cubes"), "Glass Bowl of Ice Cubes");
+        translations.put(HINT_TITLE, "What Food can make of it:");
+        translations.put(HINT_WHEAT, "Grind it into Flour in a grinder bowl. Flour and a water bottle make Dough, which bakes into bread, buns or flatbread.");
+        translations.put(HINT_POTATO, "Cut it into slices with a knife and fry them, or bake it whole.");
+        translations.put(HINT_SLICES, "Cut it into slices with a knife.");
+        translations.put(HINT_BEETROOT, "Three boil into Beetroot Soup in a pot of boiling water.");
+        translations.put(HINT_MEAT_CUTS, "Cut it into cuts with a knife: they cook faster and go into Hearty Stew.");
+        translations.put(HINT_MEAT_PIECES, "Cut it into pieces with a knife: they cook faster.");
+        translations.put(HINT_RABBIT, "Cut it into pieces with a knife: a piece goes into Rabbit Stew.");
+        translations.put(HINT_FISH, "Cut it into fillets with a knife: they cook faster and go into Fish Soup.");
+        translations.put(HINT_EGG, "Fry it on a campfire, or boil it in a pot of boiling water.");
+        translations.put(HINT_BONE, "Three boil into Bone Broth in a pot of boiling water.");
+        translations.put(HINT_MUSHROOM, "A brown and a red mushroom boil into Mushroom Stew in a pot of boiling water.");
+        translations.put(HINT_BOWL_SOUP, "Use it on a pot of finished soup to fill it.");
+        translations.put(HINT_STYLES, "Once cooked, a furnace or smoker dries it, a campfire toasts it, and a pot of boiling water boils it.");
+        translations.put(WATER_BOWL_TOOLTIP, "Freezes into ice cubes where it's Freezing: out in the cold, or in a chest with ice or snow");
+        translations.put(ICE_BOWL_TOOLTIP, "Use it to tip out the ice cubes");
+        translations.put(ICE_CUBES_TOOLTIP, "Keeps a container cold while it melts. In a crafting grid, one chills up to 8 of a food");
+        translations.put(EMPTY_BOWL_TOOLTIP, "Dip it in water, or fill it with a water bottle in a crafting grid, to freeze ice cubes");
         translations.put(itemKey("spit"), "Spit");
         translations.put(ADVANCEMENT_TAB, "Realistic Food");
         addJei(translations);

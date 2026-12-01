@@ -5,6 +5,7 @@ out/
 
 # Run folders for dev clients, servers and GameTests
 run/
+run-server/
 runs/
 
 # IDE files

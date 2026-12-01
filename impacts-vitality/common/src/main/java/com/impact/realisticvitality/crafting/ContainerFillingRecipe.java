@@ -5,6 +5,7 @@ import com.impact.realisticvitality.registry.VitalityItems;
 import com.impact.realisticvitality.registry.VitalityRecipeSerializers;
 import com.impact.realisticvitality.registry.VitalityTags;
 import com.impact.realisticvitality.thirst.BottledWater;
+import com.impact.realisticvitality.thirst.ColdWater;
 import com.impact.realisticvitality.thirst.ContainerContents;
 import com.impact.realisticvitality.thirst.DrinkValues;
 import com.impact.realisticvitality.thirst.WaterContainer;
@@ -103,7 +104,7 @@ public final class ContainerFillingRecipe extends CustomRecipe {
         Optional<BottledWater> bottledWater = VitalityItems.bottledWater(poured);
         if (bottledWater.isPresent()) {
             BottledWater water = bottledWater.get();
-            return contents.withWater(1, water.purity, water.isCold, container.keepsTemperature);
+            return contents.withWater(1, water.purity, ColdWater.isCold(poured), container.keepsTemperature);
         }
         if (DrinkValues.isVanillaWaterBottle(poured)) {
             return contents.withWater(1, DrinkValues.purityOf(poured).orElseThrow(), false, container.keepsTemperature);

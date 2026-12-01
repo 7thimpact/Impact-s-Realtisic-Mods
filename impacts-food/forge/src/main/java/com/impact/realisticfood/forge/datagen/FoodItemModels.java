@@ -7,7 +7,9 @@ import com.impact.realisticfood.food.FoodBase;
 import com.impact.realisticfood.food.FoodPiece;
 import com.impact.realisticfood.food.FoodStyle;
 import com.impact.realisticfood.food.StyledTextures;
+import com.impact.realisticfood.ice.IceBowl;
 import com.impact.realisticfood.item.KnifeMaterial;
+import com.impact.realisticfood.registry.FoodItems;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.model.generators.ItemModelProvider;
@@ -21,6 +23,7 @@ final class FoodItemModels extends ItemModelProvider {
     private static final String GENERATED_ITEM_PARENT = "item/generated";
     private static final String HANDHELD_ITEM_PARENT = "item/handheld";
     private static final String SPIT = "spit";
+    private static final String HOT_PEBBLE = "hot_pebble";
 
     FoodItemModels(PackOutput output, ExistingFileHelper existingFiles) {
         super(output, FoodMod.MOD_ID, existingFiles);
@@ -32,6 +35,13 @@ final class FoodItemModels extends ItemModelProvider {
             flatItem(material.itemPath, HANDHELD_ITEM_PARENT);
         }
         flatItem(SPIT, HANDHELD_ITEM_PARENT);
+        flatItem(HOT_PEBBLE, GENERATED_ITEM_PARENT);
+        basicItem(FoodItems.glassBowl());
+        basicItem(FoodItems.iceCubes());
+        for (IceBowl bowl : IceBowl.values()) {
+            basicItem(FoodItems.waterBowl(bowl));
+            basicItem(FoodItems.iceBowl(bowl));
+        }
         for (FoodPiece piece : FoodPiece.values()) {
             flatItem(piece.path, GENERATED_ITEM_PARENT);
         }

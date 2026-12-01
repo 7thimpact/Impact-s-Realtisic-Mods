@@ -27,7 +27,8 @@ import net.minecraftforge.common.crafting.conditions.ICondition;
 import java.util.function.Consumer;
 
 /**
- * Breathing gear recipes without Crafting installed (the versions made from Crafting's parts arrive with Crafting), the
+ * Breathing gear recipes without Crafting installed (the versions made from Crafting's parts are in
+ * {@link VitalityCraftingRecipes}), the
  * ones that stay the same with it (Shulker Air Tank, Netherite Rebreather), and fitting filters into masks in a grid.
  */
 final class VitalityBreathingRecipes {
@@ -46,6 +47,16 @@ final class VitalityBreathingRecipes {
                 .requires(Items.STRING)
                 .unlockedBy("has_leather", has(Items.LEATHER))
                 .save(alone(output, VitalityGear.AIR_BLADDER));
+        // A wooden bellows: a stick handle over a planks body, with a leather bag below. The same with or without Crafting.
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, VitalityItems.handAirPump())
+                .pattern("S")
+                .pattern("P")
+                .pattern("L")
+                .define('S', Items.STICK)
+                .define('P', ItemTags.PLANKS)
+                .define('L', Items.LEATHER)
+                .unlockedBy("has_leather", has(Items.LEATHER))
+                .save(gear(output, VitalityGear.HAND_AIR_PUMP));
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, mask(BreathingMask.RESPIRATOR))
                 .pattern(" S ")
                 .pattern("LGL")

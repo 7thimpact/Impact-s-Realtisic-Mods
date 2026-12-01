@@ -9,6 +9,7 @@ import com.impact.realisticinventory.client.PackItemColors;
 import com.impact.realisticinventory.client.PackScreen;
 import com.impact.realisticinventory.client.PlacedPackRenderer;
 import com.impact.realisticinventory.client.RealisticInventoryScreen;
+import com.impact.realisticinventory.client.WeightReadout;
 import com.impact.realisticinventory.client.WornPackModels;
 import com.impact.realisticinventory.inventory.InventoryLocks;
 import com.impact.realisticinventory.pack.InventoryItems;
@@ -38,8 +39,8 @@ import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 
 /**
  * Inventory's client side on Forge: the two-slot hotbar and the inventory screen in place of vanilla's, the pack
- * screen, the open-pack key, dyed pack items and the pack on the player's back (drawn through Curios). Loaded only on
- * the client.
+ * screen, the open-pack keys, dyed pack items and the packs on the player's back and chest (drawn through Curios).
+ * Loaded only on the client.
  */
 public final class InventoryForgeClient {
     private InventoryForgeClient() {
@@ -67,6 +68,7 @@ public final class InventoryForgeClient {
 
     private static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(InventoryKeys.OPEN_PACK);
+        event.register(InventoryKeys.OPEN_CHEST_PACK);
     }
 
     private static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
@@ -92,6 +94,7 @@ public final class InventoryForgeClient {
         }
         event.setCanceled(true);
         HandsHotbarRenderer.render(event.getGuiGraphics(), event.getWindow().getGuiScaledWidth(), event.getWindow().getGuiScaledHeight());
+        WeightReadout.renderHeavyLoad(event.getGuiGraphics(), event.getWindow().getGuiScaledWidth(), event.getWindow().getGuiScaledHeight());
     }
 
     /** Vanilla's inventory screen becomes Inventory's while the locks apply (not in creative with creativeVanilla on). */

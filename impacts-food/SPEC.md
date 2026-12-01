@@ -455,3 +455,59 @@ Changes made during implementation, following the handoff rule "follow the API a
 - **Achievements (milestone 12):** besides the spec's three triggers (`impactsfood:cauldron_boiled`, `soup_ladled`, `raw_food_sickness`), Food has event triggers for what no vanilla trigger can express: `campfire_bucket_boiled` ("Camp Cook"), `stone_boiled` ("Stone Soup", fired by Crafting's stone boiling), `spit_mounted`, `bread_baked` (bread taken out of a furnace, which only Loaf Dough bakes into), and `well_fed`, fired once a player has every other Food achievement that exists (Stone Soup only counts with Crafting). "Hot Water" and "Camp Cook" go to players within 8 blocks of the pot. The counting achievements keep their counts in Lib's counters (`impactsfood:styled_food_eaten`, `impactsfood:boiled_or_toasted_eaten` and `impactsfood:spit_turns`, kept through death), but Food checks them against `counters.dayInAndDayOutEats`, `counters.tasteTesterFoods` and `counters.roundAndRoundTurns` and fires its own `day_in_and_day_out`, `taste_tester` and `spit_turned_often` triggers, so the config sets the numbers; an `impactslib:count` criterion in a static advancement file could not follow it. "Master Chef" asks for every soup with a recipe (Watery Soup has none).
 - **Polish (milestone 12):** JEI gets Boiling, Soups and Spit Roasting categories (spit times at the configured speeds), cutting shows in Lib's shared Tool Crafting category, and information pages explain the three cooking styles, the spit and the campfire bucket. Tooltips come from one client handler, so vanilla raw meat and fish in `#impactsfood:raw_risky` get the Hunger warning too. Food's sounds (`block.pot.simmer`, `block.pot.splash`, `block.pot.ladle`, `block.spit.sizzle`) are its own sound events with subtitles, playing vanilla sounds until a resource pack replaces them.
 - **Style tooltips removed (from playtesting, Nov 2026):** styled foods no longer carry a "Dried / Toasted / Boiled: ..." line; their names say the style. Descriptions per food family may come back later.
+- **IRC integration (milestone 10):**
+  - **Recipe switching.** The Crafting versions are named `<item>_with_impactscrafting` (Flint Knife: Flint Arrowhead over a Trimmed Stick; Iron Knife: `#impactscrafting:iron_plates` over a Trimmed Stick; Spit: 2 Trimmed Sticks side by side), written through Lib's `ForeignRecipeBuilder` so Food never loads Crafting's classes. The Iron Plate is a stone-tier part, so Crafting puts the Iron Knife on the Makeshift Stone Table by itself, and Crafting's timer covers every crafting recipe, Food's included. The grinders needed nothing new: Food's grinder recipes already switch off with Crafting, whose own load instead.
+  - **Any of Crafting's pebbles heats.** Crafting grew pebble kinds after this spec (granite, sandstone ...), so every item in `#impactscrafting:pebbles` heats into a Hot Pebble, not only `stone_pebble`. The Hot Pebble stores the whole pebble it came from (`Pebble`, uses and other mods' NBT included) and its timer (`CoolTicksLeft`), and cools back into exactly that pebble. A Hot Pebble from a command (no stored pebble) cools into Crafting's Stone Pebble; without Crafting it stays a Hot Pebble, so it is never deleted.
+  - **Holding use on the campfire.** The pebble is Crafting's item, so Lib's hold-to-use (which the held item drives) can't time it. Food times the hold from the clicks: a held use button clicks the block again every 4 ticks, and a gap of more than 8 ticks starts over. `stoneBoiling.heatTicks` (40, the spec's 2 seconds) sets the length. Smoke rises from the campfire while it heats.
+  - **The stone-boiling pot.** Sneak-use the Water-filled Wooden Bucket on any block with a solid top (a campfire's isn't, so the wooden bucket never sits in flames). A Hot Pebble is dropped in by using it on the pot. The water boils at once, for `stoneBoiling.boilTicks` (600) per pebble, adding up; it stops the moment the heat is spent, and the pebbles then pop out cooled. Its water lasts `stoneBoiling.potBoils` (8) boils, used like a campfire bucket's (each item boiled on its own, every 2 soup servings, each bottle filled). The bucket comes back with its uses and every mod's NBT, as the Water-filled Wooden Bucket, or as Crafting's empty Wooden Bucket once the water is gone. A pebble that spends the bucket's last use breaks it: the pot is gone, and the pebbles and items in it drop. Taking back boiled water posts Lib's water-filled event with `boiled = true`, and the pot is a Lib water vessel, as the campfire bucket is.
+  - **Crafting's Water-filled Wooden Bucket became a `UsesTrackedItem`** (sharing the empty bucket's uses), so Food spends its uses through Lib's `UsesDurability` as this spec asks.
+  - **Checked by** `FoodCraftingRecipeGameTests` and `FoodStoneBoilingGameTests`, in Food's own run (where the Crafting-only tests pass at once) and in the new `crafting-and-food` setup.
+- **Vanilla compatibility review (Nov 2026):**
+  - Items dropped into a cauldron are only taken by water cauldrons; a heated powder snow cauldron (also a layered cauldron) boils nothing.
+  - Styled foods no longer inherit the Impact family's tags (any `impacts*` namespace), only other mods' and vanilla's (Fire-Roasted Cod is in `#minecraft:fishes`). Vitality's food tags describe a food as it is, and list the styles they mean; inheriting them made Boiled Bread "dry" like bread, and dried apples and carrots "juicy".
+- **Vanilla and shared tags (Nov 2026):** cod and salmon fillets are in `#minecraft:fishes` (dolphins take them; their styled versions follow through tag inheritance), pork cuts in `#minecraft:piglin_food`, knives in `#minecraft:tools`, `#forge:tools` and `#forge:tools/knives` (Farmer's Delight's knife tag), Flour in `#forge:flour` and `#forge:flour/wheat`, and Dough in `#forge:dough` and `#forge:dough/wheat` (the names Create and Farmer's Delight use). The campfire bucket is in `#minecraft:mineable/pickaxe` and the stone-boiling pot in `#minecraft:mineable/axe`.
+- **Spoiling (second playtest, Dec 2026):**
+  - Which items spoil:
+    - Every edible item spoils, plus anything in `#impactsfood:spoils` (empty by default).
+    - Items in `#impactsfood:never_spoils` don't: honey, golden food, Rotten Flesh, spider eyes, poisonous potatoes, Burnt Food, and Food's rotten items.
+    - The whole feature is the COMMON switch `overhaul.spoiling`.
+  - When it spoils:
+    - A stack keeps the game time it spoils at in `impactsfood:expires`, rounded down to the hour so stacks still merge.
+    - The time is set the first time Lib lets time pass for the stack. Lib calls Food's `Spoiling` (an `ItemAging`) for carried items every second, for items on the ground, and for container contents when a container is caught up, so nothing ticks in unloaded chunks.
+    - Shelf lives are SERVER `spoiling.shelfLives`, as item=days or #tag=days, first match wins, 0 never spoils: raw meat and fish 2, cooked meat 4, bread 6, crops 8, dried foods 30, soups 3. Anything else uses `defaultShelfLifeDays` 5.
+    - The item's temperature word sets the pace: Freezing ×0, Cold ×0.5, Average ×1, Warm ×1.5, Hot ×2.5 (`spoiling.*Rate`). Slower or faster pushes the spoiling time later or nearer, in whole hours, using Lib's shared per-tick rounding so equal stacks stay equal.
+  - What it becomes:
+    - Meat and fish (`#impactsfood:spoils_to_rotten_flesh`) become Rotten Flesh.
+    - Soups and stews (`#impactsfood:spoils_in_bowl`) become a Spoiled Stew, which gives its bowl back when eaten.
+    - Everything else becomes Rotten Food, which is compostable (`spoiling.rottenFoodCompostChance`).
+    - The whole stack turns at once.
+  - Tooltips show Fresh, Stale (`staleBelow` 0.5 of its shelf life left), Spoiling (`spoilingBelow` 0.15) or Spoiled. With a Thermometer in either hand they also show the days and hours left.
+  - Eating Stale food gives Hunger 10% of the time, Spoiling or Spoiled food 40% (`spoiling.*SicknessChance`, `sicknessTicks`).
+  - Food in a pack ages by the clock, since packs keep their contents' temperature. It turns as soon as it's taken out.
+  - Lib's `#impactslib:takes_temperature` now holds every vanilla and Food edible item.
+  - The "May cause Hunger if eaten raw" tooltip is gone: the raw food's name says it.
+  - Checked by `FoodSpoilingGameTests`.
+- **Ice cubes (second playtest, Dec 2026):**
+  - The Glass Bowl (2 from glass panes in a bowl shape; glass blocks in that shape are vanilla's glass bottles) and the vanilla bowl both fill with water:
+    - Dip one in a water source (the vanilla bowl through Forge's item-use event, added to Lib's shared interactions table). It takes the water's temperature.
+    - Or put it in a crafting grid with any water bottle (Lib's `impactslib:water_bottle`; the bottle comes back).
+  - A Bowl of Water freezes into a Bowl of Ice Cubes once its temperature reads Freezing: carried in the cold, or in a container with ice, snow or ice cubes. Freezing is an `ItemTemperatures` change.
+  - Using a Bowl of Ice Cubes tips out `ice.cubesPerBowl` (4) Ice Cubes and gives the bowl back.
+  - Ice cubes and bowls of ice melt:
+    - Each stack keeps the time it melts at (`impactsfood:melts_at`, to the hour), `ice.meltTicks` (12000) at `meltReferenceFahrenheit` (65°F) from when it's first seen.
+    - Warmer melts faster; at or below freezing it doesn't melt. Melted cubes are gone, and a bowl of ice turns back into a bowl of water.
+    - In a container, Lib now ages coolants by the air outside, so ice cubes keep a chest Freezing (Lib's coolant list has them at 26°F) while they melt.
+  - `impactsfood:chilled_food` (a special recipe): one ice cube and up to eight of the same food, one per slot, chill that food to `ice.chilledAboveCoolant` (10)°F above the ice cube. With Vitality, an ice cube and a water bottle make a Cold bottle through Vitality's `chilled_bottle`.
+  - Food's bowls of water are in Lib's `#impactslib:takes_temperature`.
+  - The feature is the COMMON switch `overhaul.iceCubes`.
+  - Packs keep their contents' temperature, so a bowl doesn't freeze inside a pack.
+  - Checked by `FoodIceGameTests`.
+- **Hot Pebbles by temperature (second playtest, Dec 2026):**
+  - The cool-down timer (`stoneBoiling.pebbleCoolDownTicks`) is gone. A Hot Pebble comes off the campfire at `stoneBoiling.pebbleHeatFahrenheit` (300°F) and cools toward its surroundings with Lib's item temperatures: fast in snow or water, slowly in hot places, wherever it is (carried, on the ground, in a container).
+  - Once it's no longer hot enough to boil water (`pebbleBoilsAboveFahrenheit`, 212°F), it turns back into the pebble it was heated from (an `ItemTemperatures` change). Its bar shows the heat left above boiling.
+  - A Hot Pebble from a command learns Crafting's Stone Pebble and starts fresh off the fire.
+  - Held in the main hand it never burns. In the off hand without gloves, Lib burns the hand (`gloves.hotItemBurnDamage` 1, every `hotItemBurnIntervalTicks` 40; gloves take a use instead). This applies to any item that reads Hot.
+- **Food tooltips and visuals (second playtest, Dec 2026):**
+  - Vanilla foods and ingredients show what Food can make of them, behind Lib's "[Hold SHIFT]" (`client/PreparationHints`): wheat, potatoes, carrots, beetroot, raw meats and fish, eggs, bones, mushrooms and bowls. Each hint shows only while its feature (cutting, baking, soups, boiling, ice cubes) is on. Vanilla foods that dry, toast and boil also explain the three styles.
+  - Boiling pots draw a small copy of each item inside (up to 8), lying flat on the water, bobbing and turning slowly. The pot state message carries them (channel protocol 2), and they're drawn after translucent blocks. The CLIENT setting `boiling.floatingItems` turns them off.
+  - The grinder bowls look filled with what they hold. That's done in Lib; see Lib's SPEC.

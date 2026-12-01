@@ -25,7 +25,9 @@ public enum FixedFood {
     HEARTY_STEW("hearty_stew", "Hearty Stew", Defaults.of(8, 0.6).bowl()),
     FISH_SOUP("fish_soup", "Fish Soup", Defaults.of(6, 0.6).bowl()),
     PORRIDGE("porridge", "Porridge", Defaults.of(5, 0.6).bowl()),
-    WATERY_SOUP("watery_soup", "Watery Soup", Defaults.of(2, 0.1).bowl());
+    WATERY_SOUP("watery_soup", "Watery Soup", Defaults.of(2, 0.1).bowl()),
+    ROTTEN_FOOD("rotten_food", "Rotten Food", Defaults.of(1, 0.1).effect(() -> MobEffects.HUNGER, 0.8, 600)),
+    SPOILED_STEW("spoiled_stew", "Spoiled Stew", Defaults.of(2, 0.1).bowl().effect(() -> MobEffects.HUNGER, 0.8, 600));
 
     public final String itemPath;
     public final String displayName;

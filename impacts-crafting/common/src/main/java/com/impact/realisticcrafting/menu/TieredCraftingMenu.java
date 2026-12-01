@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.Level;
@@ -30,9 +31,13 @@ public final class TieredCraftingMenu extends CraftingMenu {
     private static final int FIRST_GRID_SLOT = 1;
     private static final ImpactsLog LOG = ImpactsLog.of(CraftingMod.MOD_ID);
 
+    // Data slots sync as shorts.
+    private static final int MAXIMUM_SYNCED_USES = Short.MAX_VALUE;
+
     private final MakeshiftTable table;
     private final ContainerLevelAccess access;
     private final CraftingContainer grid;
+    private final UsesLeftSlot usesLeft = new UsesLeftSlot();
 
     public TieredCraftingMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access, MakeshiftTable table) {
         super(containerId, playerInventory, access);
@@ -40,6 +45,12 @@ public final class TieredCraftingMenu extends CraftingMenu {
         this.access = access;
         this.grid = (CraftingContainer) getSlot(FIRST_GRID_SLOT).container;
         useWearingResultSlot(playerInventory.player);
+        addDataSlot(usesLeft);
+    }
+
+    /** The table's uses left: read from the table on the server, synced to the client for the screen's label. */
+    public int usesLeft() {
+        return usesLeft.get();
     }
 
     /** The client's copy, opened from the table the server names. */
@@ -106,5 +117,21 @@ public final class TieredCraftingMenu extends CraftingMenu {
                 vanillaResultSlot.y, this);
         wearingResultSlot.index = RESULT_SLOT;
         slots.set(RESULT_SLOT, wearingResultSlot);
+    }
+
+    // The server reads the placed table each time; the client keeps the number the server last sent.
+    private final class UsesLeftSlot extends DataSlot {
+        private int syncedUsesLeft;
+
+        @Override
+        public int get() {
+            return access.evaluate((level, position) -> level.getBlockEntity(position) instanceof MakeshiftTableBlockEntity tableEntity
+                    ? Math.min(MAXIMUM_SYNCED_USES, tableEntity.usesLeft()) : syncedUsesLeft).orElse(syncedUsesLeft);
+        }
+
+        @Override
+        public void set(int value) {
+            syncedUsesLeft = value;
+        }
     }
 }

@@ -7,6 +7,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** Creates resource IDs in one place, so later ports change only this class. */
@@ -37,6 +39,21 @@ public final class ResourceIds {
     @SuppressWarnings("deprecation")
     public static Optional<Item> item(ResourceLocation itemId) {
         return BuiltInRegistries.ITEM.getOptional(itemId).filter(item -> item != Items.AIR);
+    }
+
+    /** Every registered item. */
+    @SuppressWarnings("deprecation")
+    public static List<Item> allItems() {
+        return BuiltInRegistries.ITEM.stream().filter(item -> item != Items.AIR).toList();
+    }
+
+    /** Every item a mod registered, by its namespace. */
+    @SuppressWarnings("deprecation")
+    public static List<Item> itemsOf(String namespace) {
+        return BuiltInRegistries.ITEM.entrySet().stream()
+                .filter(entry -> entry.getKey().location().getNamespace().equals(namespace))
+                .map(Map.Entry::getValue)
+                .toList();
     }
 
     /** The block with this ID, or empty when there's none (air doesn't count). */

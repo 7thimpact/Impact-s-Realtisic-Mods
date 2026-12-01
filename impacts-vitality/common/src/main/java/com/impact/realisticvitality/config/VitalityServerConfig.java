@@ -7,6 +7,7 @@ import com.impact.lib.config.ConfigValue;
 import com.impact.lib.config.ImpactsConfig;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.thirst.WaterContainer;
+import com.impact.realisticvitality.thirst.WaterPurity;
 
 import java.util.Collections;
 import java.util.EnumMap;
@@ -106,6 +107,7 @@ public final class VitalityServerConfig {
         public final ConfigValue<Double> parchedExhaustionPerTick;
         public final ConfigValue<Integer> sipThirst;
         public final ConfigValue<Integer> sipCooldownTicks;
+        public final ConfigValue<Integer> woodenBucketDrinks;
         public final ConfigValue<Double> dehydrationDamage;
         public final ConfigValue<Integer> dehydrationIntervalTicks;
 
@@ -121,13 +123,16 @@ public final class VitalityServerConfig {
             hotDrainMultiplier = builder.defineDouble("hotDrainMultiplier", 1.5, 1.0, MAXIMUM_MULTIPLIER, "Thirst drain while Hot.");
             veryHotDrainMultiplier = builder.defineDouble("veryHotDrainMultiplier", 2.0, 1.0, MAXIMUM_MULTIPLIER, "Thirst drain while Very Hot or worse.");
             noSprintAtOrBelow = builder.defineInteger("noSprintAtOrBelow", 6, 0, THIRST_BAR, "At this much thirst or less you can't sprint.");
-            parchedChance = builder.defineDouble("parchedChance", 0.3, 0.0, 1.0, "Chance that Unclean Water (or a sip from a source) makes you Parched.");
+            parchedChance = builder.defineDouble("parchedChance", 0.3, 0.0, 1.0,
+                    "Chance that Unclean Water makes you Parched. Other waters scale it (purity.parchedChanceFactors).");
             parchedTicks = builder.defineInteger("parchedTicks", 600, 1, MAXIMUM_TICKS, "Ticks Parched lasts.");
             parchedExhaustionPerTick = builder.defineDouble("parchedExhaustionPerTick", 0.005, 0.0, 1.0,
                     "Thirst exhaustion Parched adds each tick, per level (as Hunger does for food).");
             sipThirst = builder.defineInteger("sipThirst", 1, 0, THIRST_BAR, "Thirst a sip from a water source restores.");
             sipCooldownTicks = builder.defineInteger("sipCooldownTicks", 20, 0, MAXIMUM_TICKS,
                     "Ticks between sips from a water source, so holding the button doesn't drink a lake in a second.");
+            woodenBucketDrinks = builder.defineInteger("woodenBucketDrinks", 4, 1, 64,
+                    "Drinks in a Water-filled Wooden Bucket (Impact's Realistic Crafting); drinking costs no bucket uses.");
             dehydrationDamage = builder.defineDouble("dehydrationDamage", 1.0, 0.0, 100.0, "Damage at 0 thirst, on vanilla's starvation rules.");
             dehydrationIntervalTicks = builder.defineInteger("dehydrationIntervalTicks", 80, 1, MAXIMUM_TICKS, "Ticks between dehydration damage.");
         }
@@ -136,7 +141,11 @@ public final class VitalityServerConfig {
     public static final class DrinkSettings {
         /** The spec's drink table. Items and tags are checked in this order; the first match wins. */
         public static final List<String> SPEC_VALUES = List.of(
+                "impactsvitality:filthy_water=3,0",
+                "impactsvitality:dirty_water=3,0.5",
                 "impactsvitality:unclean_water=4,1",
+                "impactsvitality:decent_water=5,2",
+                "impactsvitality:clean_water=6,3",
                 "impactsvitality:salt_water=-2,0",
                 "impactsvitality:purified_water=6,4",
                 "impactsvitality:cold_water=6,4",
@@ -162,12 +171,29 @@ public final class VitalityServerConfig {
 
     public static final class PuritySettings {
         public final ConfigValue<List<String>> saltWaterBiomes;
-        public final ConfigValue<Boolean> isRainClean;
+        public final ConfigValue<WaterPurity> rainWater;
+        public final ConfigValue<Integer> dirtyFrom;
+        public final ConfigValue<Integer> filthyFrom;
+        public final ConfigValue<List<String>> parchedChanceFactors;
+        public final ConfigValue<List<String>> vomitChances;
+        public final ConfigValue<Integer> vomitThirst;
+        public final ConfigValue<Integer> vomitHunger;
+        public final ConfigValue<Integer> vomitNauseaTicks;
 
         private PuritySettings(ConfigSpecBuilder builder) {
-            isRainClean = builder.defineBoolean("rainIsClean", true, "Rain Barrel water counts as purified (otherwise unclean).");
+            rainWater = builder.defineEnum("rainWater", WaterPurity.DECENT, "What Rain Barrel water is (PURIFIED, CLEAN, DECENT, UNCLEAN...).");
+            dirtyFrom = builder.defineInteger("dirtyFrom", 1, 1, 5,
+                    "Water touching this many blocks in #impactsvitality:dirties_water (dirt, sand, gravel, mud, clay...; below and on the four sides) is Dirty.");
+            filthyFrom = builder.defineInteger("filthyFrom", 3, 1, 5, "Touching this many, it's Filthy.");
+            parchedChanceFactors = builder.defineStringList("parchedChanceFactors", List.of("decent=0.2", "unclean=1", "dirty=1.5", "filthy=2"),
+                    "How likely each water makes you Parched, as purity=factor of thirst.parchedChance. Pure and Clean water never do.");
+            vomitChances = builder.defineStringList("vomitChances", List.of("dirty=0.25", "filthy=0.5"),
+                    "Chance each water makes you throw up, as purity=chance.");
+            vomitThirst = builder.defineInteger("vomitThirst", 4, 0, 20, "Thirst points throwing up costs.");
+            vomitHunger = builder.defineInteger("vomitHunger", 4, 0, 20, "Hunger points throwing up costs.");
+            vomitNauseaTicks = builder.defineInteger("vomitNauseaTicks", 140, 0, MAXIMUM_TICKS, "Ticks of Nausea after throwing up.");
             saltWaterBiomes = builder.defineStringList("saltWaterBiomes", List.of("#minecraft:is_ocean", "#minecraft:is_beach"),
-                    "Biomes (or #biome tags) where water is salty. Water anywhere else is unclean until boiled.");
+                    "Biomes (or #biome tags) where water is salty.");
         }
     }
 
@@ -212,15 +238,15 @@ public final class VitalityServerConfig {
                     "Ticks of rain under open sky for the Rain Barrel to collect 1 drink.");
             rainBarrelDrinks = builder.defineInteger("rainBarrelDrinks", 16, 1, MAXIMUM_DRINKS, "Drinks a Rain Barrel holds.");
             waterFilterTicksPerDrink = builder.defineInteger("waterFilterTicksPerDrink", 600, 1, MAXIMUM_TICKS,
-                    "Ticks for the Water Filter to drip 1 drink of purified water.");
+                    "Ticks for the Water Filter to drip 1 drink of filtered water (soot caught: Dirty and Filthy come out Unclean, the rest Clean).");
             waterFilterDrinks = builder.defineInteger("waterFilterDrinks", 16, 1, MAXIMUM_DRINKS,
-                    "Drinks the Water Filter holds on each side (water poured in, purified water dripped out).");
+                    "Drinks the Water Filter holds on each side (water poured in, filtered water dripped out).");
             waterFilterWearPerDrink = builder.defineInteger("waterFilterWearPerDrink", 10, 0, MAXIMUM_TICKS,
                     "Charcoal Filter life each filtered drink uses up (a filter has 600: 10 minutes of smoky air in a Respirator).");
             copperStillTicksPerBucket = builder.defineInteger("copperStillTicksPerBucket", 1200, 1, MAXIMUM_TICKS,
                     "Ticks for a heated Copper Still to purify a bucket of water.");
             copperStillDrinks = builder.defineInteger("copperStillDrinks", 16, 1, MAXIMUM_DRINKS,
-                    "Drinks the Copper Still holds on each side (water to distil, purified water).");
+                    "Drinks the Copper Still holds on each side (water to distil, Pure Water).");
         }
     }
 
@@ -280,6 +306,12 @@ public final class VitalityServerConfig {
         public final ConfigValue<Double> overheatingDamage;
         public final ConfigValue<Double> coldMiningSpeed;
         public final ConfigValue<List<String>> foodTemperatures;
+        public final ConfigValue<Double> coldItemChange;
+        public final ConfigValue<Double> warmItemChange;
+        public final ConfigValue<Double> hotItemChange;
+        public final ConfigValue<Double> carriedColdItemChill;
+        public final ConfigValue<Double> carriedFrozenItemChill;
+        public final ConfigValue<Double> carriedChillCap;
 
         private TemperatureSettings(ConfigSpecBuilder builder) {
             biomeBase = builder.defineDouble("biomeBase", 30.0, -MAXIMUM_DEGREES, MAXIMUM_DEGREES, "Ambient °F = biomeBase + biomeScale x the biome's vanilla temperature.");
@@ -310,8 +342,8 @@ public final class VitalityServerConfig {
             blockHeatCap = builder.defineDouble("blockHeatCap", 40.0, 0.0, MAXIMUM_DEGREES, "The most °F nearby hot blocks add together.");
             blockColdCap = builder.defineDouble("blockColdCap", 40.0, 0.0, MAXIMUM_DEGREES, "The most °F nearby cold blocks take away together.");
             blockTemps = builder.defineStringList("blockTemps", List.of(
-                    "minecraft:lava=25", "minecraft:lava_cauldron=25", "#minecraft:fire=15", "#minecraft:campfires=15",
-                    "minecraft:furnace=10", "minecraft:smoker=10", "minecraft:blast_furnace=10", "minecraft:magma_block=8",
+                    "minecraft:lava=30", "minecraft:lava_cauldron=30", "#minecraft:fire=20", "#minecraft:campfires=20",
+                    "minecraft:furnace=20", "minecraft:smoker=20", "minecraft:blast_furnace=20", "minecraft:magma_block=10",
                     "minecraft:blue_ice=-20", "minecraft:packed_ice=-15", "minecraft:ice=-10", "minecraft:powder_snow=-10", "minecraft:snow_block=-5"),
                     "°F a hot (#impactslib:heat_sources, when lit) or cold (#impactslib:cold_sources) block gives right next to you, as block=°F or #tag=°F.");
             unlistedHeatSource = builder.defineDouble("unlistedHeatSource", 10.0, 0.0, MAXIMUM_DEGREES, "°F from a heat source not in blockTemps.");
@@ -338,6 +370,14 @@ public final class VitalityServerConfig {
             foodTemperatures = builder.defineStringList("foodTemperatures", List.of(
                     "impactsvitality:cold_water=-15", "minecraft:melon_slice=-15", "#impactsvitality:soups=15", "#impactsfood:toasted_foods=5"),
                     "Body temperature a drink or food changes right away, as item=points or #tag=points.");
+            coldItemChange = builder.defineDouble("coldItemChange", -15.0, -100.0, 100.0,
+                    "Body temperature change from eating or drinking something Cold (its own temperature, from Lib). Frozen things can't be drunk.");
+            warmItemChange = builder.defineDouble("warmItemChange", 7.0, -100.0, 100.0, "From something Warm.");
+            hotItemChange = builder.defineDouble("hotItemChange", 15.0, -100.0, 100.0, "From something Hot.");
+            carriedColdItemChill = builder.defineDouble("carriedColdItemChill", 2.0, 0.0, MAXIMUM_DEGREES,
+                    "°F each Cold stack carried (not in a pack) takes off the air you feel, while it warms up.");
+            carriedFrozenItemChill = builder.defineDouble("carriedFrozenItemChill", 4.0, 0.0, MAXIMUM_DEGREES, "°F each Freezing stack carried takes off.");
+            carriedChillCap = builder.defineDouble("carriedChillCap", 12.0, 0.0, MAXIMUM_DEGREES, "The most °F carried cold things take off together.");
         }
     }
 
@@ -349,6 +389,11 @@ public final class VitalityServerConfig {
         public final ConfigValue<Double> warmArmorChestWarmth;
         public final ConfigValue<Double> coolingArmorCooling;
         public final ConfigValue<Double> conductiveArmorPenalty;
+        public final ConfigValue<Double> veryWarmArmorWarmth;
+        public final ConfigValue<Double> veryWarmArmorChestWarmth;
+        public final ConfigValue<Double> veryCoolingArmorCooling;
+        public final ConfigValue<Double> veryCoolingArmorChestCooling;
+        public final ConfigValue<Integer> sewingThreadUsed;
         public final ConfigValue<Double> woolLiningWarmth;
         public final ConfigValue<Double> furLiningWarmth;
         public final ConfigValue<Double> leatherLiningCooling;
@@ -366,6 +411,14 @@ public final class VitalityServerConfig {
                     "Cooling per piece of #impactsvitality:cooling_armor (chainmail breathes).");
             conductiveArmorPenalty = builder.defineDouble("conductiveArmorPenalty", 1.0, -MAXIMUM_POINTS, MAXIMUM_POINTS,
                     "Warmth and cooling lost per piece of #impactsvitality:conductive_armor (iron: metal makes heat and cold worse).");
+            veryWarmArmorWarmth = builder.defineDouble("veryWarmArmorWarmth", 4.0, -MAXIMUM_POINTS, MAXIMUM_POINTS,
+                    "Warmth per piece of #impactsvitality:very_warm_armor (the fur set).");
+            veryWarmArmorChestWarmth = builder.defineDouble("veryWarmArmorChestWarmth", 5.0, -MAXIMUM_POINTS, MAXIMUM_POINTS, "Warmth of a very warm chest piece.");
+            veryCoolingArmorCooling = builder.defineDouble("veryCoolingArmorCooling", 3.0, -MAXIMUM_POINTS, MAXIMUM_POINTS,
+                    "Cooling per piece of #impactsvitality:very_cooling_armor (the linen set).");
+            veryCoolingArmorChestCooling = builder.defineDouble("veryCoolingArmorChestCooling", 4.0, -MAXIMUM_POINTS, MAXIMUM_POINTS,
+                    "Cooling of a very cooling chest piece.");
+            sewingThreadUsed = builder.defineInteger("sewingThreadUsed", 1, 0, MAXIMUM_MATERIALS, "Thread (#impactsvitality:sewing_thread) the Sewing Table uses per lining.");
             woolLiningWarmth = builder.defineDouble("woolLiningWarmth", 2.0, -MAXIMUM_POINTS, MAXIMUM_POINTS, "Warmth of a Wool Lining.");
             furLiningWarmth = builder.defineDouble("furLiningWarmth", 3.0, -MAXIMUM_POINTS, MAXIMUM_POINTS, "Warmth of a Fur Lining.");
             leatherLiningCooling = builder.defineDouble("leatherLiningCooling", 2.0, -MAXIMUM_POINTS, MAXIMUM_POINTS, "Cooling of a Leather Lining.");
@@ -381,6 +434,11 @@ public final class VitalityServerConfig {
     public static final class AirSettings {
         private static final int MAXIMUM_HEIGHT = 2048;
 
+        public final ConfigValue<Double> idleBreathing;
+        public final ConfigValue<Double> walkingBreathing;
+        public final ConfigValue<Double> hardBreathing;
+        public final ConfigValue<Integer> jumpBreathTicks;
+        public final ConfigValue<Integer> attackBreathTicks;
         public final ConfigValue<Integer> goodFromY;
         public final ConfigValue<Integer> thinAboveY;
         public final ConfigValue<Integer> veryThinAboveY;
@@ -413,6 +471,12 @@ public final class VitalityServerConfig {
             doesWaterBreathingProtect = builder.defineBoolean("waterBreathingProtects", true, "Water Breathing and Conduit Power protect against bad air.");
             respirationSlowingPerLevel = builder.defineDouble("respirationSlowingPerLevel", 1.0 / 3.0, 0.0, 1.0,
                     "Each level of Respiration slows bubble loss by this share (a third: Respiration III stops it).");
+            idleBreathing = builder.defineDouble("idleBreathing", 0.5, 0.0, 10.0,
+                    "How fast air runs out standing still, underwater or in bad air (1 = the base rate). Air Tanks follow the same rates.");
+            walkingBreathing = builder.defineDouble("walkingBreathing", 1.0, 0.0, 10.0, "How fast while walking.");
+            hardBreathing = builder.defineDouble("hardBreathing", 2.0, 0.0, 10.0, "How fast while sprinting or swimming.");
+            jumpBreathTicks = builder.defineInteger("jumpBreathTicks", 10, 0, 1000, "Each jump costs this many extra ticks of air.");
+            attackBreathTicks = builder.defineInteger("attackBreathTicks", 6, 0, 1000, "Each attack costs this many extra ticks of air.");
         }
     }
 
@@ -422,28 +486,46 @@ public final class VitalityServerConfig {
 
         public final ConfigValue<Integer> clothMaskDampTicks;
         public final ConfigValue<Double> dampMaskSmokeSlowing;
+        public final ConfigValue<Double> dirtyMaskSmokeSlowing;
         public final ConfigValue<Integer> airBladderUses;
         public final ConfigValue<Integer> airBladderBubbles;
         public final ConfigValue<Integer> bottledAirBubbles;
         public final ConfigValue<Integer> airTankTicks;
         public final ConfigValue<Integer> shulkerAirTankTicks;
         public final ConfigValue<Integer> tankRefillTicks;
-        public final ConfigValue<Double> rebreatherFilterMultiplier;
         public final ConfigValue<Double> rebreatherTankMultiplier;
         public final ConfigValue<Integer> compressorRefillTicks;
+        public final ConfigValue<Integer> airTankRatingPsi;
+        public final ConfigValue<Integer> shulkerAirTankRatingPsi;
+        public final ConfigValue<Double> tankMaximumOverfill;
+        public final ConfigValue<Double> tankBurstChancePerSecond;
+        public final ConfigValue<Double> tankBurstDamage;
+        public final ConfigValue<Integer> handPumpTicks;
 
         private BreathingSettings(ConfigSpecBuilder builder) {
             clothMaskDampTicks = builder.defineInteger("clothMaskDampTicks", 2400, 1, MAXIMUM_TICKS, "Ticks a dampened Cloth Mask stays damp while worn.");
             dampMaskSmokeSlowing = builder.defineDouble("dampMaskSmokeSlowing", 2.0, 1.0, 100.0, "A damp mask makes smoky air take bubbles this many times slower.");
+            dirtyMaskSmokeSlowing = builder.defineDouble("dirtyMaskSmokeSlowing", 1.3, 1.0, 100.0,
+                    "A Dirty Mask (dampened with water worse than Decent) slows smoky air only this many times. Dampen it with Decent water or better to clean it.");
             airBladderUses = builder.defineInteger("airBladderUses", 3, 1, MAXIMUM_USES, "Uses an Air Bladder holds per fill.");
             airBladderBubbles = builder.defineInteger("airBladderBubbles", 4, 1, 10, "Bubbles one use of an Air Bladder gives back in thin air.");
-            bottledAirBubbles = builder.defineInteger("bottledAirBubbles", 5, 1, 10, "Bubbles a Bottled Air gives back.");
-            airTankTicks = builder.defineInteger("airTankTicks", 3600, 1, MAXIMUM_TANK_TICKS, "Ticks of thin air an Air Tank supplies (3 minutes).");
+            bottledAirBubbles = builder.defineInteger("bottledAirBubbles", 10, 1, 10, "Bubbles a Bottled Air gives back, all of it in one breath (10 is a full bar).");
+            airTankTicks = builder.defineInteger("airTankTicks", 3600, 1, MAXIMUM_TANK_TICKS,
+                    "Ticks an Air Tank at its rating supplies, breathing at a walking pace (3 minutes). Harder work uses it faster.");
             shulkerAirTankTicks = builder.defineInteger("shulkerAirTankTicks", 18000, 1, MAXIMUM_TANK_TICKS, "Ticks a Shulker Air Tank supplies (15 minutes).");
-            tankRefillTicks = builder.defineInteger("tankRefillTicks", 600, 1, MAXIMUM_TICKS, "Ticks an empty tank takes to refill in good air (30 seconds).");
-            rebreatherFilterMultiplier = builder.defineDouble("rebreatherFilterMultiplier", 2.0, 1.0, 100.0, "Filters last this many times longer in a Rebreather.");
+            tankRefillTicks = builder.defineInteger("tankRefillTicks", 600, 1, MAXIMUM_TICKS,
+                    "Ticks an empty tank takes to refill to its rating in good air (30 seconds). Only a compressor pumps past the rating.");
             rebreatherTankMultiplier = builder.defineDouble("rebreatherTankMultiplier", 2.0, 1.0, 100.0, "Air Tanks last this many times longer with a Rebreather.");
-            compressorRefillTicks = builder.defineInteger("compressorRefillTicks", 100, 1, MAXIMUM_TICKS, "Ticks the Air Compressor takes to fill a tank (5 seconds).");
+            compressorRefillTicks = builder.defineInteger("compressorRefillTicks", 100, 1, MAXIMUM_TICKS,
+                    "Ticks the Air Compressor takes to fill a tank to its rating (5 seconds). Left in, it keeps pumping past the rating.");
+            airTankRatingPsi = builder.defineInteger("airTankRatingPsi", 3000, 1, 100000, "An Air Tank's rated pressure in PSI. A full tank lasts airTankTicks.");
+            shulkerAirTankRatingPsi = builder.defineInteger("shulkerAirTankRatingPsi", 4500, 1, 100000, "A Shulker Air Tank's rated pressure in PSI.");
+            tankMaximumOverfill = builder.defineDouble("tankMaximumOverfill", 1.2, 1.0, 10.0,
+                    "How far past its rating a tank can be pumped (1.2 = 120%). Over the rating it leaks back down when not on a compressor.");
+            tankBurstChancePerSecond = builder.defineDouble("tankBurstChancePerSecond", 0.02, 0.0, 1.0,
+                    "Chance each second that a tank over its rating bursts while it's pumped or breathed from.");
+            tankBurstDamage = builder.defineDouble("tankBurstDamage", 6.0, 0.0, 100.0, "Damage of a bursting tank to its wearer. The tank is left empty.");
+            handPumpTicks = builder.defineInteger("handPumpTicks", 100, 1, MAXIMUM_TICKS, "Ticks the Hand Air Pump takes to fill an Air Bladder (5 seconds).");
         }
     }
 

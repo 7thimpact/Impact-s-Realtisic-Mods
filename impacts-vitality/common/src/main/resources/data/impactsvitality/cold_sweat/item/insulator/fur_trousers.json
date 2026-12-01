@@ -1,0 +1,15 @@
+{
+  "required_mods": [
+    "cold_sweat"
+  ],
+  "type": "armor",
+  "item": {
+    "items": [
+      "impactsvitality:fur_trousers"
+    ]
+  },
+  "insulation": {
+    "cold": 12,
+    "heat": 2
+  }
+}

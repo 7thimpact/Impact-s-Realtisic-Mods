@@ -5,9 +5,11 @@ import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.InventoryStartup;
 import com.impact.realisticinventory.forge.client.InventoryForgeClient;
 import com.impact.realisticinventory.forge.condition.BackSlotEnabledCondition;
+import com.impact.realisticinventory.forge.condition.ChestSlotEnabledCondition;
 import com.impact.realisticinventory.forge.condition.PacksEnabledCondition;
 import com.impact.realisticinventory.forge.curios.InventoryCurios;
 import com.impact.realisticinventory.forge.datagen.InventoryDataGenerators;
+import com.impact.realisticinventory.forge.enchantment.InventoryEnchantments;
 import com.impact.realisticinventory.inventory.SlotLocks;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.fml.common.Mod;
@@ -21,6 +23,7 @@ import net.minecraftforge.registries.RegisterEvent;
 public final class ImpactsInventoryForge {
     public ImpactsInventoryForge(FMLJavaModLoadingContext context) {
         ForgeModConstruction.run(context, InventoryStartup::onModConstruction);
+        InventoryEnchantments.register();
         InventoryCurios.register(context.getModEventBus());
         InventoryForgeEvents.register();
         SlotLocks.registerLockedSlotRule(ForgeSlotLocks::isLockedItemHandlerSlot);
@@ -36,6 +39,7 @@ public final class ImpactsInventoryForge {
         if (event.getRegistryKey().equals(ForgeRegistries.Keys.RECIPE_SERIALIZERS)) {
             CraftingHelper.register(PacksEnabledCondition.Serializer.INSTANCE);
             CraftingHelper.register(BackSlotEnabledCondition.Serializer.INSTANCE);
+            CraftingHelper.register(ChestSlotEnabledCondition.Serializer.INSTANCE);
         }
     }
 }

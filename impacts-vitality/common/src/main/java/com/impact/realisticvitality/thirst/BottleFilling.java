@@ -1,5 +1,6 @@
 package com.impact.realisticvitality.thirst;
 
+import com.impact.lib.item.ImpactsItems;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.debug.VitalityLogCategories;
@@ -124,16 +125,29 @@ public final class BottleFilling {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    /**
+     * Every use gives a filled bottle: the last glass bottle in hand becomes it, otherwise it goes to the inventory or
+     * drops at the player's feet. (Vanilla's helper skips the bottle in creative when one like it is already carried,
+     * while the cauldron still loses its water, so a boiling cauldron seemed to give water only once.)
+     */
     private static void giveBottle(Player player, InteractionHand hand, ItemStack held, WaterPurity purity, String source) {
-        BottledWater water = BottledWater.filledWith(purity);
+        ItemStack bottle = VitalityItems.bottle(BottledWater.filledWith(purity));
         player.awardStat(Stats.ITEM_USED.get(held.getItem()));
-        player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, VitalityItems.bottle(water)));
+        boolean isLastBottle = held.getCount() == 1 && !player.getAbilities().instabuild;
+        if (isLastBottle) {
+            player.setItemInHand(hand, bottle);
+        } else {
+            if (!player.getAbilities().instabuild) {
+                held.shrink(1);
+            }
+            ImpactsItems.giveOrDrop(player, bottle);
+        }
         logFilled(player, purity, source);
     }
 
     static void logFilled(Player player, WaterPurity purity, String source) {
         LOG.debug(VitalityLogCategories.DRINK, "bottle filled", "player", player.getScoreboardName(), "source", source,
-                "purity", purity.serializedName, "boiling", purity == WaterPurity.PURIFIED);
+                "purity", purity.serializedName);
     }
 
     private static void emptyBottle(Player player, InteractionHand hand, ItemStack held) {

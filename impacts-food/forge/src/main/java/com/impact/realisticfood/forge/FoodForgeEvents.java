@@ -5,11 +5,16 @@ import com.impact.realisticfood.advancement.FoodAchievements;
 import com.impact.realisticfood.boiling.CauldronInteractions;
 import com.impact.realisticfood.boiling.CauldronPots;
 import com.impact.realisticfood.bucket.CampfireBuckets;
+import com.impact.realisticfood.ice.WaterBowls;
 import com.impact.realisticfood.raw.RawFoodRisk;
+import com.impact.realisticfood.spoiling.SpoiledFoodSickness;
+import com.impact.realisticfood.stoneboiling.PebbleHeating;
+import com.impact.realisticfood.stoneboiling.StoneBoilingPots;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
@@ -28,7 +33,9 @@ final class FoodForgeEvents {
         MinecraftForge.EVENT_BUS.addListener(FoodForgeEvents::onItemUseFinished);
         MinecraftForge.EVENT_BUS.addListener(FoodForgeEvents::onItemSmelted);
         MinecraftForge.EVENT_BUS.addListener(FoodForgeEvents::onAdvancementEarned);
-        // Early, so no other mod fills a bottle from a soup or pours the water bucket meant for a campfire; other clicks pass.
+        MinecraftForge.EVENT_BUS.addListener(FoodForgeEvents::onPlayerLoggedOut);
+        MinecraftForge.EVENT_BUS.addListener(FoodForgeEvents::onRightClickItem);
+        // Early, so no other mod fills a bottle from a soup or pours a bucket meant for a pot; other clicks pass.
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, FoodForgeEvents::onRightClickBlock);
     }
 
@@ -41,6 +48,7 @@ final class FoodForgeEvents {
     private static void onItemUseFinished(LivingEntityUseItemEvent.Finish event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             RawFoodRisk.onEaten(player, event.getItem());
+            SpoiledFoodSickness.onEaten(player, event.getItem());
             FoodAchievements.onEaten(player, event.getItem());
         }
     }
@@ -58,6 +66,17 @@ final class FoodForgeEvents {
         }
     }
 
+    // A vanilla bowl dipped in a water source fills with water (Food's Glass Bowl does the same in its own use method).
+    private static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+        if (!event.getItemStack().is(Items.BOWL)) {
+            return;
+        }
+        if (WaterBowls.tryFillFromWorld(event.getLevel(), event.getEntity(), event.getHand())) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
+        }
+    }
+
     private static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (CauldronInteractions.isBottleRefused(event.getLevel(), event.getPos(), event.getItemStack())) {
             event.setCanceled(true);
@@ -65,10 +84,20 @@ final class FoodForgeEvents {
             return;
         }
         Direction face = event.getFace() == null ? Direction.UP : event.getFace();
-        InteractionResult placing = CampfireBuckets.tryPlace(event.getLevel(), event.getPos(), face, event.getEntity(), event.getHand());
-        if (placing != InteractionResult.PASS) {
-            event.setCanceled(true);
-            event.setCancellationResult(placing);
+        InteractionResult result = CampfireBuckets.tryPlace(event.getLevel(), event.getPos(), face, event.getEntity(), event.getHand());
+        if (result == InteractionResult.PASS) {
+            result = StoneBoilingPots.tryPlace(event.getLevel(), event.getPos(), face, event.getEntity(), event.getHand());
         }
+        if (result == InteractionResult.PASS) {
+            result = PebbleHeating.tryHeat(event.getLevel(), event.getPos(), event.getEntity(), event.getHand());
+        }
+        if (result != InteractionResult.PASS) {
+            event.setCanceled(true);
+            event.setCancellationResult(result);
+        }
+    }
+
+    private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        PebbleHeating.forget(event.getEntity());
     }
 }

@@ -12,24 +12,29 @@ import com.impact.realisticcrafting.config.CraftingCommonConfig;
 import com.impact.realisticcrafting.config.CraftingFeature;
 import com.impact.realisticcrafting.config.CraftingServerConfig;
 import com.impact.realisticcrafting.item.CraftingPart;
+import com.impact.realisticcrafting.item.LooseIron;
 import com.impact.realisticcrafting.item.LooseItem;
 import com.impact.realisticcrafting.item.ToolKind;
 import com.impact.realisticcrafting.item.ToolMaterial;
 import com.impact.realisticcrafting.registry.CraftingItems;
 import com.impact.realisticcrafting.registry.CraftingTags;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 import static com.impact.realisticcrafting.forge.gametest.CraftingTestGrids.atTable;
@@ -45,6 +50,32 @@ public final class CraftingHammeringGameTests {
     private static final ItemStack NO_ITEM = ItemStack.EMPTY;
 
     private CraftingHammeringGameTests() {
+    }
+
+    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
+    public static void aLooseToolUsedToMineFallsApart(GameTestHelper helper) {
+        ServerPlayer player = MockPlayers.joinWorld(helper.getLevel());
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            ItemStack loosePickaxe = new ItemStack(CraftingItems.looseTool(ToolMaterial.STONE, ToolKind.PICKAXE));
+            player.setItemInHand(InteractionHand.MAIN_HAND, loosePickaxe);
+            BlockPos dirt = helper.absolutePos(new BlockPos(1, 1, 1));
+            loosePickaxe.mineBlock(helper.getLevel(), Blocks.DIRT.defaultBlockState(), dirt, player);
+            helper.assertTrue(player.getMainHandItem().isEmpty(), "Mining with a loose pickaxe breaks it apart");
+            List<ItemEntity> parts = helper.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(3.0));
+            boolean droppedHead = parts.stream().anyMatch(part -> part.getItem().is(part(ToolMaterial.STONE, ToolKind.PICKAXE)));
+            long droppedSticks = parts.stream().filter(part -> part.getItem().is(CraftingItems.part(CraftingPart.TRIMMED_STICK))).count();
+            helper.assertTrue(droppedHead, "Its head drops in front of the player");
+            helper.assertTrue(droppedSticks == 2, "and both Trimmed Sticks: " + droppedSticks);
+            parts.forEach(ItemEntity::discard);
+            ItemStack looseCauldron = new ItemStack(CraftingItems.looseIron(LooseIron.CAULDRON));
+            player.setItemInHand(InteractionHand.MAIN_HAND, looseCauldron);
+            looseCauldron.mineBlock(helper.getLevel(), Blocks.DIRT.defaultBlockState(), dirt, player);
+            helper.assertTrue(player.getMainHandItem().is(CraftingItems.looseIron(LooseIron.CAULDRON)), "Unfinished iron goods aren't tools: they stay whole");
+        } finally {
+            MockPlayers.leaveWorld(player);
+        }
+        helper.succeed();
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)

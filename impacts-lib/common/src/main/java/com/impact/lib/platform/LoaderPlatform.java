@@ -4,6 +4,7 @@ import com.impact.lib.config.ConfigSpecBuilder;
 import com.impact.lib.config.ConfigType;
 import com.impact.lib.event.WaterFilled;
 import com.impact.lib.network.NetworkChannel;
+import com.impact.lib.registry.MenuFactory;
 import com.impact.lib.registry.MenuWithDataFactory;
 import com.impact.lib.registry.ModRegistrar;
 import net.minecraft.advancements.CriterionTrigger;
@@ -97,6 +98,9 @@ public interface LoaderPlatform {
 
     /** A builder for a mod's creative tab. Vanilla's builder asks for a row and column, which only fit vanilla's own tabs. */
     CreativeModeTab.Builder creativeTabBuilder();
+
+    /** A menu type for a menu opened with vanilla's {@code openMenu}. Vanilla keeps its constructor private. */
+    <M extends AbstractContainerMenu> MenuType<M> menuType(MenuFactory<M> clientFactory);
 
     /** A menu type whose client copy is built from extra data the server sends (a slot count, a position, ...). */
     <M extends AbstractContainerMenu> MenuType<M> menuTypeWithData(MenuWithDataFactory<M> clientFactory);

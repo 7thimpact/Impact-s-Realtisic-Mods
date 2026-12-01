@@ -1,0 +1,10 @@
+{
+  "type": "impactsfood:chilled_food",
+  "category": "misc",
+  "conditions": [
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "ice_cubes"
+    }
+  ]
+}

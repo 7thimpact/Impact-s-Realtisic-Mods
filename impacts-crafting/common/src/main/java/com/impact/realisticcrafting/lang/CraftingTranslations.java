@@ -35,6 +35,7 @@ public final class CraftingTranslations {
     public static final String CREATIVE_TAB = CreativeTabs.titleKey(CraftingMod.MOD_ID);
     /** Minecraft names a tab after its root; this key is for tools that list tabs by mod. */
     public static final String ADVANCEMENT_TAB = "advancements." + CraftingMod.MOD_ID + ".tab";
+    public static final String TABLE_USES_LEFT = "container." + CraftingMod.MOD_ID + ".uses_left";
     public static final String JEI_HAMMERING = jeiKey("hammering");
     public static final String JEI_DYE_VAT = jeiKey("dye_vat");
     public static final String JEI_HOLD_TIME = jeiKey("hold_time");
@@ -67,6 +68,7 @@ public final class CraftingTranslations {
         Map<String, String> english = new LinkedHashMap<>();
         english.put(CREATIVE_TAB, "Impact's Realistic Crafting");
         english.put(ADVANCEMENT_TAB, "Realistic Crafting");
+        english.put(TABLE_USES_LEFT, "%s uses left");
         for (PebbleKind kind : PebbleKind.values()) {
             english.put(ITEM_KEY_PREFIX + kind.itemPath, titleCase(kind.itemPath));
             english.put(BLOCK_KEY_PREFIX + kind.blockPath, kind == PebbleKind.STONE ? "Loose Pebbles" : "Loose " + titleCase(kind.itemPath) + "s");
@@ -125,8 +127,8 @@ public final class CraftingTranslations {
         for (BucketMold stage : BucketMold.values()) {
             english.put(ITEM_KEY_PREFIX + stage.path, titleCase(stage.path));
         }
-        english.put(MoltenBucketMoldItem.HOT_HINT_KEY, "Hot! Cool it in water (right-click water or a water cauldron) for a bucket.");
-        english.put(LooseItem.HAMMER_HINT_KEY, "Seat the head: a hammer (a pebble will do) in the off hand, hold right-click.");
+        english.put(MoltenBucketMoldItem.HOT_HINT_KEY, "Cool it in water (right-click water or a water cauldron) for a bucket.");
+        english.put(LooseItem.HAMMER_HINT_KEY, "Seat the head: a hammer (a pebble will do) in the off hand, hold right-click. Used to mine or hit before then, it falls apart into its parts.");
         for (LooseIron.Finish finish : LooseIron.Finish.values()) {
             english.put(finish.hintKey, finish.englishHint);
         }
@@ -148,8 +150,12 @@ public final class CraftingTranslations {
     }
 
     private static void addHints(Map<String, String> english) {
-        english.put(CraftingHints.MADE_FROM_KEY, "Made from %s");
-        english.put(CraftingHints.NEXT_KEY, "Next: %s");
+        english.put(CraftingHints.NEXT_TITLE_KEY, "Next step:");
+        english.put(CraftingHints.MADE_FROM_TITLE_KEY, "Made from:");
+        english.put(LooseItem.UNFINISHED_KEY, "Unfinished");
+        english.put(LooseItem.FINISHING_TITLE_KEY, "Finishing it:");
+        english.put(MoltenBucketMoldItem.HOT_KEY, "Hot!");
+        english.put(MoltenBucketMoldItem.COOLING_TITLE_KEY, "Cooling it:");
         CraftingHints.ENGLISH.forEach((hintName, hint) -> {
             english.put(CraftingHints.madeFromKey(hintName), hint.madeFrom());
             english.put(CraftingHints.nextKey(hintName), hint.next());

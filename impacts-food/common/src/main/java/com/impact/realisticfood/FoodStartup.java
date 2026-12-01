@@ -5,6 +5,7 @@ import com.impact.lib.StartupSummary;
 import com.impact.lib.fuel.CompostRegistry;
 import com.impact.lib.fuel.FuelRegistry;
 import com.impact.lib.log.ImpactsLog;
+import com.impact.lib.temperature.ItemTemperatures;
 import com.impact.lib.water.WaterVessels;
 import com.impact.realisticfood.advancement.FoodTriggers;
 import com.impact.realisticfood.boiling.BoilingRecipes;
@@ -19,11 +20,18 @@ import com.impact.realisticfood.cooking.StyleCooking;
 import com.impact.realisticfood.cutting.Cutting;
 import com.impact.realisticfood.debug.FoodLogCategories;
 import com.impact.realisticfood.food.FixedFood;
+import com.impact.realisticfood.ice.ChilledFoodRecipes;
+import com.impact.realisticfood.ice.IceMelting;
+import com.impact.realisticfood.ice.WaterBowls;
+import com.impact.realisticfood.item.HotPebbleItem;
 import com.impact.realisticfood.network.FoodNetwork;
 import com.impact.realisticfood.registry.FoodItems;
 import com.impact.realisticfood.registry.FoodSounds;
 import com.impact.realisticfood.soup.SoupRecipes;
 import com.impact.realisticfood.spit.Spits;
+import com.impact.realisticfood.spoiling.Spoiling;
+import com.impact.realisticfood.stoneboiling.StoneBoilingPotWaterVessel;
+import com.impact.realisticfood.stoneboiling.StoneBoilingPots;
 
 /** Food's startup steps that don't depend on the mod loader. */
 public final class FoodStartup {
@@ -50,17 +58,24 @@ public final class FoodStartup {
         PieceCooking.register();
         StyleCooking.register();
         registerFuelAndCompost();
+        ItemTemperatures.registerAging(new Spoiling());
+        ItemTemperatures.registerAging(new IceMelting());
+        ChilledFoodRecipes.register();
         BoilingRecipes.register();
         SoupRecipes.register();
         CampfireBuckets.register();
+        StoneBoilingPots.register();
         Spits.register();
         FoodNetwork.create();
         ImpactsLib.registerBoilingProvider(FoodMod.MOD_ID, PotBoiling::isBoiling);
         WaterVessels.registerProvider(FoodMod.MOD_ID, new CampfireBucketWaterVessel());
+        WaterVessels.registerProvider(FoodMod.MOD_ID, new StoneBoilingPotWaterVessel());
         ImpactsLib.onModsReady(impactMods -> {
             FuelRegistry.register(FoodItems.fixedFood(FixedFood.BURNT_FOOD), stack -> FoodServerConfig.get().burntFood.burnTicks.get());
             FuelRegistry.register(Spits.spitItem(), SPIT_BURN_TICKS);
             FoodTriggers.registerAll();
+            WaterBowls.registerFreezing();
+            ItemTemperatures.registerChange(FoodItems.hotPebble(), HotPebbleItem::cooledAt);
             logStartup();
         });
     }
@@ -74,6 +89,8 @@ public final class FoodStartup {
     private static void registerFuelAndCompost() {
         CompostRegistry.register(() -> FoodItems.fixedFood(FixedFood.BURNT_FOOD), () -> FoodServerConfig.get().burntFood.compostChance.get().floatValue());
         CompostRegistry.register(() -> FoodItems.fixedFood(FixedFood.MUSH), () -> FoodServerConfig.get().mush.compostChance.get().floatValue());
+        CompostRegistry.register(() -> FoodItems.fixedFood(FixedFood.ROTTEN_FOOD),
+                () -> FoodServerConfig.get().spoiling.rottenFoodCompostChance.get().floatValue());
     }
 
     private static void logStartup() {

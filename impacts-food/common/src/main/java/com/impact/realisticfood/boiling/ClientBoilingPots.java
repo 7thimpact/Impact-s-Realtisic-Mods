@@ -1,9 +1,11 @@
 package com.impact.realisticfood.boiling;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -18,11 +20,11 @@ public final class ClientBoilingPots {
     private ClientBoilingPots() {
     }
 
-    public record PotView(Vec3 surfaceCenter, boolean isBoiling, SoupState soupState, long expiresAtGameTime) {
+    public record PotView(Vec3 surfaceCenter, boolean isBoiling, SoupState soupState, List<ItemStack> floatingItems, long expiresAtGameTime) {
     }
 
-    public static void update(BlockPos position, Vec3 surfaceCenter, boolean isBoiling, SoupState soupState, long gameTime) {
-        POTS_BY_POSITION.put(position.immutable(), new PotView(surfaceCenter, isBoiling, soupState, gameTime + ENTRY_LIFETIME_TICKS));
+    public static void update(BlockPos position, Vec3 surfaceCenter, boolean isBoiling, SoupState soupState, List<ItemStack> floatingItems, long gameTime) {
+        POTS_BY_POSITION.put(position.immutable(), new PotView(surfaceCenter, isBoiling, soupState, floatingItems, gameTime + ENTRY_LIFETIME_TICKS));
     }
 
     public static boolean isBoiling(Level level, BlockPos position) {

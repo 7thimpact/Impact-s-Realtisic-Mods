@@ -2,16 +2,14 @@ package com.impact.realisticvitality.client;
 
 import com.impact.lib.hud.HudBounds;
 import com.impact.lib.hud.HudLayout;
-import com.impact.realisticvitality.config.TemperatureUnit;
-import com.impact.realisticvitality.config.VitalityClientConfig;
 import com.impact.realisticvitality.config.VitalityNeed;
 import com.impact.realisticvitality.config.VitalityServerConfig;
+import com.impact.realisticvitality.player.CarriedItems;
 import com.impact.realisticvitality.player.TemperatureState;
 import com.impact.realisticvitality.player.VitalityExemptions;
 import com.impact.realisticvitality.registry.VitalityItems;
 import com.impact.realisticvitality.temperature.BodyState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -21,8 +19,9 @@ import net.minecraft.util.Mth;
  * face, a 270° scale whose colored zones are always shown (blues for the cold bands, green for comfortable, then
  * yellow, orange and red for the hot bands), and a needle that sweeps from the coldest end at the lower left over the
  * top to the hottest at the lower right. A small arrow in the face says whether you're warming (red, up) or cooling
- * (blue, down), and the bezel flashes in the needle's zone color at Cold, Hot and beyond. Carrying a Thermometer adds
- * the ambient readout under it. It centers on the hotbar bounds Lib publishes.
+ * (blue, down), and the bezel flashes in the needle's zone color at Cold, Hot and beyond. The gauge has no numbers and
+ * shows only while the player carries a Thermometer; without one, they read how they feel from their gestures and the
+ * frost and heat effects. It sits centered on the screen, over the main hand's slot, above the hotbar Lib publishes.
  */
 public final class TemperatureGauge {
     private static final int DIAL_SIZE = 21;
@@ -53,8 +52,6 @@ public final class TemperatureGauge {
     /** Room for the experience level number, drawn centered above the bar when the player has levels. */
     private static final int LEVEL_NUMBER_HEIGHT = 9;
     private static final float PULSE_TICKS = 20.0F;
-    private static final int READOUT_COLOR = 0xFFFFFF;
-    private static final String NO_READING = "--";
 
     private TemperatureGauge() {
     }
@@ -64,13 +61,14 @@ public final class TemperatureGauge {
         if (player == null || !ClientVitality.isNeedOn(VitalityNeed.TEMPERATURE) || VitalityExemptions.isExempt(player)) {
             return;
         }
+        if (!CarriedItems.isCarried(player, VitalityItems.thermometer())) {
+            return;
+        }
         HudBounds hotbar = HudLayout.hotbarBounds(screenWidth, screenHeight);
-        int dialLeft = hotbar.left() + hotbar.width() / 2 - DIAL_SIZE / 2;
+        // The screen's center, not the hotbar's: Inventory's hand bar adds the off hand's slot on the left.
+        int dialLeft = screenWidth / 2 - DIAL_SIZE / 2;
         int levelRoom = player.experienceLevel > 0 ? LEVEL_NUMBER_HEIGHT : 0;
-        boolean hasThermometer = player.getInventory().hasAnyMatching(stack -> stack.is(VitalityItems.thermometer()));
-        float readoutScale = VitalityClientConfig.get().display.readoutScale.get().floatValue();
-        int readoutRoom = hasThermometer ? Mth.ceil(Minecraft.getInstance().font.lineHeight * readoutScale) : 0;
-        int dialTop = hotbar.top() - EXPERIENCE_BAR_GAP - levelRoom - readoutRoom - DIAL_SIZE;
+        int dialTop = hotbar.top() - EXPERIENCE_BAR_GAP - levelRoom - DIAL_SIZE;
         float body = ClientVitality.state().bodyTemperature();
         boolean isWarning = BodyState.of(body).isWarning();
         float pulse = (float) (0.5 + 0.5 * Math.sin((guiTicks + partialTick) / PULSE_TICKS * 2.0 * Math.PI));
@@ -79,9 +77,6 @@ public final class TemperatureGauge {
         int centerY = dialTop + DIAL_SIZE / 2;
         drawTrendArrow(graphics, centerX, centerY + ARROW_BELOW_CENTER, ClientVitality.bodyTrend());
         drawNeedle(graphics, centerX, centerY, body);
-        if (hasThermometer) {
-            drawReadout(graphics, centerX, dialTop + DIAL_SIZE, readoutScale);
-        }
     }
 
     /** The zone color the scale shows at a body temperature, from the server's band edges. */
@@ -155,19 +150,6 @@ public final class TemperatureGauge {
         int wideRow = isWarming ? top + 1 : top;
         graphics.fill(centerX, tipRow, centerX + 1, tipRow + 1, color);
         graphics.fill(centerX - 1, wideRow, centerX + 2, wideRow + 1, color);
-    }
-
-    // The ambient temperature in the units the client config asks for, centered under the dial.
-    private static void drawReadout(GuiGraphics graphics, int centerX, int top, float scale) {
-        float ambient = ClientVitality.state().ambientTemperature();
-        TemperatureUnit unit = VitalityClientConfig.get().display.units.get();
-        String readout = Float.isNaN(ambient) ? NO_READING + unit.symbol : Math.round(unit.fromFahrenheit(ambient)) + unit.symbol;
-        Font font = Minecraft.getInstance().font;
-        graphics.pose().pushPose();
-        graphics.pose().translate(centerX, top, 0.0F);
-        graphics.pose().scale(scale, scale, 1.0F);
-        graphics.drawString(font, readout, -font.width(readout) / 2, 0, READOUT_COLOR, true);
-        graphics.pose().popPose();
     }
 
     private static int blend(int from, int to, float share) {

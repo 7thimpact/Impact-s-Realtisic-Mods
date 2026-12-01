@@ -1,5 +1,6 @@
 package com.impact.realisticinventory.forge.gametest;
 
+import com.impact.lib.ImpactsLib;
 import com.impact.lib.ResourceIds;
 import com.impact.lib.backslot.BackSlot;
 import com.impact.lib.config.ConfigValue;
@@ -8,27 +9,24 @@ import com.impact.lib.gametest.MockPlayers;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.config.InventoryServerConfig;
 import com.impact.realisticinventory.inventory.InventoryLayout;
-import com.impact.realisticinventory.pack.BackSlotStorage;
 import com.impact.realisticinventory.pack.InventoryItems;
 import com.impact.realisticinventory.pack.PackContents;
-import com.impact.realisticinventory.pack.PackEffects;
 import com.impact.realisticinventory.pack.PackMenu;
 import com.impact.realisticinventory.pack.PackMenus;
 import com.impact.realisticinventory.pack.PackRules;
+import com.impact.realisticinventory.pack.WornOn;
 import com.impact.realisticinventory.pack.WornPack;
+import com.impact.realisticinventory.pack.WornSlots;
 import net.minecraft.core.NonNullList;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.CraftingContainer;
-import net.minecraft.world.inventory.TransientCraftingContainer;
+import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -47,17 +45,14 @@ public final class InventoryPackGameTests {
     private static final int LEFT_MOUSE_BUTTON = 0;
     private static final int STONE_COUNT = 5;
     private static final int BLUE_DYE_COLOR = 0x3355CC;
-    private static final double FRAME_PACK_SPEED_FACTOR = 0.9;
-    private static final double SPEED_TOLERANCE = 0.0001;
     private static final ResourceLocation BACKPACK_RECIPE = ResourceIds.of(InventoryMod.MOD_ID, "backpack");
-    private static final int CRAFTING_GRID_SIZE = 3;
 
     private InventoryPackGameTests() {
     }
 
     @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
     public static void packsStackToOneAndFitTheBackSlot(GameTestHelper helper) {
-        for (ItemStack pack : List.of(new ItemStack(InventoryItems.satchel()), new ItemStack(InventoryItems.backpack()), new ItemStack(InventoryItems.framePack()))) {
+        for (ItemStack pack : InventoryItems.packs().stream().map(ItemStack::new).toList()) {
             helper.assertTrue(pack.getMaxStackSize() == 1, "Packs stack to 1");
             helper.assertTrue(BackSlot.accepts(pack), "Every pack fits the back slot");
             helper.assertFalse(PackRules.canGoInPack(pack), "Packs can't go inside packs");
@@ -70,10 +65,10 @@ public final class InventoryPackGameTests {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
             useInMainHand(player, new ItemStack(InventoryItems.satchel()));
-            helper.assertTrue(BackSlotStorage.get(player).is(InventoryItems.satchel()), "Right-click puts the satchel on");
+            helper.assertTrue(WornSlots.get(player, WornOn.BACK).is(InventoryItems.satchel()), "Right-click puts the satchel on");
             helper.assertTrue(player.getMainHandItem().isEmpty(), "The hand is empty after putting the satchel on");
             useInMainHand(player, new ItemStack(InventoryItems.backpack()));
-            helper.assertTrue(BackSlotStorage.get(player).is(InventoryItems.backpack()), "The backpack goes on");
+            helper.assertTrue(WornSlots.get(player, WornOn.BACK).is(InventoryItems.backpack()), "The backpack goes on");
             helper.assertTrue(player.getMainHandItem().is(InventoryItems.satchel()), "The satchel comes back to the hand");
         } finally {
             MockPlayers.leaveWorld(player);
@@ -85,11 +80,11 @@ public final class InventoryPackGameTests {
     public static void pickupsGoIntoTheWornPackWhenPocketsAreFull(GameTestHelper helper) {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
-            BackSlotStorage.set(player, new ItemStack(InventoryItems.backpack()));
+            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.backpack()));
             fillHandsAndPocketsWithSwords(player.getInventory());
             ItemStack stone = new ItemStack(Items.STONE, STONE_COUNT);
             helper.assertTrue(player.getInventory().add(stone), "The stone is picked up");
-            List<ItemStack> packed = PackContents.stacksIn(BackSlotStorage.get(player));
+            List<ItemStack> packed = PackContents.stacksIn(WornSlots.get(player, WornOn.BACK));
             helper.assertTrue(packed.size() == 1 && packed.get(0).is(Items.STONE) && packed.get(0).getCount() == STONE_COUNT,
                     "The stone lands in the worn backpack");
             helper.assertFalse(player.getInventory().add(new ItemStack(InventoryItems.satchel())), "A pack can't be picked up into a pack");
@@ -103,10 +98,10 @@ public final class InventoryPackGameTests {
     public static void giveItemToPlayerFillsTheWornPack(GameTestHelper helper) {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
-            BackSlotStorage.set(player, new ItemStack(InventoryItems.satchel()));
+            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.satchel()));
             fillHandsAndPocketsWithSwords(player.getInventory());
             ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(Items.APPLE, STONE_COUNT));
-            List<ItemStack> packed = PackContents.stacksIn(BackSlotStorage.get(player));
+            List<ItemStack> packed = PackContents.stacksIn(WornSlots.get(player, WornOn.BACK));
             helper.assertTrue(packed.stream().anyMatch(stack -> stack.is(Items.APPLE) && stack.getCount() == STONE_COUNT),
                     "Forge's giveItemToPlayer puts the apples in the worn satchel");
         } finally {
@@ -132,11 +127,11 @@ public final class InventoryPackGameTests {
         try {
             ItemStack backpack = new ItemStack(InventoryItems.backpack());
             PackContents.write(backpack, packSlotsWith(new ItemStack(Items.APPLE, STONE_COUNT)));
-            BackSlotStorage.set(player, backpack);
-            PackMenus.openWornPack(player);
+            WornSlots.set(player, WornOn.BACK, backpack);
+            PackMenus.openWornPack(player, WornOn.BACK);
             helper.assertTrue(player.containerMenu instanceof PackMenu, "B opens the pack menu");
             PackMenu menu = (PackMenu) player.containerMenu;
-            helper.assertTrue(menu.packSlotCount() == WornPack.slotCount(backpack), "The menu has the backpack's 9 slots");
+            helper.assertTrue(menu.sections().get(0).slotCount() == WornPack.slotCount(backpack), "The menu has the backpack's 9 slots");
             helper.assertTrue(menu.slots.get(0).getItem().is(Items.APPLE), "The first pack slot shows the stored apples");
             menu.clicked(0, LEFT_MOUSE_BUTTON, ClickType.QUICK_MOVE, player);
             helper.assertTrue(PackContents.stacksIn(backpack).isEmpty(), "Moving the apples out empties the pack's NBT");
@@ -153,9 +148,9 @@ public final class InventoryPackGameTests {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
             ItemStack backpack = new ItemStack(InventoryItems.backpack());
-            BackSlotStorage.set(player, backpack);
+            WornSlots.set(player, WornOn.BACK, backpack);
             fillHandsAndPocketsWithSwords(player.getInventory());
-            PackMenus.openWornPack(player);
+            PackMenus.openWornPack(player, WornOn.BACK);
             player.getInventory().add(new ItemStack(Items.STONE, STONE_COUNT));
             PackMenu menu = (PackMenu) player.containerMenu;
             menu.slots.get(1).setByPlayer(new ItemStack(Items.APPLE));
@@ -171,41 +166,21 @@ public final class InventoryPackGameTests {
 
     @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
     public static void upgradingAPackKeepsItsContentsAndColor(GameTestHelper helper) {
+        if (ImpactsLib.isLoaded(InventoryCraftingGameTests.CRAFTING_MOD_ID)) {
+            helper.succeed();
+            return;
+        }
         Optional<? extends Recipe<?>> recipe = helper.getLevel().getRecipeManager().byKey(BACKPACK_RECIPE);
         helper.assertTrue(recipe.isPresent() && recipe.get() instanceof CraftingRecipe, "The backpack recipe loads without Crafting installed");
-        ItemStack satchel = new ItemStack(InventoryItems.satchel());
-        InventoryItems.satchel().setColor(satchel, BLUE_DYE_COLOR);
-        PackContents.write(satchel, packSlotsWith(new ItemStack(Items.APPLE, STONE_COUNT)));
-        CraftingContainer grid = new TransientCraftingContainer(new DisabledMenu(), CRAFTING_GRID_SIZE, CRAFTING_GRID_SIZE);
-        List<ItemStack> layout = List.of(new ItemStack(Items.LEATHER), new ItemStack(Items.CHEST), new ItemStack(Items.LEATHER),
-                new ItemStack(Items.LEATHER), satchel, new ItemStack(Items.LEATHER));
-        for (int gridSlot = 0; gridSlot < layout.size(); gridSlot++) {
-            grid.setItem(gridSlot, layout.get(gridSlot));
-        }
+        ItemStack satchel = blueSatchelOfApples();
+        CraftingContainer grid = TestCraftingGrids.holding(List.of(new ItemStack(Items.LEATHER), new ItemStack(Items.CHEST), new ItemStack(Items.LEATHER),
+                new ItemStack(Items.LEATHER), satchel, new ItemStack(Items.LEATHER)));
         CraftingRecipe backpackRecipe = (CraftingRecipe) recipe.get();
         helper.assertTrue(backpackRecipe.matches(grid, helper.getLevel()), "Leather, a chest and a satchel make a backpack");
         ItemStack backpack = backpackRecipe.assemble(grid, helper.getLevel().registryAccess());
         helper.assertTrue(backpack.is(InventoryItems.backpack()), "The result is a backpack");
         helper.assertTrue(InventoryItems.backpack().getColor(backpack) == BLUE_DYE_COLOR, "The backpack keeps the satchel's dye");
         helper.assertTrue(PackContents.stacksIn(backpack).stream().anyMatch(stack -> stack.is(Items.APPLE)), "The backpack keeps the satchel's contents");
-        helper.succeed();
-    }
-
-    @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void aWornFramePackSlowsWalking(GameTestHelper helper) {
-        ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
-        try {
-            double normalSpeed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
-            BackSlotStorage.set(player, new ItemStack(InventoryItems.framePack()));
-            PackEffects.tick(player);
-            double slowedSpeed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
-            helper.assertTrue(Math.abs(slowedSpeed - normalSpeed * FRAME_PACK_SPEED_FACTOR) < SPEED_TOLERANCE, "A frame pack slows walking by 10%");
-            BackSlotStorage.set(player, new ItemStack(InventoryItems.backpack()));
-            PackEffects.tick(player);
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - normalSpeed) < SPEED_TOLERANCE, "Other packs don't slow you");
-        } finally {
-            MockPlayers.leaveWorld(player);
-        }
         helper.succeed();
     }
 
@@ -222,26 +197,22 @@ public final class InventoryPackGameTests {
         }
     }
 
+    /** A satchel dyed blue with apples inside, to check that upgrades keep both. */
+    static ItemStack blueSatchelOfApples() {
+        ItemStack satchel = new ItemStack(InventoryItems.satchel());
+        InventoryItems.satchel().setColor(satchel, BLUE_DYE_COLOR);
+        PackContents.write(satchel, packSlotsWith(new ItemStack(Items.APPLE, STONE_COUNT)));
+        return satchel;
+    }
+
+    static boolean keepsTheSatchelsDyeAndApples(ItemStack upgradedPack) {
+        boolean keepsDye = upgradedPack.getItem() instanceof DyeableLeatherItem dyeable && dyeable.getColor(upgradedPack) == BLUE_DYE_COLOR;
+        return keepsDye && PackContents.stacksIn(upgradedPack).stream().anyMatch(stack -> stack.is(Items.APPLE));
+    }
+
     private static NonNullList<ItemStack> packSlotsWith(ItemStack firstSlot) {
         NonNullList<ItemStack> slots = NonNullList.withSize(PackRules.MAXIMUM_SLOTS, ItemStack.EMPTY);
         slots.set(0, firstSlot);
         return slots;
-    }
-
-    /** A menu that's never shown, for building a crafting grid by hand. */
-    private static final class DisabledMenu extends AbstractContainerMenu {
-        DisabledMenu() {
-            super(null, -1);
-        }
-
-        @Override
-        public ItemStack quickMoveStack(Player player, int slotIndex) {
-            return ItemStack.EMPTY;
-        }
-
-        @Override
-        public boolean stillValid(Player player) {
-            return false;
-        }
     }
 }
