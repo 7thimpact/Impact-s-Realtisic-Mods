@@ -5,7 +5,7 @@
 //   setup_mods=impacts-lib,impacts-inventory   (project folders)
 //   setup_srf=true                             (SRF for mods that don't require it; needs libs/realisticforgingores-4.1.6.jar, git-ignored)
 //   setup_extra_mods=maven.modrinth:<project>:<version>,...   (other mods, from Modrinth's Maven)
-//   setup_gametest_namespaces=impactslib       (only these mods' GameTests; by default every listed Impact mod's)
+//   setup_gametest_namespaces=<namespace>      (GameTests whose template is in these namespaces; by default the listed mods')
 //   setup_expected_log_lines=<text>;<text>     (lines the server log must contain, checked with the Impact log)
 
 def setupModProjects = setup_mods.split(',').collect { it.trim() }.findAll { !it.isEmpty() }.collect { project(":${it}:forge") }
