@@ -56,6 +56,7 @@ public final class LibTranslations {
     public static final String WORK_GLOVES = "item.impactslib.work_gloves";
     public static final String SPLINTER_DEATH = "death.attack.impactslib.splinter";
     public static final String HAND_THORNS_DEATH = "death.attack.impactslib.hand_thorns";
+    public static final String HAND_BURN_DEATH = "death.attack.impactslib.hand_burn";
     public static final String GLOVES_TOOLTIP = "tooltip.impactslib.gloves";
     public static final String HOLD_SHIFT_HINT = "tooltip.impactslib.hold_shift";
     public static final String BOWL_HOW_TO_TITLE = "tooltip.impactslib.bowl_how_to.title";
@@ -82,7 +83,8 @@ public final class LibTranslations {
         english.put(WORK_GLOVES, "Work Gloves");
         english.put(SPLINTER_DEATH, "%1$s got one splinter too many");
         english.put(HAND_THORNS_DEATH, "%1$s grabbed one thorn too many");
-        english.put(GLOVES_TOOLTIP, "Worn in the hands slot: protects from splinters and thorns");
+        english.put(HAND_BURN_DEATH, "%1$s held on to something too hot");
+        english.put(GLOVES_TOOLTIP, "Worn in the hands slot: protects from splinters, thorns and hot things");
         english.put(HOLD_SHIFT_HINT, "[Hold SHIFT to show how to use]");
         english.put(BOWL_HOW_TO_TITLE, "Loading:");
         english.put(BOWL_HOW_TO, "Hold the bowl in your off hand and right-click with something to grind, or right-click it onto the bowl in your inventory.");

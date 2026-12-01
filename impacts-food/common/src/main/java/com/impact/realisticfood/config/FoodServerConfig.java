@@ -222,13 +222,17 @@ public final class FoodServerConfig {
 
     public static final class StoneBoilingSettings {
         public final ConfigValue<Integer> boilTicks;
-        public final ConfigValue<Integer> pebbleCoolDownTicks;
+        public final ConfigValue<Double> pebbleHeatFahrenheit;
+        public final ConfigValue<Double> pebbleBoilsAboveFahrenheit;
         public final ConfigValue<Integer> heatTicks;
         public final ConfigValue<Integer> potBoils;
 
         private StoneBoilingSettings(ConfigSpecBuilder builder) {
             boilTicks = builder.defineInteger("boilTicks", 600, 1, MAXIMUM_TICKS, "Ticks one Hot Pebble keeps a stone-boiling pot boiling.");
-            pebbleCoolDownTicks = builder.defineInteger("pebbleCoolDownTicks", 600, 1, MAXIMUM_TICKS, "Ticks a Hot Pebble takes to cool back into a Stone Pebble.");
+            pebbleHeatFahrenheit = builder.defineDouble("pebbleHeatFahrenheit", 300.0, 0.0, 3000.0,
+                    "°F a Hot Pebble comes off the campfire at. It cools toward its surroundings (Lib's temperature.itemCoolingSeconds).");
+            pebbleBoilsAboveFahrenheit = builder.defineDouble("pebbleBoilsAboveFahrenheit", 212.0, 0.0, 3000.0,
+                    "A Hot Pebble stays hot enough to boil water above this °F, then turns back into its pebble.");
             heatTicks = builder.defineInteger("heatTicks", 40, 1, MAXIMUM_TICKS, "Ticks of holding use on a lit campfire to heat a pebble into a Hot Pebble.");
             potBoils = builder.defineInteger("potBoils", 8, 1, 1000,
                     "Boils the water of a stone-boiling pot lasts (each item boiled on its own, or every 2 soup servings, uses one).");

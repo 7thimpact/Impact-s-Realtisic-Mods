@@ -357,6 +357,7 @@ JEI's + button works on the Tool Crafting page for the Crafting Table and the pl
 ## Gloves (`com.impact.lib.gloves`)
 
 - Leather Gloves and Work Gloves, worn in Curios's `hands` slot (Lib's data gives players the slot). `Gloves.wornGloves(player)`.
+- An item that reads Hot (a Hot Pebble) in the off hand burns a bare hand every `gloves.hotItemBurnIntervalTicks` (damage type `impactslib:hand_burn`, `hotItemBurnDamage`); the main hand holds it safely. `Gloves.onPlayerTick(player)`, called each tick by Lib's Forge module.
 - Only while another Impact mod is installed (Lib alone adds no gameplay): every `gloves.woodBlocksPerSplinter` blocks in `#impactslib:splintering_blocks` broken with an empty hand leave a splinter; a hold-to-use blow with a `#impactslib:rough_tools` item in either hand can splinter (`gloves.roughToolSplinterChance`); breaking or picking from `#impactslib:thorny_blocks` pricks. Worn gloves lose a use instead. Damage types `impactslib:splinter` and `impactslib:hand_thorns`.
 
 ## Expandable tooltips (`com.impact.lib.client.ExpandableTooltip`)

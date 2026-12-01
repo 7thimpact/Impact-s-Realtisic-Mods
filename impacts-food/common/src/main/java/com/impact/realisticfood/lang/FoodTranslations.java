@@ -102,7 +102,7 @@ public final class FoodTranslations {
     private static void addTooltipsAndSubtitles(Map<String, String> translations) {
         translations.put(KNIFE_TOOLTIP, "Cuts raw food in any crafting grid");
         translations.put(SPIT_TOOLTIP, "Use on a lit campfire");
-        translations.put(HotPebbleItem.COOLING_TOOLTIP_KEY, "Cools in %s s");
+        translations.put(HotPebbleItem.TOOLTIP_KEY, "Hot enough to boil water, for now: it cools as it sits, faster in snow or water");
         translations.put(PIECE_TOOLTIP, "Cooks in half the time");
         translations.put(SPOILS_IN_TOOLTIP, "Spoils in %s days, %s hours");
         Arrays.stream(Freshness.values()).forEach(freshness -> translations.put(freshness.translationKey(), FRESHNESS_NAMES.get(freshness)));

@@ -213,7 +213,7 @@
   "tooltip.impactsfood.freshness.spoiled": "Spoiled",
   "tooltip.impactsfood.freshness.spoiling": "Spoiling",
   "tooltip.impactsfood.freshness.stale": "Stale",
-  "tooltip.impactsfood.hot_pebble.cooling": "Cools in %s s",
+  "tooltip.impactsfood.hot_pebble": "Hot enough to boil water, for now: it cools as it sits, faster in snow or water",
   "tooltip.impactsfood.ice_bowl": "Use it to tip out the ice cubes",
   "tooltip.impactsfood.ice_cubes": "Keeps a container cold while it melts. In a crafting grid, one chills up to 8 of a food",
   "tooltip.impactsfood.knife": "Cuts raw food in any crafting grid",

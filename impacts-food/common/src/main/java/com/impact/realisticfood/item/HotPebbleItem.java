@@ -2,6 +2,7 @@ package com.impact.realisticfood.item;
 
 import com.impact.lib.ResourceIds;
 import com.impact.lib.log.ImpactsLog;
+import com.impact.lib.temperature.ItemTemperatures;
 import com.impact.realisticfood.FoodMod;
 import com.impact.realisticfood.config.FoodServerConfig;
 import com.impact.realisticfood.debug.FoodLogCategories;
@@ -9,28 +10,27 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * A pebble heated on a lit campfire, for stone boiling (only obtainable with Impact's Realistic Crafting). It keeps the
- * pebble it was heated from, uses and all, and turns back into it after cooling for a while in a player's inventory or
- * once it has heated a stone-boiling pot.
+ * pebble it was heated from, uses and all. It comes off the fire at {@code stoneBoiling.pebbleHeatFahrenheit} and cools
+ * toward its surroundings with Lib's item temperatures (fast in snow or water, slowly in hot places); once it's no longer
+ * hot enough to boil water ({@code pebbleBoilsAboveFahrenheit}) it turns back into its pebble, as it does once it has
+ * heated a stone-boiling pot.
  */
 public final class HotPebbleItem extends Item {
-    public static final String COOLING_TOOLTIP_KEY = "tooltip." + FoodMod.MOD_ID + ".hot_pebble.cooling";
+    public static final String TOOLTIP_KEY = "tooltip." + FoodMod.MOD_ID + ".hot_pebble";
     private static final ImpactsLog LOG = ImpactsLog.of(FoodMod.MOD_ID);
     private static final ResourceLocation CRAFTING_STONE_PEBBLE = ResourceIds.of(FoodMod.CRAFTING_MOD_ID, "stone_pebble");
     private static final String PEBBLE_KEY = "Pebble";
-    private static final String COOL_TICKS_LEFT_KEY = "CoolTicksLeft";
-    private static final int TICKS_PER_SECOND = 20;
     private static final int FULL_BAR_WIDTH = 13;
     private static final int GLOW_BAR_COLOR = 0xFF7A1F;
 
@@ -38,12 +38,11 @@ public final class HotPebbleItem extends Item {
         super(new Item.Properties().stacksTo(1));
     }
 
-    /** A Hot Pebble heated from one of the pebbles in the stack, starting its full cool-down. */
+    /** A Hot Pebble heated from one of the pebbles in the stack, fresh off the fire. */
     public static ItemStack heatedFrom(Item hotPebble, ItemStack pebble) {
         ItemStack heated = new ItemStack(hotPebble);
-        CompoundTag tag = heated.getOrCreateTag();
-        tag.put(PEBBLE_KEY, pebble.copyWithCount(1).save(new CompoundTag()));
-        tag.putInt(COOL_TICKS_LEFT_KEY, FoodServerConfig.get().stoneBoiling.pebbleCoolDownTicks.get());
+        heated.getOrCreateTag().put(PEBBLE_KEY, pebble.copyWithCount(1).save(new CompoundTag()));
+        ItemTemperatures.set(heated, FoodServerConfig.get().stoneBoiling.pebbleHeatFahrenheit.get());
         return heated;
     }
 
@@ -59,40 +58,36 @@ public final class HotPebbleItem extends Item {
         return ResourceIds.item(CRAFTING_STONE_PEBBLE).map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
 
-    /** Ticks until it cools; a Hot Pebble without a timer (a command's) has its whole cool-down ahead. */
-    public static int coolTicksLeft(ItemStack hotPebble) {
+    /**
+     * Lib's item temperature change for the Hot Pebble: below boiling it turns back into its pebble. One without a
+     * temperature (a command's) starts fresh off the fire.
+     */
+    public static Optional<ItemStack> cooledAt(ItemStack hotPebble, double fahrenheit) {
         CompoundTag tag = hotPebble.getTag();
-        boolean hasTimer = tag != null && tag.contains(COOL_TICKS_LEFT_KEY);
-        return hasTimer ? tag.getInt(COOL_TICKS_LEFT_KEY) : FoodServerConfig.get().stoneBoiling.pebbleCoolDownTicks.get();
-    }
-
-    @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean isSelected) {
-        if (level.isClientSide() || !(entity instanceof Player player)) {
-            return;
+        boolean knowsItsPebble = tag != null && tag.contains(PEBBLE_KEY);
+        if (ItemTemperatures.get(hotPebble).isEmpty() && !knowsItsPebble) {
+            return startCommandPebble(hotPebble);
         }
-        int ticksLeft = coolTicksLeft(stack) - 1;
-        if (ticksLeft > 0) {
-            stack.getOrCreateTag().putInt(COOL_TICKS_LEFT_KEY, ticksLeft);
-            return;
+        if (fahrenheit > FoodServerConfig.get().stoneBoiling.pebbleBoilsAboveFahrenheit.get()) {
+            return Optional.empty();
         }
-        coolDownInInventory(player.getInventory(), stack);
-    }
-
-    // The tick only names a slot within one of the inventory's lists, so the stack is found among all of them by identity.
-    private static void coolDownInInventory(Inventory inventory, ItemStack hotPebble) {
         ItemStack pebble = cooled(hotPebble);
         if (pebble.isEmpty()) {
-            return;
+            return Optional.empty();
         }
-        for (int index = 0; index < inventory.getContainerSize(); index++) {
-            if (inventory.getItem(index) == hotPebble) {
-                inventory.setItem(index, pebble);
-                LOG.debug(FoodLogCategories.STONE_BOILING, "pebble cooled", "player", inventory.player.getScoreboardName(),
-                        "pebble", ResourceIds.itemId(pebble.getItem()));
-                return;
-            }
+        LOG.debug(FoodLogCategories.STONE_BOILING, "pebble cooled", "pebble", ResourceIds.itemId(pebble.getItem()), "fahrenheit", Math.round(fahrenheit));
+        return Optional.of(pebble);
+    }
+
+    // A command's Hot Pebble learns its Stone Pebble and starts fresh off the fire; without Crafting there's no pebble to
+    // cool into, so it stays as it is.
+    private static Optional<ItemStack> startCommandPebble(ItemStack hotPebble) {
+        ItemStack pebble = cooled(hotPebble);
+        if (!pebble.isEmpty()) {
+            hotPebble.getOrCreateTag().put(PEBBLE_KEY, pebble.save(new CompoundTag()));
+            ItemTemperatures.set(hotPebble, FoodServerConfig.get().stoneBoiling.pebbleHeatFahrenheit.get());
         }
+        return Optional.empty();
     }
 
     @Override
@@ -100,11 +95,15 @@ public final class HotPebbleItem extends Item {
         return true;
     }
 
-    // The bar is the heat left, emptying as the pebble cools.
+    // The bar is the heat left above boiling, emptying as the pebble cools.
     @Override
     public int getBarWidth(ItemStack stack) {
-        float heatLeft = (float) coolTicksLeft(stack) / FoodServerConfig.get().stoneBoiling.pebbleCoolDownTicks.get();
-        return Math.round(FULL_BAR_WIDTH * Math.min(1.0F, heatLeft));
+        FoodServerConfig.StoneBoilingSettings settings = FoodServerConfig.get().stoneBoiling;
+        double start = settings.pebbleHeatFahrenheit.get();
+        double boiling = settings.pebbleBoilsAboveFahrenheit.get();
+        OptionalInt fahrenheit = ItemTemperatures.get(stack);
+        double heatLeft = fahrenheit.isPresent() ? (fahrenheit.getAsInt() - boiling) / Math.max(1.0, start - boiling) : 1.0;
+        return (int) Math.round(FULL_BAR_WIDTH * Math.max(0.0, Math.min(1.0, heatLeft)));
     }
 
     @Override
@@ -114,7 +113,6 @@ public final class HotPebbleItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> lines, TooltipFlag flag) {
-        int secondsLeft = (coolTicksLeft(stack) + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND;
-        lines.add(Component.translatable(COOLING_TOOLTIP_KEY, secondsLeft).withStyle(ChatFormatting.GOLD));
+        lines.add(Component.translatable(TOOLTIP_KEY).withStyle(ChatFormatting.GOLD));
     }
 }

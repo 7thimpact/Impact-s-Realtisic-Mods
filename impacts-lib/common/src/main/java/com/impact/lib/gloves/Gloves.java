@@ -7,6 +7,8 @@ import com.impact.lib.debug.LibLogCategories;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.lib.platform.LoaderPlatform;
 import com.impact.lib.registry.ModRegistrar;
+import com.impact.lib.temperature.ItemTemperatures;
+import com.impact.lib.temperature.TemperatureWord;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
@@ -31,7 +34,8 @@ import java.util.function.Supplier;
 /**
  * Gloves, and what working without them costs once another Impact mod is installed (Lib alone adds no gameplay):
  * every few wood blocks broken with an empty hand leave a splinter, rough tools (stone and wooden hammers, grinding
- * sticks) can splinter the hands on a blow, and breaking or picking from thorny blocks pricks. Worn gloves take each of
+ * sticks) can splinter the hands on a blow, breaking or picking from thorny blocks pricks, and a Hot item in the off hand
+ * burns. Worn gloves take each of
  * these instead, losing one use.
  */
 public final class Gloves {
@@ -41,6 +45,7 @@ public final class Gloves {
     public static final TagKey<Block> THORNY_BLOCKS = TagKey.create(Registries.BLOCK, ResourceIds.of(ImpactsLib.MOD_ID, "thorny_blocks"));
     public static final ResourceKey<DamageType> SPLINTER = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceIds.of(ImpactsLib.MOD_ID, "splinter"));
     public static final ResourceKey<DamageType> THORNS = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceIds.of(ImpactsLib.MOD_ID, "hand_thorns"));
+    public static final ResourceKey<DamageType> BURN = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceIds.of(ImpactsLib.MOD_ID, "hand_burn"));
     private static final ImpactsLog LOG = ImpactsLog.of(ImpactsLib.MOD_ID);
     private static final int REGISTERED_DURABILITY = 1;
     private static final Map<UUID, Integer> WOOD_BROKEN_BAREHANDED = new ConcurrentHashMap<>();
@@ -116,6 +121,18 @@ public final class Gloves {
         }
         if (player.getRandom().nextDouble() < LibServerConfig.get().gloves.roughToolSplinterChance.get()) {
             hurtOrWearGloves(player, SPLINTER, LibServerConfig.get().gloves.splinterDamage.get(), "rough tool");
+        }
+    }
+
+    /** Every tick: an item that reads Hot (a Hot Pebble) in the off hand burns a bare hand every so often. */
+    public static void onPlayerTick(ServerPlayer player) {
+        LibServerConfig.GloveSettings settings = LibServerConfig.get().gloves;
+        if (player.tickCount % settings.hotItemBurnIntervalTicks.get() != 0 || !isHurtingHands(player)) {
+            return;
+        }
+        OptionalInt offHandFahrenheit = ItemTemperatures.get(player.getOffhandItem());
+        if (offHandFahrenheit.isPresent() && TemperatureWord.of(offHandFahrenheit.getAsInt()) == TemperatureWord.HOT) {
+            hurtOrWearGloves(player, BURN, settings.hotItemBurnDamage.get(), "hot item");
         }
     }
 

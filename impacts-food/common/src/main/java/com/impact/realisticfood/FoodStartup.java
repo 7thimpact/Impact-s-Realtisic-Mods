@@ -23,6 +23,7 @@ import com.impact.realisticfood.food.FixedFood;
 import com.impact.realisticfood.ice.ChilledFoodRecipes;
 import com.impact.realisticfood.ice.IceMelting;
 import com.impact.realisticfood.ice.WaterBowls;
+import com.impact.realisticfood.item.HotPebbleItem;
 import com.impact.realisticfood.network.FoodNetwork;
 import com.impact.realisticfood.registry.FoodItems;
 import com.impact.realisticfood.registry.FoodSounds;
@@ -74,6 +75,7 @@ public final class FoodStartup {
             FuelRegistry.register(Spits.spitItem(), SPIT_BURN_TICKS);
             FoodTriggers.registerAll();
             WaterBowls.registerFreezing();
+            ItemTemperatures.registerChange(FoodItems.hotPebble(), HotPebbleItem::cooledAt);
             logStartup();
         });
     }

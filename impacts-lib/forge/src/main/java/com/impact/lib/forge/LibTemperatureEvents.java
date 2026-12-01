@@ -1,5 +1,6 @@
 package com.impact.lib.forge;
 
+import com.impact.lib.gloves.Gloves;
 import com.impact.lib.temperature.CarriedItemTemperatures;
 import com.impact.lib.temperature.ContainerTemperatureHooks;
 import net.minecraft.server.level.ServerLevel;
@@ -27,6 +28,7 @@ final class LibTemperatureEvents {
     private static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) {
             CarriedItemTemperatures.tick(player);
+            Gloves.onPlayerTick(player);
         }
     }
 

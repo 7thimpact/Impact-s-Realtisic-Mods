@@ -5,6 +5,7 @@ import com.impact.lib.ResourceIds;
 import com.impact.lib.gametest.ConfigOverrides;
 import com.impact.lib.gametest.MockPlayers;
 import com.impact.lib.item.UsesDurability;
+import com.impact.lib.temperature.ItemTemperatures;
 import com.impact.lib.water.WaterVessels;
 import com.impact.realisticfood.FoodMod;
 import com.impact.realisticfood.advancement.FoodAdvancements;
@@ -43,6 +44,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(FoodMod.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class FoodStoneBoilingGameTests {
+    private static final double MILD_AIR = 65.0;
+    private static final double SNOW = 10.0;
+    private static final double HOTTER_THAN_BOILING = 250.0;
     private static final BlockPos GROUND = BlockPos.ZERO;
     private static final BlockPos POT = GROUND.above();
     private static final String OTHER_MOD_KEY = "othermod:mark";
@@ -60,23 +64,20 @@ public final class FoodStoneBoilingGameTests {
     @GameTest(templateNamespace = FoodSkeletonGameTests.LIB_NAMESPACE, template = FoodSkeletonGameTests.EMPTY_TEMPLATE)
     public static void aHotPebbleCoolsBackIntoItsPebble(GameTestHelper helper) {
         ItemStack pebble = markedStack(new ItemStack(Items.FLINT));
-        ServerPlayer player = MockPlayers.joinWorld(helper.getLevel());
-        try {
-            ConfigOverrides.withValue(FoodServerConfig.get().stoneBoiling.pebbleCoolDownTicks, 2, () ->
-                    player.getInventory().setItem(0, HotPebbleItem.heatedFrom(FoodItems.hotPebble(), pebble)));
-            player.getInventory().tick();
-            helper.assertTrue(player.getInventory().getItem(0).is(FoodItems.hotPebble()), "Still hot after one tick");
-            player.getInventory().tick();
-            ItemStack cooled = player.getInventory().getItem(0);
-            helper.assertTrue(cooled.is(Items.FLINT), "It cools back into the item it was heated from");
-            helper.assertTrue(UsesDurability.usesSpent(cooled) == SPENT_USES && cooled.getTag().contains(OTHER_MOD_KEY),
-                    "The pebble keeps its uses and other mods' NBT");
-            player.getInventory().setItem(FIRST_POCKET_SLOT, new ItemStack(FoodItems.hotPebble()));
-            player.getInventory().tick();
-            helper.assertTrue(player.getInventory().getItem(FIRST_POCKET_SLOT).is(FoodItems.hotPebble()), "A Hot Pebble from a command starts its cool-down");
-        } finally {
-            MockPlayers.leaveWorld(player);
-        }
+        ItemStack hotPebble = HotPebbleItem.heatedFrom(FoodItems.hotPebble(), pebble);
+        double heat = FoodServerConfig.get().stoneBoiling.pebbleHeatFahrenheit.get();
+        helper.assertTrue(ItemTemperatures.get(hotPebble).orElse(0) == (int) Math.round(heat), "It comes off the fire at its heat");
+        ItemStack stillHot = ItemTemperatures.passTime(hotPebble.copy(), MILD_AIR, 20L, 1.0, 0L);
+        helper.assertTrue(stillHot.is(FoodItems.hotPebble()), "Still hot after a second");
+        ItemStack inTheSnow = ItemTemperatures.passTime(hotPebble.copy(), SNOW, 20L * 60, 1.0, 0L);
+        ItemStack inMildAir = ItemTemperatures.passTime(hotPebble.copy(), MILD_AIR, 20L * 60, 1.0, 0L);
+        helper.assertTrue(ItemTemperatures.of(inTheSnow, SNOW) < ItemTemperatures.of(inMildAir, MILD_AIR), "It cools faster in the snow");
+        ItemStack cooled = ItemTemperatures.passTime(hotPebble.copy(), MILD_AIR, 20L * 60 * 20, 1.0, 0L);
+        helper.assertTrue(cooled.is(Items.FLINT), "Once too cool to boil water it turns back into the item it was heated from");
+        helper.assertTrue(UsesDurability.usesSpent(cooled) == SPENT_USES && cooled.getTag().contains(OTHER_MOD_KEY),
+                "The pebble keeps its uses and other mods' NBT");
+        ItemStack inTheFire = ItemTemperatures.passTime(hotPebble.copy(), HOTTER_THAN_BOILING, 20L * 60 * 20, 1.0, 0L);
+        helper.assertTrue(inTheFire.is(FoodItems.hotPebble()), "Somewhere hotter than boiling it stays hot");
         helper.succeed();
     }
 

@@ -502,3 +502,8 @@ Changes made during implementation, following the handoff rule "follow the API a
   - The feature is the COMMON switch `overhaul.iceCubes`.
   - Packs keep their contents' temperature, so a bowl doesn't freeze inside a pack.
   - Checked by `FoodIceGameTests`.
+- **Hot Pebbles by temperature (second playtest, Dec 2026):**
+  - The cool-down timer (`stoneBoiling.pebbleCoolDownTicks`) is gone. A Hot Pebble comes off the campfire at `stoneBoiling.pebbleHeatFahrenheit` (300°F) and cools toward its surroundings with Lib's item temperatures: fast in snow or water, slowly in hot places, wherever it is (carried, on the ground, in a container).
+  - Once it's no longer hot enough to boil water (`pebbleBoilsAboveFahrenheit`, 212°F), it turns back into the pebble it was heated from (an `ItemTemperatures` change). Its bar shows the heat left above boiling.
+  - A Hot Pebble from a command learns Crafting's Stone Pebble and starts fresh off the fire.
+  - Held in the main hand it never burns. In the off hand without gloves, Lib burns the hand (`gloves.hotItemBurnDamage` 1, every `hotItemBurnIntervalTicks` 40; gloves take a use instead). This applies to any item that reads Hot.
