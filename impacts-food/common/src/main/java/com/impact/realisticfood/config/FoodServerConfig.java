@@ -42,6 +42,7 @@ public final class FoodServerConfig {
     public final MushSettings mush;
     public final CounterSettings counters;
     public final SpoilingSettings spoiling;
+    public final IceSettings ice;
     public final ConfigFile file;
 
     private FoodServerConfig(ConfigSpecBuilder builder) {
@@ -86,6 +87,9 @@ public final class FoodServerConfig {
         builder.popSection();
         builder.pushSection("spoiling", "Food spoiling over time, faster when warm and not at all when frozen.");
         spoiling = new SpoilingSettings(builder);
+        builder.popSection();
+        builder.pushSection("ice", "Bowls of water freezing into ice cubes, and ice cubes melting.");
+        ice = new IceSettings(builder);
         builder.popSection();
         file = builder.register();
     }
@@ -242,6 +246,29 @@ public final class FoodServerConfig {
             speed = builder.defineDouble("speed", 1.25, 0.1, MAXIMUM_MULTIPLIER, "Spit items cook this many times faster than on the campfire.");
             turnSpeed = builder.defineDouble("turnSpeed", 1.5, 0.1, MAXIMUM_MULTIPLIER, "Cooking speeds up by this much more for a while after the spit is turned.");
             turnTicks = builder.defineInteger("turnTicks", 100, 1, MAXIMUM_TICKS, "Ticks a turn's speed-up lasts.");
+        }
+    }
+
+    public static final class IceSettings {
+        private static final int MAXIMUM_CUBES = 64;
+        private static final int MAXIMUM_MELT_TICKS = 24000 * 30;
+        private static final double MAXIMUM_DEGREES = 200.0;
+
+        public final ConfigValue<Integer> cubesPerBowl;
+        public final ConfigValue<Integer> meltTicks;
+        public final ConfigValue<Double> meltReferenceFahrenheit;
+        public final ConfigValue<Double> iceCubeFahrenheit;
+        public final ConfigValue<Double> chilledAboveCoolant;
+
+        private IceSettings(ConfigSpecBuilder builder) {
+            cubesPerBowl = builder.defineInteger("cubesPerBowl", 4, 1, MAXIMUM_CUBES, "Ice cubes a Bowl of Ice Cubes empties into.");
+            meltTicks = builder.defineInteger("meltTicks", 12000, 1, MAXIMUM_MELT_TICKS,
+                    "Ticks ice cubes (and a bowl of ice) last at meltReferenceFahrenheit; warmer melts faster, Freezing not at all.");
+            meltReferenceFahrenheit = builder.defineDouble("meltReferenceFahrenheit", 65.0, 33.0, MAXIMUM_DEGREES, "The °F meltTicks is measured at.");
+            iceCubeFahrenheit = builder.defineDouble("iceCubeFahrenheit", 26.0, -MAXIMUM_DEGREES, MAXIMUM_DEGREES,
+                    "An ice cube's °F when Lib's coolant list doesn't name it.");
+            chilledAboveCoolant = builder.defineDouble("chilledAboveCoolant", 10.0, 0.0, MAXIMUM_DEGREES,
+                    "Food chilled with an ice cube in a crafting grid comes out this many °F above the ice cube.");
         }
     }
 

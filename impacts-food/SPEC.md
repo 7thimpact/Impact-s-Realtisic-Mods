@@ -487,3 +487,18 @@ Changes made during implementation, following the handoff rule "follow the API a
   - Lib's `#impactslib:takes_temperature` now holds every vanilla and Food edible item.
   - The "May cause Hunger if eaten raw" tooltip is gone: the raw food's name says it.
   - Checked by `FoodSpoilingGameTests`.
+- **Ice cubes (second playtest, Dec 2026):**
+  - The Glass Bowl (2 from glass panes in a bowl shape; glass blocks in that shape are vanilla's glass bottles) and the vanilla bowl both fill with water:
+    - Dip one in a water source (the vanilla bowl through Forge's item-use event, added to Lib's shared interactions table). It takes the water's temperature.
+    - Or put it in a crafting grid with any water bottle (Lib's `impactslib:water_bottle`; the bottle comes back).
+  - A Bowl of Water freezes into a Bowl of Ice Cubes once its temperature reads Freezing: carried in the cold, or in a container with ice, snow or ice cubes. Freezing is an `ItemTemperatures` change.
+  - Using a Bowl of Ice Cubes tips out `ice.cubesPerBowl` (4) Ice Cubes and gives the bowl back.
+  - Ice cubes and bowls of ice melt:
+    - Each stack keeps the time it melts at (`impactsfood:melts_at`, to the hour), `ice.meltTicks` (12000) at `meltReferenceFahrenheit` (65°F) from when it's first seen.
+    - Warmer melts faster; at or below freezing it doesn't melt. Melted cubes are gone, and a bowl of ice turns back into a bowl of water.
+    - In a container, Lib now ages coolants by the air outside, so ice cubes keep a chest Freezing (Lib's coolant list has them at 26°F) while they melt.
+  - `impactsfood:chilled_food` (a special recipe): one ice cube and up to eight of the same food, one per slot, chill that food to `ice.chilledAboveCoolant` (10)°F above the ice cube. With Vitality, an ice cube and a water bottle make a Cold bottle through Vitality's `chilled_bottle`.
+  - Food's bowls of water are in Lib's `#impactslib:takes_temperature`.
+  - The feature is the COMMON switch `overhaul.iceCubes`.
+  - Packs keep their contents' temperature, so a bowl doesn't freeze inside a pack.
+  - Checked by `FoodIceGameTests`.

@@ -37,6 +37,8 @@ public final class FoodTags {
     public static final TagKey<Item> SPOILS_TO_ROTTEN_FLESH = itemTag("spoils_to_rotten_flesh");
     /** Soups and stews in a bowl, which spoil into a Spoiled Stew (eating it gives the bowl back). */
     public static final TagKey<Item> SPOILS_IN_BOWL = itemTag("spoils_in_bowl");
+    /** Ice that melts away over time: ice cubes and bowls of ice cubes. */
+    public static final TagKey<Item> MELTS = itemTag("melts");
 
     private FoodTags() {
     }

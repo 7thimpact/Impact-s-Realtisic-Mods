@@ -7,10 +7,10 @@ import com.impact.realisticfood.food.BakingIngredient;
 import com.impact.realisticfood.food.FixedFood;
 import com.impact.realisticfood.food.FoodPiece;
 import com.impact.realisticfood.food.FoodStyle;
+import com.impact.realisticfood.ice.IceBowl;
 import com.impact.realisticfood.registry.FoodItems;
 import com.impact.realisticfood.registry.FoodTags;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
@@ -21,6 +21,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.data.ExistingFileHelper;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -81,12 +82,13 @@ final class FoodItemTags extends ItemTagsProvider {
                 .add(piecesWhere(piece -> meat.contains(piece.wholeItem)));
         tag(FoodTags.SPOILS_IN_BOWL).add(Items.MUSHROOM_STEW, Items.RABBIT_STEW, Items.BEETROOT_SOUP, Items.SUSPICIOUS_STEW).addTag(FoodTags.SOUPS);
         // Lib's tag for things that keep a cold or hot container's temperature when taken out: every food that spoils.
-        tag(ItemTemperatures.TAKES_TEMPERATURE).add(edibleItems());
+        tag(ItemTemperatures.TAKES_TEMPERATURE).add(edibleItems()).add(Arrays.stream(IceBowl.values()).map(IceBowl::waterBowl).toArray(Item[]::new));
+        tag(FoodTags.MELTS).add(FoodItems.iceCubes()).add(Arrays.stream(IceBowl.values()).map(IceBowl::iceBowl).toArray(Item[]::new));
     }
 
     // Vanilla's and Food's edible items, as registered when data is generated.
     private static Item[] edibleItems() {
-        return BuiltInRegistries.ITEM.stream()
+        return ForgeRegistries.ITEMS.getValues().stream()
                 .filter(Item::isEdible)
                 .filter(item -> List.of("minecraft", FoodMod.MOD_ID).contains(ResourceIds.itemId(item).getNamespace()))
                 .sorted(Comparator.comparing(item -> ResourceIds.itemId(item).toString()))

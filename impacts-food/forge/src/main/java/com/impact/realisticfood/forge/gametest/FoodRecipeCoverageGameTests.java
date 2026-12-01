@@ -19,8 +19,9 @@ import java.util.Set;
 @PrefixGameTestTemplate(false)
 public final class FoodRecipeCoverageGameTests {
     /** Items made in the world instead of by a recipe: pebbles heated in a fire, soup ladled from a cauldron. */
-    // Rotten Food and the Spoiled Stew come from spoiling, not a recipe.
-    private static final Set<String> HAND_MADE = Set.of("hot_pebble", "watery_soup", "rotten_food", "spoiled_stew");
+    // Rotten Food and the Spoiled Stew come from spoiling, and ice from freezing bowls of water, not from recipes.
+    private static final Set<String> HAND_MADE = Set.of("hot_pebble", "watery_soup", "rotten_food", "spoiled_stew", "bowl_of_ice_cubes",
+            "glass_bowl_of_ice_cubes", "ice_cubes");
 
     private FoodRecipeCoverageGameTests() {
     }

@@ -39,6 +39,10 @@ public final class FoodTranslations {
     public static final String JEI_CAMPFIRE_BUCKET_INFO = "jei.impactsfood.info.campfire_bucket";
     public static final String JEI_STONE_BOILING_INFO = "jei.impactsfood.info.stone_boiling";
     public static final String KNIFE_TOOLTIP = "tooltip.impactsfood.knife";
+    public static final String WATER_BOWL_TOOLTIP = "tooltip.impactsfood.water_bowl";
+    public static final String ICE_BOWL_TOOLTIP = "tooltip.impactsfood.ice_bowl";
+    public static final String ICE_CUBES_TOOLTIP = "tooltip.impactsfood.ice_cubes";
+    public static final String EMPTY_BOWL_TOOLTIP = "tooltip.impactsfood.empty_bowl";
     public static final String SPIT_TOOLTIP = "tooltip.impactsfood.spit";
     public static final String PIECE_TOOLTIP = "tooltip.impactsfood.piece";
     public static final String SPOILS_IN_TOOLTIP = "tooltip.impactsfood.spoils_in";
@@ -176,6 +180,16 @@ public final class FoodTranslations {
         translations.put(CAMPFIRE_BUCKET, "Campfire Bucket");
         translations.put(STONE_BOILING_POT, "Stone-boiling Pot");
         translations.put(itemKey("hot_pebble"), "Hot Pebble");
+        translations.put(itemKey("glass_bowl"), "Glass Bowl");
+        translations.put(itemKey("ice_cubes"), "Ice Cubes");
+        translations.put(itemKey("bowl_of_water"), "Bowl of Water");
+        translations.put(itemKey("glass_bowl_of_water"), "Glass Bowl of Water");
+        translations.put(itemKey("bowl_of_ice_cubes"), "Bowl of Ice Cubes");
+        translations.put(itemKey("glass_bowl_of_ice_cubes"), "Glass Bowl of Ice Cubes");
+        translations.put(WATER_BOWL_TOOLTIP, "Freezes into ice cubes where it's Freezing: out in the cold, or in a chest with ice or snow");
+        translations.put(ICE_BOWL_TOOLTIP, "Use it to tip out the ice cubes");
+        translations.put(ICE_CUBES_TOOLTIP, "Keeps a container cold while it melts. In a crafting grid, one chills up to 8 of a food");
+        translations.put(EMPTY_BOWL_TOOLTIP, "Dip it in water, or fill it with a water bottle in a crafting grid, to freeze ice cubes");
         translations.put(itemKey("spit"), "Spit");
         translations.put(ADVANCEMENT_TAB, "Realistic Food");
         addJei(translations);

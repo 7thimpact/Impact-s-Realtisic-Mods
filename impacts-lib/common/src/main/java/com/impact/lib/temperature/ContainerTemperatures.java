@@ -96,7 +96,9 @@ public final class ContainerTemperatures extends SavedData {
         boolean isUnlikeTheAir = Math.abs(containerTemperature - air) > LibServerConfig.get().temperature.settleWithin.get();
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
             ItemStack stack = container.getItem(slot);
-            ItemStack kept = ItemTemperatures.passTime(stack, containerTemperature, elapsed, 1.0, now);
+            // A coolant keeps the container cold by taking in the air's heat, so it ages (melts) by the air's temperature.
+            double surroundings = Coolants.of(stack).isPresent() ? air : containerTemperature;
+            ItemStack kept = ItemTemperatures.passTime(stack, surroundings, elapsed, 1.0, now);
             // Foods and drinks that settled in an icy (or hot) container keep its temperature, so they come out still cold.
             if (isUnlikeTheAir && kept.is(ItemTemperatures.TAKES_TEMPERATURE) && ItemTemperatures.get(kept).isEmpty()) {
                 ItemTemperatures.set(kept, containerTemperature);

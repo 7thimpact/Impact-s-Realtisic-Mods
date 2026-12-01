@@ -20,6 +20,9 @@ import com.impact.realisticfood.cooking.StyleCooking;
 import com.impact.realisticfood.cutting.Cutting;
 import com.impact.realisticfood.debug.FoodLogCategories;
 import com.impact.realisticfood.food.FixedFood;
+import com.impact.realisticfood.ice.ChilledFoodRecipes;
+import com.impact.realisticfood.ice.IceMelting;
+import com.impact.realisticfood.ice.WaterBowls;
 import com.impact.realisticfood.network.FoodNetwork;
 import com.impact.realisticfood.registry.FoodItems;
 import com.impact.realisticfood.registry.FoodSounds;
@@ -55,6 +58,8 @@ public final class FoodStartup {
         StyleCooking.register();
         registerFuelAndCompost();
         ItemTemperatures.registerAging(new Spoiling());
+        ItemTemperatures.registerAging(new IceMelting());
+        ChilledFoodRecipes.register();
         BoilingRecipes.register();
         SoupRecipes.register();
         CampfireBuckets.register();
@@ -68,6 +73,7 @@ public final class FoodStartup {
             FuelRegistry.register(FoodItems.fixedFood(FixedFood.BURNT_FOOD), stack -> FoodServerConfig.get().burntFood.burnTicks.get());
             FuelRegistry.register(Spits.spitItem(), SPIT_BURN_TICKS);
             FoodTriggers.registerAll();
+            WaterBowls.registerFreezing();
             logStartup();
         });
     }

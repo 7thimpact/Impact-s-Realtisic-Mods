@@ -1,7 +1,9 @@
 package com.impact.realisticfood.client;
 
 import com.impact.lib.temperature.ContainerTemperatureHooks;
+import com.impact.realisticfood.config.FoodFeature;
 import com.impact.realisticfood.food.FoodPiece;
+import com.impact.realisticfood.ice.IceBowl;
 import com.impact.realisticfood.item.KnifeItem;
 import com.impact.realisticfood.lang.FoodTranslations;
 import com.impact.realisticfood.registry.FoodItems;
@@ -35,6 +37,7 @@ public final class FoodTooltips {
         if (isRawPiece(stack)) {
             lines.add(gray(FoodTranslations.PIECE_TOOLTIP));
         }
+        addIceLines(stack, lines);
     }
 
     private static void addFreshness(ItemStack stack, List<Component> lines, Player viewer) {
@@ -52,6 +55,25 @@ public final class FoodTooltips {
             long hoursPerDay = ShelfLives.TICKS_PER_DAY / Spoiling.TICKS_PER_HOUR;
             lines.add(Component.translatable(FoodTranslations.SPOILS_IN_TOOLTIP, hoursLeft / hoursPerDay, hoursLeft % hoursPerDay)
                     .withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    private static void addIceLines(ItemStack stack, List<Component> lines) {
+        if (!FoodFeature.ICE_CUBES.isOn()) {
+            return;
+        }
+        if (stack.is(FoodItems.iceCubes())) {
+            lines.add(gray(FoodTranslations.ICE_CUBES_TOOLTIP));
+        }
+        for (IceBowl bowl : IceBowl.values()) {
+            if (stack.is(bowl.waterBowl())) {
+                lines.add(gray(FoodTranslations.WATER_BOWL_TOOLTIP));
+            } else if (stack.is(bowl.iceBowl())) {
+                lines.add(gray(FoodTranslations.ICE_BOWL_TOOLTIP));
+            }
+        }
+        if (stack.is(FoodItems.glassBowl())) {
+            lines.add(gray(FoodTranslations.EMPTY_BOWL_TOOLTIP));
         }
     }
 

@@ -62,6 +62,7 @@ final class FoodRecipes extends RecipeProvider {
         FoodStyleRecipes.build(output);
         FoodSoupRecipes.build(output);
         FoodBakingRecipes.build(output);
+        FoodIceRecipes.build(output);
     }
 
     private static void knives(Consumer<FinishedRecipe> output) {

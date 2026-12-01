@@ -122,6 +122,7 @@ Every Impact mod writes what it does to the log, so bugs can be traced from a pl
 | Water cauldron (vanilla) | Bottles, bowls and items | IRV fills bottles (Purified if Lib says it's boiling), IRF takes boiling items and serves soup, SRF washes ore. Each handler passes on anything it doesn't recognize |
 | Lit campfire (vanilla) | Spit, sneak + water bucket, food, pebble | IRF's spit, IRF's campfire bucket, vanilla campfire cooking, IRF's Hot Pebble |
 | Grinder bowl (Lib) | Click an item onto it in any inventory screen | Load it, like a bundle (Lib) |
+| Bowl (vanilla) | Use while aiming at a water source | Fill it: a Bowl of Water (IRF) |
 
 **Test setups.** Each setup must start a dedicated server, pass every GameTest, pass the recipe audit and conflict checker, and log zero Impact warnings or errors (debug lines are fine).
 
