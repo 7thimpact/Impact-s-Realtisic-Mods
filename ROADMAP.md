@@ -215,7 +215,7 @@ Fixes from the user's first playtest, worked through before the remaining milest
 The user's second playtest. One milestone per line, in this order; each ships with a version bump (see CLAUDE.md).
 
 - [ ] Vitality HUD: the temperature dial shows only while the player carries a Thermometer, centered over the hotbar, with no numbers; without one, the player reads their temperature from gestures, the frost and heat effects
-- [ ] Vitality: no thirst numbers in tooltips by default; with AppleSkin installed, water drops beside its food values
+- [x] Vitality: no thirst numbers in tooltips by default; with AppleSkin installed, water drops beside its food values
 - [x] Inventory: one pack screen like a chest, with the back and chest packs joined (each keeps its own items) and scrolling for big packs; only the Satchel (tier 1) and Backpack (tier 2) fit the chest
 - [x] Inventory: pack weight; packs past the Frame Pack slow the player (the Frame Pack and Ender Pack don't), heavier for more space
 - [x] Inventory: encumbrance from everything carried (Project Zomboid-like, highly configurable); item weights derived from their recipes (3 iron ingots weigh what a bucket does), raw items by default and config overrides per item

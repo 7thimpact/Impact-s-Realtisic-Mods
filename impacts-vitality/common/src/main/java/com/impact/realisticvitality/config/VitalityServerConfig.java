@@ -141,7 +141,11 @@ public final class VitalityServerConfig {
     public static final class DrinkSettings {
         /** The spec's drink table. Items and tags are checked in this order; the first match wins. */
         public static final List<String> SPEC_VALUES = List.of(
+                "impactsvitality:filthy_water=3,0",
+                "impactsvitality:dirty_water=3,0.5",
                 "impactsvitality:unclean_water=4,1",
+                "impactsvitality:decent_water=5,2",
+                "impactsvitality:clean_water=6,3",
                 "impactsvitality:salt_water=-2,0",
                 "impactsvitality:purified_water=6,4",
                 "impactsvitality:cold_water=6,4",

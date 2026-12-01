@@ -14,6 +14,7 @@ import com.impact.realisticvitality.temperature.BodyTemperature;
 import com.impact.realisticvitality.thirst.BottledWater;
 import com.impact.realisticvitality.thirst.ColdWater;
 import com.impact.realisticvitality.thirst.DrinkValue;
+import com.impact.realisticvitality.thirst.DrinkValues;
 import com.impact.realisticvitality.thirst.Drinking;
 import com.impact.realisticvitality.thirst.WaterPurity;
 import com.impact.realisticvitality.thirst.WaterSources;
@@ -75,6 +76,20 @@ public final class VitalityWaterGradeGameTests {
         helper.assertTrue(WaterPurity.CLEAN.isSafe() && WaterPurity.PURIFIED.isSafe(), "Clean and Pure are safe");
         helper.assertFalse(WaterPurity.DECENT.isSafe(), "Decent (rain) isn't quite");
         helper.assertTrue(WaterPurity.DIRTY.mixedWith(WaterPurity.CLEAN) == WaterPurity.DIRTY, "Mixing gives the worse water");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
+    public static void everyWaterQuenchesThirstByItsGrade(GameTestHelper helper) {
+        for (BottledWater water : BottledWater.values()) {
+            Optional<DrinkValue> value = DrinkValues.of(VitalityItems.bottle(water));
+            helper.assertTrue(value.isPresent(), water.itemPath + " has a drink value");
+            boolean isQuenching = water == BottledWater.SALT ? value.get().thirst() < 0 : value.get().thirst() > 0;
+            helper.assertTrue(isQuenching, water.itemPath + (water == BottledWater.SALT ? " makes thirst worse" : " quenches thirst"));
+        }
+        int clean = DrinkValues.of(VitalityItems.bottle(BottledWater.CLEAN)).orElseThrow().thirst();
+        int filthy = DrinkValues.of(VitalityItems.bottle(BottledWater.FILTHY)).orElseThrow().thirst();
+        helper.assertTrue(clean > filthy, "Clean water quenches more than Filthy water");
         helper.succeed();
     }
 

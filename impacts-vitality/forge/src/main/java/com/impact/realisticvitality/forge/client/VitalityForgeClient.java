@@ -7,6 +7,7 @@ import com.impact.realisticvitality.client.NeedSounds;
 import com.impact.realisticvitality.client.TemperatureGauge;
 import com.impact.realisticvitality.client.ThirstHud;
 import com.impact.realisticvitality.client.VitalityTooltips;
+import com.impact.realisticvitality.forge.client.compat.AppleSkinCompat;
 import com.impact.realisticvitality.lang.VitalityTranslations;
 import com.impact.realisticvitality.network.VitalityNetwork;
 import com.impact.realisticvitality.registry.VitalityItems;
@@ -46,6 +47,7 @@ public final class VitalityForgeClient {
         modEventBus.addListener(VitalityForgeClient::onRegisterOverlays);
         modEventBus.addListener(VitalityForgeClient::onRegisterItemColors);
         modEventBus.addListener(VitalityForgeClient::onRegisterKeys);
+        AppleSkinCompat.register(modEventBus);
         MinecraftForge.EVENT_BUS.addListener(VitalityForgeClient::onLoggingOut);
         MinecraftForge.EVENT_BUS.addListener(VitalityForgeClient::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(VitalityForgeClient::onItemTooltip);
