@@ -7,21 +7,22 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -56,28 +57,45 @@ public final class WeightCalculator {
                 weights.put(item, new ItemWeight(override, WeightSource.OVERRIDE));
             }
         }
-        Set<Item> provisional = new HashSet<>();
-        assignRawWeights(items, weights, rawDefaults, item -> !made.contains(item), Optional.empty());
-        settleRecipeWeights(weighedRecipes, weights, provisional);
-        // What's left is made only in loops with no raw start (9 raw iron and a raw iron block) or from such loops. Plain
-        // items get a provisional raw weight first (so a block weighs nine of its items), then any blocks still left; the
-        // first recipe that can be weighed replaces a provisional weight, heavier or lighter.
-        assignRawWeights(items, weights, rawDefaults, item -> !(item instanceof BlockItem), Optional.of(provisional));
-        settleRecipeWeights(weighedRecipes, weights, provisional);
-        assignRawWeights(items, weights, rawDefaults, item -> true, Optional.of(provisional));
-        settleRecipeWeights(weighedRecipes, weights, provisional);
+        for (Item item : items) {
+            if (!weights.containsKey(item) && !made.contains(item)) {
+                weights.put(item, new ItemWeight(rawWeight(item, rawDefaults), WeightSource.RAW));
+            }
+        }
+        settleRecipeWeights(weighedRecipes, weights);
+        anchorLoops(items, weighedRecipes, weights, rawDefaults);
         return weights;
     }
 
-    // Raw weights for the chosen items that have none yet. Given a provisional set, they're only placeholders until a recipe weighs them.
-    private static void assignRawWeights(Collection<Item> items, Map<Item, ItemWeight> weights, RawDefaults rawDefaults, Predicate<Item> isChosen,
-                                         Optional<Set<Item>> provisional) {
-        for (Item item : items) {
-            if (!weights.containsKey(item) && isChosen.test(item)) {
-                weights.put(item, new ItemWeight(rawWeight(item, rawDefaults), WeightSource.RAW));
-                provisional.ifPresent(placeholders -> placeholders.add(item));
+    /**
+     * What's left is made only in loops with no raw start (with Salty's Realistic Forging, ingots come from forging, so
+     * ingots, nuggets and blocks are made only from each other). One at a time, the leftover item most recipes use as an
+     * ingredient (the ingot, not the nugget or the block) takes its raw weight, and the rest follow from it.
+     */
+    private static void anchorLoops(Collection<Item> items, List<WeighedRecipe> weighedRecipes, Map<Item, ItemWeight> weights, RawDefaults rawDefaults) {
+        Map<Item, Integer> ingredientUses = ingredientUses(weighedRecipes);
+        Comparator<Item> anchorOrder = Comparator.<Item, Boolean>comparing(item -> !(item instanceof BlockItem))
+                .thenComparing(item -> ingredientUses.getOrDefault(item, 0))
+                .thenComparing(item -> ResourceIds.itemId(item).toString(), Comparator.reverseOrder());
+        while (true) {
+            Optional<Item> anchor = items.stream().filter(item -> !weights.containsKey(item)).max(anchorOrder);
+            if (anchor.isEmpty()) {
+                return;
             }
+            weights.put(anchor.get(), new ItemWeight(rawWeight(anchor.get(), rawDefaults), WeightSource.RAW));
+            settleRecipeWeights(weighedRecipes, weights);
         }
+    }
+
+    private static Map<Item, Integer> ingredientUses(List<WeighedRecipe> weighedRecipes) {
+        Map<Item, Integer> uses = new HashMap<>();
+        for (WeighedRecipe recipe : weighedRecipes) {
+            recipe.ingredients().stream()
+                    .flatMap(ingredient -> Arrays.stream(ingredient.getItems()).map(ItemStack::getItem))
+                    .distinct()
+                    .forEach(item -> uses.merge(item, 1, Integer::sum));
+        }
+        return uses;
     }
 
     /** A raw item's weight: its kind's full-stack weight divided by its stack size. */
@@ -87,11 +105,11 @@ public final class WeightCalculator {
     }
 
     // Rounds of "lightest known recipe" until nothing changes. A recipe counts once every ingredient has a weight.
-    private static void settleRecipeWeights(List<WeighedRecipe> weighedRecipes, Map<Item, ItemWeight> weights, Set<Item> provisional) {
+    private static void settleRecipeWeights(List<WeighedRecipe> weighedRecipes, Map<Item, ItemWeight> weights) {
         for (int round = 0; round < MAXIMUM_ROUNDS; round++) {
             boolean hasChanged = false;
             for (WeighedRecipe recipe : weighedRecipes) {
-                hasChanged |= applyRecipe(recipe, weights, provisional);
+                hasChanged |= applyRecipe(recipe, weights);
             }
             if (!hasChanged) {
                 return;
@@ -99,7 +117,7 @@ public final class WeightCalculator {
         }
     }
 
-    private static boolean applyRecipe(WeighedRecipe recipe, Map<Item, ItemWeight> weights, Set<Item> provisional) {
+    private static boolean applyRecipe(WeighedRecipe recipe, Map<Item, ItemWeight> weights) {
         ItemWeight current = weights.get(recipe.result());
         if (current != null && current.source() == WeightSource.OVERRIDE) {
             return false;
@@ -109,11 +127,10 @@ public final class WeightCalculator {
             return false;
         }
         double weight = ingredientsWeight.getAsDouble() / recipe.resultCount();
-        boolean isReplacing = current == null || provisional.contains(recipe.result()) || weight < current.weight() - SAME_WEIGHT;
-        if (!isReplacing) {
+        boolean isLighter = current == null || weight < current.weight() - SAME_WEIGHT;
+        if (!isLighter) {
             return false;
         }
-        provisional.remove(recipe.result());
         weights.put(recipe.result(), new ItemWeight(weight, WeightSource.RECIPE));
         return true;
     }
@@ -156,10 +173,17 @@ public final class WeightCalculator {
             return Optional.empty();
         }
         List<Ingredient> ingredients = consumedIngredients(recipe);
-        if (ingredients.isEmpty()) {
+        if (ingredients.isEmpty() || isRecycling(recipe, ingredients)) {
             return Optional.empty();
         }
         return Optional.of(new WeighedRecipe(ingredients, result.getItem(), result.getCount()));
+    }
+
+    // Melting gear down (iron tools and armor into a nugget) isn't how the result is made, and would make a nugget weigh a chestplate.
+    private static boolean isRecycling(Recipe<?> recipe, List<Ingredient> ingredients) {
+        return recipe instanceof AbstractCookingRecipe && ingredients.stream()
+                .flatMap(ingredient -> Arrays.stream(ingredient.getItems()))
+                .allMatch(option -> option.getMaxStackSize() == 1);
     }
 
     private static List<Ingredient> consumedIngredients(Recipe<?> recipe) {
