@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "impactslib:item/stone_grinder_bowl",
+    "layer1": "impactslib:item/grinder_bowl_contents_bone"
+  }
+}

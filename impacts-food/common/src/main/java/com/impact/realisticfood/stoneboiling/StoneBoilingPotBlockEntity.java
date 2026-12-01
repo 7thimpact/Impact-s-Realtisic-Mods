@@ -6,7 +6,6 @@ import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticfood.FoodMod;
 import com.impact.realisticfood.boiling.BoilingPot;
 import com.impact.realisticfood.boiling.PotBlockEntity;
-import com.impact.realisticfood.boiling.SoupState;
 import com.impact.realisticfood.config.FoodServerConfig;
 import com.impact.realisticfood.debug.FoodLogCategories;
 import com.impact.realisticfood.item.HotPebbleItem;
@@ -171,7 +170,7 @@ public final class StoneBoilingPotBlockEntity extends BlockEntity implements Pot
         potEntity.setChanged();
         boolean isBusy = potEntity.pot.isBoiling() || potEntity.pot.holdsSoup();
         if (isBusy && level.getGameTime() % STATE_UPDATE_TICKS == 0) {
-            FoodNetwork.sendPotState(serverLevel, position, host.surfaceCenter(), potEntity.pot.isBoiling(), SoupState.of(potEntity.pot));
+            FoodNetwork.sendPotState(serverLevel, position, host.surfaceCenter(), potEntity.pot);
         }
     }
 

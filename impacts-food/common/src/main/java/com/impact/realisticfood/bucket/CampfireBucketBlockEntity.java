@@ -5,7 +5,6 @@ import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticfood.FoodMod;
 import com.impact.realisticfood.boiling.BoilingPot;
 import com.impact.realisticfood.boiling.PotBlockEntity;
-import com.impact.realisticfood.boiling.SoupState;
 import com.impact.realisticfood.config.FoodServerConfig;
 import com.impact.realisticfood.debug.FoodLogCategories;
 import com.impact.realisticfood.network.FoodNetwork;
@@ -124,7 +123,7 @@ public final class CampfireBucketBlockEntity extends BlockEntity implements PotB
         bucketEntity.setChanged();
         boolean isBusy = bucketEntity.pot.isBoiling() || bucketEntity.pot.holdsSoup();
         if (isBusy && level.getGameTime() % STATE_UPDATE_TICKS == 0) {
-            FoodNetwork.sendPotState(serverLevel, position, host.surfaceCenter(), bucketEntity.pot.isBoiling(), SoupState.of(bucketEntity.pot));
+            FoodNetwork.sendPotState(serverLevel, position, host.surfaceCenter(), bucketEntity.pot);
         }
     }
 

@@ -29,7 +29,8 @@ public final class BoilingEffects {
     public static void onPotState(PotStateMessage message) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null) {
-            ClientBoilingPots.update(message.position(), message.surfaceCenter(), message.isBoiling(), message.soupState(), level.getGameTime());
+            ClientBoilingPots.update(message.position(), message.surfaceCenter(), message.isBoiling(), message.soupState(), message.floatingItems(),
+                    level.getGameTime());
         }
     }
 

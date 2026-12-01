@@ -214,7 +214,7 @@ Fixes from the user's first playtest, worked through before the remaining milest
 
 The user's second playtest. One milestone per line, in this order; each ships with a version bump (see CLAUDE.md).
 
-- [ ] Vitality HUD: the temperature dial shows only while the player carries a Thermometer, centered over the hotbar, with no numbers; without one, the player reads their temperature from gestures, the frost and heat effects
+- [x] Vitality HUD: the temperature dial shows only while the player carries a Thermometer, centered over the hotbar, with no numbers; without one, the player reads their temperature from gestures, the frost and heat effects
 - [x] Vitality: no thirst numbers in tooltips by default; with AppleSkin installed, water drops beside its food values
 - [x] Inventory: one pack screen like a chest, with the back and chest packs joined (each keeps its own items) and scrolling for big packs; only the Satchel (tier 1) and Backpack (tier 2) fit the chest
 - [x] Inventory: pack weight; packs past the Frame Pack slow the player (the Frame Pack and Ender Pack don't), heavier for more space
@@ -225,14 +225,14 @@ The user's second playtest. One milestone per line, in this order; each ships wi
 - [x] Vitality: water grades Filthy, Dirty, Unclean, Decent, Clean, Pure (Filthy/Dirty from water next to natural blocks, need filtering, can make the player throw up; rain is Decent; Clean and Pure are safe)
 - [x] Vitality: Cold and Frozen as marks on any bottle instead of separate items; cold and frozen bottles carried outside packs cool the player
 - [x] Vitality: temperature-lining table for armor; dedicated cold-weather and hot-weather armor sets
-- [ ] Food: all food slowly spoils; containers have a temperature (Freezing, Cold, Average, Warm, Hot without a Thermometer); ice cubes from glass bowls and bowls; Thermometers attached to containers give precise readings
+- [x] Food: all food slowly spoils; containers have a temperature (Freezing, Cold, Average, Warm, Hot without a Thermometer); ice cubes from glass bowls and bowls; Thermometers attached to containers give precise readings
 
 - [x] Dependencies: Lib requires playerAnimator and Curios; Crafting requires SRF; every other mod keeps recipes for when Crafting is absent
-- [ ] Lib: gloves in Curios's hands slot; punching wood and handling rough tools without them hurts
+- [x] Lib: gloves in Curios's hands slot; punching wood and handling rough tools without them hurts
 - [x] Vitality air: loss scales with activity (idle slower than now); tanks drain underwater too; tanks in PSI with a rating (over-pressurizing is possible, using past the rating is risky); rebreathers by durability only; Bottled Air used up at once; a hand-held wooden air compressor for early bladders
 - [x] Vitality water: Cloth Mask dampened from an off-hand bottle of Decent water or better (worse makes a dirty mask); a boiling cauldron gives one bottle of purified water, then drains without giving water; tooltips for the Water Filter and Copper Still; furnaces and other hot blocks warm a player standing next to them
-- [ ] Temperatures on items (water and food alike): an off-hand Thermometer shows the main-hand item's temperature; Hot Pebbles don't burn in the main hand and cool into their surroundings (faster in the cold) instead of on a timer
-- [ ] Food tooltips: preparation hints on vanilla foods (wheat...), no "raw" warnings; boiling shows a small copy of the item floating in the vessel; the grinder bowl looks filled with what's in it, and the bowl and stick explain grinding
+- [x] Temperatures on items (water and food alike): an off-hand Thermometer shows the main-hand item's temperature; Hot Pebbles don't burn in the main hand and cool into their surroundings (faster in the cold) instead of on a timer
+- [x] Food tooltips: preparation hints on vanilla foods (wheat...), no "raw" warnings; boiling shows a small copy of the item floating in the vessel; the grinder bowl looks filled with what's in it, and the bowl and stick explain grinding
 - [ ] Immersion: the Straw Hat model stands out from the head; Crafting's results shown properly instead of as tiny icons; no "Recipe by ..." lines
 - [x] Compat: with Cold Sweat, Vitality leaves temperature to it; with Thirst Was Taken (1 or 2), Vitality leaves thirst (and thin air) to it
 

@@ -36,10 +36,12 @@ public final class FoodClientConfig {
     public static final class BoilingDisplaySettings {
         public final ConfigValue<Boolean> areParticlesOn;
         public final ConfigValue<Boolean> areSoundsOn;
+        public final ConfigValue<Boolean> areFloatingItemsShown;
 
         private BoilingDisplaySettings(ConfigSpecBuilder builder) {
             areParticlesOn = builder.defineBoolean("particles", true, "Bubble and steam particles over boiling pots.");
             areSoundsOn = builder.defineBoolean("sounds", true, "A simmering sound from boiling pots.");
+            areFloatingItemsShown = builder.defineBoolean("floatingItems", true, "Small copies of what's in a pot, floating and turning on its water.");
         }
     }
 }

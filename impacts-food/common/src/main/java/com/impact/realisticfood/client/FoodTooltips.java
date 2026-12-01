@@ -38,6 +38,7 @@ public final class FoodTooltips {
             lines.add(gray(FoodTranslations.PIECE_TOOLTIP));
         }
         addIceLines(stack, lines);
+        PreparationHints.appendTo(stack, lines);
     }
 
     private static void addFreshness(ItemStack stack, List<Component> lines, Player viewer) {

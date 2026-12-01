@@ -40,6 +40,20 @@ public final class FoodTranslations {
     public static final String JEI_STONE_BOILING_INFO = "jei.impactsfood.info.stone_boiling";
     public static final String KNIFE_TOOLTIP = "tooltip.impactsfood.knife";
     public static final String WATER_BOWL_TOOLTIP = "tooltip.impactsfood.water_bowl";
+    public static final String HINT_TITLE = "tooltip.impactsfood.hint.title";
+    public static final String HINT_WHEAT = "tooltip.impactsfood.hint.wheat";
+    public static final String HINT_POTATO = "tooltip.impactsfood.hint.potato";
+    public static final String HINT_SLICES = "tooltip.impactsfood.hint.slices";
+    public static final String HINT_BEETROOT = "tooltip.impactsfood.hint.beetroot";
+    public static final String HINT_MEAT_CUTS = "tooltip.impactsfood.hint.meat_cuts";
+    public static final String HINT_MEAT_PIECES = "tooltip.impactsfood.hint.meat_pieces";
+    public static final String HINT_RABBIT = "tooltip.impactsfood.hint.rabbit";
+    public static final String HINT_FISH = "tooltip.impactsfood.hint.fish";
+    public static final String HINT_EGG = "tooltip.impactsfood.hint.egg";
+    public static final String HINT_BONE = "tooltip.impactsfood.hint.bone";
+    public static final String HINT_MUSHROOM = "tooltip.impactsfood.hint.mushroom";
+    public static final String HINT_BOWL_SOUP = "tooltip.impactsfood.hint.bowl_soup";
+    public static final String HINT_STYLES = "tooltip.impactsfood.hint.styles";
     public static final String ICE_BOWL_TOOLTIP = "tooltip.impactsfood.ice_bowl";
     public static final String ICE_CUBES_TOOLTIP = "tooltip.impactsfood.ice_cubes";
     public static final String EMPTY_BOWL_TOOLTIP = "tooltip.impactsfood.empty_bowl";
@@ -136,7 +150,7 @@ public final class FoodTranslations {
         translations.put(JEI_CAMPFIRE_BUCKET_INFO, "Sneak and use a water bucket on the top of a lit campfire to set it down as a small pot. "
                 + "Its water lasts 8 boils. Sneak with an empty hand to take it back.");
         translations.put(JEI_STONE_BOILING_INFO, "Hold use on a lit campfire with a pebble to heat it into a Hot Pebble, which cools back "
-                + "after 30 seconds. Sneak and use a Water-filled Wooden Bucket on the top of a block to set it down, then drop Hot Pebbles "
+                + "once it's too cool to boil water (faster in snow or water). Sneak and use a Water-filled Wooden Bucket on the top of a block to set it down, then drop Hot Pebbles "
                 + "in: each one boils the water for 30 seconds and costs the bucket 1 use. Sneak with an empty hand to take the bucket back.");
     }
 
@@ -186,6 +200,20 @@ public final class FoodTranslations {
         translations.put(itemKey("glass_bowl_of_water"), "Glass Bowl of Water");
         translations.put(itemKey("bowl_of_ice_cubes"), "Bowl of Ice Cubes");
         translations.put(itemKey("glass_bowl_of_ice_cubes"), "Glass Bowl of Ice Cubes");
+        translations.put(HINT_TITLE, "What Food can make of it:");
+        translations.put(HINT_WHEAT, "Grind it into Flour in a grinder bowl. Flour and a water bottle make Dough, which bakes into bread, buns or flatbread.");
+        translations.put(HINT_POTATO, "Cut it into slices with a knife and fry them, or bake it whole.");
+        translations.put(HINT_SLICES, "Cut it into slices with a knife.");
+        translations.put(HINT_BEETROOT, "Three boil into Beetroot Soup in a pot of boiling water.");
+        translations.put(HINT_MEAT_CUTS, "Cut it into cuts with a knife: they cook faster and go into Hearty Stew.");
+        translations.put(HINT_MEAT_PIECES, "Cut it into pieces with a knife: they cook faster.");
+        translations.put(HINT_RABBIT, "Cut it into pieces with a knife: a piece goes into Rabbit Stew.");
+        translations.put(HINT_FISH, "Cut it into fillets with a knife: they cook faster and go into Fish Soup.");
+        translations.put(HINT_EGG, "Fry it on a campfire, or boil it in a pot of boiling water.");
+        translations.put(HINT_BONE, "Three boil into Bone Broth in a pot of boiling water.");
+        translations.put(HINT_MUSHROOM, "A brown and a red mushroom boil into Mushroom Stew in a pot of boiling water.");
+        translations.put(HINT_BOWL_SOUP, "Use it on a pot of finished soup to fill it.");
+        translations.put(HINT_STYLES, "Once cooked, a furnace or smoker dries it, a campfire toasts it, and a pot of boiling water boils it.");
         translations.put(WATER_BOWL_TOOLTIP, "Freezes into ice cubes where it's Freezing: out in the cold, or in a chest with ice or snow");
         translations.put(ICE_BOWL_TOOLTIP, "Use it to tip out the ice cubes");
         translations.put(ICE_CUBES_TOOLTIP, "Keeps a container cold while it melts. In a crafting grid, one chills up to 8 of a food");

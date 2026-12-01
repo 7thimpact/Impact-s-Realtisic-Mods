@@ -507,3 +507,7 @@ Changes made during implementation, following the handoff rule "follow the API a
   - Once it's no longer hot enough to boil water (`pebbleBoilsAboveFahrenheit`, 212°F), it turns back into the pebble it was heated from (an `ItemTemperatures` change). Its bar shows the heat left above boiling.
   - A Hot Pebble from a command learns Crafting's Stone Pebble and starts fresh off the fire.
   - Held in the main hand it never burns. In the off hand without gloves, Lib burns the hand (`gloves.hotItemBurnDamage` 1, every `hotItemBurnIntervalTicks` 40; gloves take a use instead). This applies to any item that reads Hot.
+- **Food tooltips and visuals (second playtest, Dec 2026):**
+  - Vanilla foods and ingredients show what Food can make of them, behind Lib's "[Hold SHIFT]" (`client/PreparationHints`): wheat, potatoes, carrots, beetroot, raw meats and fish, eggs, bones, mushrooms and bowls. Each hint shows only while its feature (cutting, baking, soups, boiling, ice cubes) is on. Vanilla foods that dry, toast and boil also explain the three styles.
+  - Boiling pots draw a small copy of each item inside (up to 8), lying flat on the water, bobbing and turning slowly. The pot state message carries them (channel protocol 2), and they're drawn after translucent blocks. The CLIENT setting `boiling.floatingItems` turns them off.
+  - The grinder bowls look filled with what they hold. That's done in Lib; see Lib's SPEC.

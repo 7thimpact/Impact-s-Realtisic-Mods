@@ -3,7 +3,11 @@ package com.impact.lib.forge.client;
 import com.impact.lib.client.HoldProgressRenderer;
 import com.impact.lib.client.TemperatureReadingsClient;
 import com.impact.lib.forge.client.animation.PlayerAnimatorHoldMotions;
+import com.impact.lib.grinding.BowlLook;
+import com.impact.lib.grinding.Grinding;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.world.item.Item;
 import net.minecraftforge.client.event.ContainerScreenEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
@@ -14,6 +18,8 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+
+import java.util.List;
 
 /** Lib's client side on Forge: the hold-to-use progress bar, and playerAnimator arm motions when that mod is installed. */
 public final class LibForgeClient {
@@ -58,9 +64,15 @@ public final class LibForgeClient {
     }
 
     // The playerAnimator class is only touched when that mod is present, so Lib never needs it.
+    // The grinder bowls pick their model by what they hold.
     private static void onClientSetup(FMLClientSetupEvent event) {
         if (ModList.get().isLoaded(PLAYER_ANIMATOR_MOD_ID)) {
             PlayerAnimatorHoldMotions.register();
         }
+        event.enqueueWork(() -> {
+            for (Item bowl : List.of(Grinding.woodenBowl(), Grinding.stoneBowl())) {
+                ItemProperties.register(bowl, BowlLook.PROPERTY, (stack, level, entity, seed) -> BowlLook.of(stack).propertyValue());
+            }
+        });
     }
 }
