@@ -235,6 +235,7 @@ The user's second playtest. One milestone per line, in this order; each ships wi
 - [x] Food tooltips: preparation hints on vanilla foods (wheat...), no "raw" warnings; boiling shows a small copy of the item floating in the vessel; the grinder bowl looks filled with what's in it, and the bowl and stick explain grinding
 - [x] Immersion: the Straw Hat model stands out from the head; Crafting's results shown properly instead of as tiny icons; no "Recipe by ..." lines
 - [x] Compat: with Cold Sweat, Vitality leaves temperature to it; with Thirst Was Taken (1 or 2), Vitality leaves thirst (and thin air) to it
+- [ ] Finish: every family setup passes (plus `vitality-with-handover-mods` with Cold Sweat, Thirst Was Taken and Thin Air), a multiplayer check on a dedicated server, all five mods at 2.0.a in `releases/1.20.1-forge/`
 
 ## Later (noted by the user, Nov 2026)
 

@@ -11,7 +11,8 @@
 #   tools/client-screenshot.sh <mod folder> <output.png> [step ...]
 #   tools/client-screenshot.sh impacts-inventory /tmp/hotbar.png "/gamemode survival" "/give @s iron_sword" key:f
 # A family setup's folder works too (test-setups/<name>), to see several mods together; run its GameTests first.
-# CLIENT_RUN=ClientMultiplayer starts the setup's multiplayer client instead (tools/multiplayer-check.sh does that).
+# CLIENT_RUN=ClientMultiplayer starts the setup's multiplayer client instead, and CLIENT_READY_PATTERN names the log line
+# that means it's in the world (tools/multiplayer-check.sh sets both).
 set -u
 MOD_FOLDER=$1
 OUTPUT_FILE=$2
@@ -39,7 +40,9 @@ if [ ! -d "$TEST_WORLD" ]; then
   mkdir -p "$RUN_DIRECTORY/saves"
   cp -r "$RUN_DIRECTORY/world" "$TEST_WORLD"
 fi
-python3 -I "$REPOSITORY_ROOT/tools/enable_world_cheats.py" "$TEST_WORLD/level.dat" > /dev/null
+if [ -f "$TEST_WORLD/level.dat" ]; then
+  python3 -I "$REPOSITORY_ROOT/tools/enable_world_cheats.py" "$TEST_WORLD/level.dat" > /dev/null
+fi
 
 Xvfb "$DISPLAY_NUMBER" -screen 0 1280x720x24 > /dev/null 2>&1 &
 XVFB_PROCESS=$!
@@ -56,7 +59,7 @@ stop_everything() {
 trap stop_everything EXIT
 
 elapsed_seconds=0
-until grep -q "joined the game" "$CLIENT_LOG"; do
+until grep -q "${CLIENT_READY_PATTERN:-joined the game}" "$CLIENT_LOG"; do
   if [ "$elapsed_seconds" -ge "$STARTUP_TIMEOUT_SECONDS" ] || ! kill -0 "$GRADLE_PROCESS" 2> /dev/null; then
     echo "The client did not reach the world. Log: $CLIENT_LOG" >&2
     exit 1

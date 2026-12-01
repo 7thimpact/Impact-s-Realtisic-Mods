@@ -1,6 +1,6 @@
 # Plan: second playtest notes (Nov 2026)
 
-Status: **waiting for the user's review.** No code for these notes is written until this plan is approved (the temperature dial change, Vitality 1.0.c, was already done before the order "Plan → Review Plan → Code → Finish" came in).
+Status: **done (Dec 2026), released as 2.0.a.** The plan was approved as reviewed; where the code went another way, each mod's SPEC ("Implementation changes") says why (for example, "Recipe by" lines are hidden in JEI instead of moving recipes to vanilla IDs).
 
 Order of work: **Plan → Review Plan → Code → Finish**, for all of it.
 
