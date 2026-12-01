@@ -71,10 +71,10 @@ public final class VitalityAmbientGameTests {
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
     public static void lavaWarmsAndIceCools(GameTestHelper helper) {
         BlockPos center = helper.absolutePos(BlockPos.ZERO);
-        assertClose(helper, blockDelta(helper, center, Blocks.LAVA.defaultBlockState()), 25.0, "Lava right next to you");
+        assertClose(helper, blockDelta(helper, center, Blocks.LAVA.defaultBlockState()), 30.0, "Lava right next to you");
         assertClose(helper, blockDelta(helper, center, Blocks.ICE.defaultBlockState()), -10.0, "Ice right next to you");
-        assertClose(helper, blockDelta(helper, center, Blocks.FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.LIT, true)), 10.0,
-                "A lit furnace warms a sealed room");
+        assertClose(helper, blockDelta(helper, center, Blocks.FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.LIT, true)), 20.0,
+                "A lit furnace right next to you warms you well");
         assertClose(helper, blockDelta(helper, center, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false)), 0.0,
                 "An unlit campfire gives no heat");
         helper.succeed();

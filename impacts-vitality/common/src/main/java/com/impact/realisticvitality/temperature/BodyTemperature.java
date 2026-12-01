@@ -2,6 +2,8 @@ package com.impact.realisticvitality.temperature;
 
 import com.impact.lib.ResourceIds;
 import com.impact.lib.log.ImpactsLog;
+import com.impact.lib.temperature.ItemTemperatures;
+import com.impact.lib.temperature.TemperatureWord;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.config.TaggedEntries;
 import com.impact.realisticvitality.config.VitalityServerConfig;
@@ -16,9 +18,12 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.OptionalDouble;
+import java.util.OptionalInt;
 
 /**
  * Body temperature, once a second: it drifts back to 0 inside the comfortable ambient range (50–80°F, widened by
@@ -84,8 +89,43 @@ public final class BodyTemperature {
         if (consumed.isEmpty()) {
             return OptionalDouble.empty();
         }
+        OptionalInt own = ItemTemperatures.get(consumed);
+        if (own.isPresent()) {
+            return byOwnTemperature(own.getAsInt());
+        }
         return TaggedEntries.findNumber(VitalityServerConfig.get().temperature.foodTemperatures.get(),
                 ResourceIds.itemId(consumed.getItem())::equals, tagId -> consumed.is(TagKey.create(Registries.ITEM, tagId)));
+    }
+
+    // Something with a temperature of its own (Lib's item temperatures) warms or cools by how it feels, not by what it is.
+    private static OptionalDouble byOwnTemperature(int fahrenheit) {
+        VitalityServerConfig.TemperatureSettings settings = VitalityServerConfig.get().temperature;
+        return switch (TemperatureWord.of(fahrenheit)) {
+            case FREEZING, COLD -> OptionalDouble.of(settings.coldItemChange.get());
+            case WARM -> OptionalDouble.of(settings.warmItemChange.get());
+            case HOT -> OptionalDouble.of(settings.hotItemChange.get());
+            case AVERAGE -> OptionalDouble.empty();
+        };
+    }
+
+    /**
+     * How many °F cold things carried outside packs take off the air the player feels: each Cold stack
+     * {@code temperature.carriedColdItemChill}, each Freezing one {@code carriedFrozenItemChill}, up to
+     * {@code carriedChillCap}. They warm up meanwhile (Lib moves them toward the player's surroundings).
+     */
+    public static double carriedChill(Player player) {
+        VitalityServerConfig.TemperatureSettings settings = VitalityServerConfig.get().temperature;
+        double chill = 0.0;
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            OptionalInt own = ItemTemperatures.get(inventory.getItem(slot));
+            if (own.isEmpty()) {
+                continue;
+            }
+            TemperatureWord word = TemperatureWord.of(own.getAsInt());
+            chill += word == TemperatureWord.FREEZING ? settings.carriedFrozenItemChill.get() : word == TemperatureWord.COLD ? settings.carriedColdItemChill.get() : 0.0;
+        }
+        return Math.min(chill, settings.carriedChillCap.get());
     }
 
     private static void applyEffects(ServerPlayer player, BodyState state) {

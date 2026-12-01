@@ -19,10 +19,12 @@ import java.util.Set;
 @PrefixGameTestTemplate(false)
 public final class VitalityRecipeCoverageGameTests {
     /**
-     * Items made in the world instead of by a recipe: bottles filled at water or from the air, and the Loose Air Tank,
-     * which only exists to be hammered with Impact's Realistic Crafting (its recipe needs Crafting's parts).
+     * Items made in the world instead of by a recipe: bottles filled at water (filthy, dirty, unclean, salt), from a Rain
+     * Barrel (decent) or a Copper Still (pure), or from the air; the Loose Air Tank, which only exists to be hammered with
+     * Impact's Realistic Crafting (its recipe needs Crafting's parts); and the old Cold Water bottle, no longer made.
      */
-    private static final Set<String> HAND_MADE = Set.of("unclean_water", "salt_water", "bottled_air", "loose_air_tank");
+    private static final Set<String> HAND_MADE = Set.of("filthy_water", "dirty_water", "unclean_water", "decent_water", "salt_water", "purified_water",
+            "cold_water", "bottled_air", "loose_air_tank");
 
     private VitalityRecipeCoverageGameTests() {
     }

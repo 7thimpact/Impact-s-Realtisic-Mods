@@ -222,8 +222,8 @@ The user's second playtest. One milestone per line, in this order; each ships wi
 - [x] Inventory: pack enchantments Floating Bag I–V (a dropped bag floats for 20 s at III+), Pull Ups I–V (slower falls, less fall damage; more at III+ unless sneaking), Feathering I–II; Floating Bag and Pull Ups exclude each other; Feathering II with either one at V removes all pack weight and encumbrance
 - [ ] Crafting: unhammered tools break apart when used, dropping their ingredients in front of the player
 - [ ] Crafting: tooltips like SRF's, with a "Hold SHIFT" line and the full text while Shift is held
-- [ ] Vitality: water grades Filthy, Dirty, Unclean, Decent, Clean, Pure (Filthy/Dirty from water next to natural blocks, need filtering, can make the player throw up; rain is Decent; Clean and Pure are safe)
-- [ ] Vitality: Cold and Frozen as marks on any bottle instead of separate items; cold and frozen bottles carried outside packs cool the player
+- [x] Vitality: water grades Filthy, Dirty, Unclean, Decent, Clean, Pure (Filthy/Dirty from water next to natural blocks, need filtering, can make the player throw up; rain is Decent; Clean and Pure are safe)
+- [x] Vitality: Cold and Frozen as marks on any bottle instead of separate items; cold and frozen bottles carried outside packs cool the player
 - [ ] Vitality: temperature-lining table for armor; dedicated cold-weather and hot-weather armor sets
 - [ ] Food: all food slowly spoils; containers have a temperature (Freezing, Cold, Average, Warm, Hot without a Thermometer); ice cubes from glass bowls and bowls; Thermometers attached to containers give precise readings
 

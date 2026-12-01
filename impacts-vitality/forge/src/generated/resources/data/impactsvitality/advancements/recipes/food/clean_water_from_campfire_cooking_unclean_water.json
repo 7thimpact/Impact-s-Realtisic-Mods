@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "impactsvitality:purified_water_from_smelting_unclean_water"
+        "recipe": "impactsvitality:clean_water_from_campfire_cooking_unclean_water"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
@@ -34,7 +34,7 @@
   ],
   "rewards": {
     "recipes": [
-      "impactsvitality:purified_water_from_smelting_unclean_water"
+      "impactsvitality:clean_water_from_campfire_cooking_unclean_water"
     ]
   },
   "sends_telemetry_event": false

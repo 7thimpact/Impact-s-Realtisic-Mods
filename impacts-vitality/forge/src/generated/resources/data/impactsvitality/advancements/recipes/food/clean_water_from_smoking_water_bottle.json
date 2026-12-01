@@ -9,16 +9,16 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "impactsvitality:purified_water_from_smoking_unclean_water"
+        "recipe": "impactsvitality:clean_water_from_smoking_water_bottle"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
-    "has_unclean_water": {
+    "has_water_bottle": {
       "conditions": {
         "items": [
           {
             "items": [
-              "impactsvitality:unclean_water"
+              "minecraft:potion"
             ]
           }
         ]
@@ -28,13 +28,13 @@
   },
   "requirements": [
     [
-      "has_unclean_water",
+      "has_water_bottle",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "impactsvitality:purified_water_from_smoking_unclean_water"
+      "impactsvitality:clean_water_from_smoking_water_bottle"
     ]
   },
   "sends_telemetry_event": false

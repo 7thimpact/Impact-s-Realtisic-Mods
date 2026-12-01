@@ -65,7 +65,7 @@ public final class DrinkValues {
         }
         ContainerContents contents = ContainerContents.read(stack);
         return switch (contents.kind()) {
-            case COLD_WATER -> VitalityItems.bottle(BottledWater.COLD);
+            case COLD_WATER -> ColdWater.chilled(BottledWater.filledWith(contents.purity()), 1);
             case SOUP -> contents.soup().flatMap(ResourceIds::item).map(ItemStack::new).orElse(ItemStack.EMPTY);
             case WATER -> contents.isEmpty() ? ItemStack.EMPTY : VitalityItems.bottle(BottledWater.filledWith(contents.purity()));
         };

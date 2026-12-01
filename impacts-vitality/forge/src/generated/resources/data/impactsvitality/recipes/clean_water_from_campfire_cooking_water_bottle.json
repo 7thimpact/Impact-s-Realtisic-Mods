@@ -10,7 +10,9 @@
   "cookingtime": 600,
   "experience": 0.1,
   "ingredient": {
-    "item": "impactsvitality:unclean_water"
+    "type": "forge:partial_nbt",
+    "item": "minecraft:potion",
+    "nbt": "{Potion:\"minecraft:water\"}"
   },
-  "result": "impactsvitality:purified_water"
+  "result": "impactsvitality:clean_water"
 }

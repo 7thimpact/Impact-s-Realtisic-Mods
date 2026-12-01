@@ -52,7 +52,7 @@ public final class VitalityWaterBlockGameTests {
         for (int tick = 0; tick < ticksPerDrink; tick++) {
             barrel.collectRain(true);
         }
-        helper.assertTrue(barrel.tank().drinks() == 1 && barrel.tank().purity() == WaterPurity.PURIFIED, "A minute of rain gives 1 drink of clean water");
+        helper.assertTrue(barrel.tank().drinks() == 1 && barrel.tank().purity() == WaterPurity.DECENT, "A minute of rain gives 1 drink of decent water");
         helper.assertTrue(helper.getLevel().getBlockState(position).getValue(RainBarrelBlock.FILL) == 1, "The barrel shows some water");
         for (int tick = 0; tick < ticksPerDrink; tick++) {
             barrel.collectRain(false);
@@ -61,13 +61,13 @@ public final class VitalityWaterBlockGameTests {
         withPlayer(helper, player -> {
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE));
             useBlock(helper, player, position);
-            helper.assertTrue(player.getMainHandItem().is(VitalityItems.waterBottle(BottledWater.PURIFIED)), "A bottle fills with purified rainwater");
+            helper.assertTrue(player.getMainHandItem().is(VitalityItems.waterBottle(BottledWater.DECENT)), "A bottle fills with decent rainwater");
             helper.assertTrue(barrel.tank().isEmpty(), "and empties the barrel");
         });
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void waterFilterDripsPurifiedWaterThroughAFilter(GameTestHelper helper) {
+    public static void waterFilterDripsCleanWaterThroughAFilter(GameTestHelper helper) {
         BlockPos position = helper.absolutePos(BlockPos.ZERO);
         helper.getLevel().setBlockAndUpdate(position, VitalityBlocks.waterFilter().defaultBlockState());
         WaterFilterBlockEntity filter = (WaterFilterBlockEntity) helper.getLevel().getBlockEntity(position);
@@ -82,12 +82,12 @@ public final class VitalityWaterBlockGameTests {
             useBlock(helper, player, position);
             helper.assertFalse(filter.charcoalFilter().isEmpty(), "A Charcoal Filter goes in");
             tickFilter(filter, ticksPerDrink);
-            helper.assertTrue(filter.output().drinks() == 1 && filter.output().purity() == WaterPurity.PURIFIED, "It drips 1 drink of purified water");
+            helper.assertTrue(filter.output().drinks() == 1 && filter.output().purity() == WaterPurity.CLEAN, "It drips 1 drink of clean water");
             int wear = VitalityServerConfig.get().waterBlocks.waterFilterWearPerDrink.get();
             helper.assertTrue(filter.charcoalFilter().getDamageValue() == wear, "Each drink wears the filter");
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(VitalityItems.container(WaterContainer.CANTEEN)));
             useBlock(helper, player, position);
-            helper.assertTrue(ContainerContents.read(player.getMainHandItem()).purity() == WaterPurity.PURIFIED, "A canteen takes the purified water");
+            helper.assertTrue(ContainerContents.read(player.getMainHandItem()).purity() == WaterPurity.CLEAN, "A canteen takes the clean water");
         });
     }
 

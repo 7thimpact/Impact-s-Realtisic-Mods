@@ -7,6 +7,7 @@ import com.impact.lib.config.ConfigValue;
 import com.impact.lib.config.ImpactsConfig;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.thirst.WaterContainer;
+import com.impact.realisticvitality.thirst.WaterPurity;
 
 import java.util.Collections;
 import java.util.EnumMap;
@@ -122,7 +123,8 @@ public final class VitalityServerConfig {
             hotDrainMultiplier = builder.defineDouble("hotDrainMultiplier", 1.5, 1.0, MAXIMUM_MULTIPLIER, "Thirst drain while Hot.");
             veryHotDrainMultiplier = builder.defineDouble("veryHotDrainMultiplier", 2.0, 1.0, MAXIMUM_MULTIPLIER, "Thirst drain while Very Hot or worse.");
             noSprintAtOrBelow = builder.defineInteger("noSprintAtOrBelow", 6, 0, THIRST_BAR, "At this much thirst or less you can't sprint.");
-            parchedChance = builder.defineDouble("parchedChance", 0.3, 0.0, 1.0, "Chance that Unclean Water (or a sip from a source) makes you Parched.");
+            parchedChance = builder.defineDouble("parchedChance", 0.3, 0.0, 1.0,
+                    "Chance that Unclean Water makes you Parched. Other waters scale it (purity.parchedChanceFactors).");
             parchedTicks = builder.defineInteger("parchedTicks", 600, 1, MAXIMUM_TICKS, "Ticks Parched lasts.");
             parchedExhaustionPerTick = builder.defineDouble("parchedExhaustionPerTick", 0.005, 0.0, 1.0,
                     "Thirst exhaustion Parched adds each tick, per level (as Hunger does for food).");
@@ -165,12 +167,29 @@ public final class VitalityServerConfig {
 
     public static final class PuritySettings {
         public final ConfigValue<List<String>> saltWaterBiomes;
-        public final ConfigValue<Boolean> isRainClean;
+        public final ConfigValue<WaterPurity> rainWater;
+        public final ConfigValue<Integer> dirtyFrom;
+        public final ConfigValue<Integer> filthyFrom;
+        public final ConfigValue<List<String>> parchedChanceFactors;
+        public final ConfigValue<List<String>> vomitChances;
+        public final ConfigValue<Integer> vomitThirst;
+        public final ConfigValue<Integer> vomitHunger;
+        public final ConfigValue<Integer> vomitNauseaTicks;
 
         private PuritySettings(ConfigSpecBuilder builder) {
-            isRainClean = builder.defineBoolean("rainIsClean", true, "Rain Barrel water counts as purified (otherwise unclean).");
+            rainWater = builder.defineEnum("rainWater", WaterPurity.DECENT, "What Rain Barrel water is (PURIFIED, CLEAN, DECENT, UNCLEAN...).");
+            dirtyFrom = builder.defineInteger("dirtyFrom", 1, 1, 5,
+                    "Water touching this many blocks in #impactsvitality:dirties_water (dirt, sand, gravel, mud, clay...; below and on the four sides) is Dirty.");
+            filthyFrom = builder.defineInteger("filthyFrom", 3, 1, 5, "Touching this many, it's Filthy.");
+            parchedChanceFactors = builder.defineStringList("parchedChanceFactors", List.of("decent=0.2", "unclean=1", "dirty=1.5", "filthy=2"),
+                    "How likely each water makes you Parched, as purity=factor of thirst.parchedChance. Pure and Clean water never do.");
+            vomitChances = builder.defineStringList("vomitChances", List.of("dirty=0.25", "filthy=0.5"),
+                    "Chance each water makes you throw up, as purity=chance.");
+            vomitThirst = builder.defineInteger("vomitThirst", 4, 0, 20, "Thirst points throwing up costs.");
+            vomitHunger = builder.defineInteger("vomitHunger", 4, 0, 20, "Hunger points throwing up costs.");
+            vomitNauseaTicks = builder.defineInteger("vomitNauseaTicks", 140, 0, MAXIMUM_TICKS, "Ticks of Nausea after throwing up.");
             saltWaterBiomes = builder.defineStringList("saltWaterBiomes", List.of("#minecraft:is_ocean", "#minecraft:is_beach"),
-                    "Biomes (or #biome tags) where water is salty. Water anywhere else is unclean until boiled.");
+                    "Biomes (or #biome tags) where water is salty.");
         }
     }
 
@@ -215,15 +234,15 @@ public final class VitalityServerConfig {
                     "Ticks of rain under open sky for the Rain Barrel to collect 1 drink.");
             rainBarrelDrinks = builder.defineInteger("rainBarrelDrinks", 16, 1, MAXIMUM_DRINKS, "Drinks a Rain Barrel holds.");
             waterFilterTicksPerDrink = builder.defineInteger("waterFilterTicksPerDrink", 600, 1, MAXIMUM_TICKS,
-                    "Ticks for the Water Filter to drip 1 drink of purified water.");
+                    "Ticks for the Water Filter to drip 1 drink of filtered water (soot caught: Dirty and Filthy come out Unclean, the rest Clean).");
             waterFilterDrinks = builder.defineInteger("waterFilterDrinks", 16, 1, MAXIMUM_DRINKS,
-                    "Drinks the Water Filter holds on each side (water poured in, purified water dripped out).");
+                    "Drinks the Water Filter holds on each side (water poured in, filtered water dripped out).");
             waterFilterWearPerDrink = builder.defineInteger("waterFilterWearPerDrink", 10, 0, MAXIMUM_TICKS,
                     "Charcoal Filter life each filtered drink uses up (a filter has 600: 10 minutes of smoky air in a Respirator).");
             copperStillTicksPerBucket = builder.defineInteger("copperStillTicksPerBucket", 1200, 1, MAXIMUM_TICKS,
                     "Ticks for a heated Copper Still to purify a bucket of water.");
             copperStillDrinks = builder.defineInteger("copperStillDrinks", 16, 1, MAXIMUM_DRINKS,
-                    "Drinks the Copper Still holds on each side (water to distil, purified water).");
+                    "Drinks the Copper Still holds on each side (water to distil, Pure Water).");
         }
     }
 
@@ -283,6 +302,12 @@ public final class VitalityServerConfig {
         public final ConfigValue<Double> overheatingDamage;
         public final ConfigValue<Double> coldMiningSpeed;
         public final ConfigValue<List<String>> foodTemperatures;
+        public final ConfigValue<Double> coldItemChange;
+        public final ConfigValue<Double> warmItemChange;
+        public final ConfigValue<Double> hotItemChange;
+        public final ConfigValue<Double> carriedColdItemChill;
+        public final ConfigValue<Double> carriedFrozenItemChill;
+        public final ConfigValue<Double> carriedChillCap;
 
         private TemperatureSettings(ConfigSpecBuilder builder) {
             biomeBase = builder.defineDouble("biomeBase", 30.0, -MAXIMUM_DEGREES, MAXIMUM_DEGREES, "Ambient °F = biomeBase + biomeScale x the biome's vanilla temperature.");
@@ -313,8 +338,8 @@ public final class VitalityServerConfig {
             blockHeatCap = builder.defineDouble("blockHeatCap", 40.0, 0.0, MAXIMUM_DEGREES, "The most °F nearby hot blocks add together.");
             blockColdCap = builder.defineDouble("blockColdCap", 40.0, 0.0, MAXIMUM_DEGREES, "The most °F nearby cold blocks take away together.");
             blockTemps = builder.defineStringList("blockTemps", List.of(
-                    "minecraft:lava=25", "minecraft:lava_cauldron=25", "#minecraft:fire=15", "#minecraft:campfires=15",
-                    "minecraft:furnace=10", "minecraft:smoker=10", "minecraft:blast_furnace=10", "minecraft:magma_block=8",
+                    "minecraft:lava=30", "minecraft:lava_cauldron=30", "#minecraft:fire=20", "#minecraft:campfires=20",
+                    "minecraft:furnace=20", "minecraft:smoker=20", "minecraft:blast_furnace=20", "minecraft:magma_block=10",
                     "minecraft:blue_ice=-20", "minecraft:packed_ice=-15", "minecraft:ice=-10", "minecraft:powder_snow=-10", "minecraft:snow_block=-5"),
                     "°F a hot (#impactslib:heat_sources, when lit) or cold (#impactslib:cold_sources) block gives right next to you, as block=°F or #tag=°F.");
             unlistedHeatSource = builder.defineDouble("unlistedHeatSource", 10.0, 0.0, MAXIMUM_DEGREES, "°F from a heat source not in blockTemps.");
@@ -341,6 +366,14 @@ public final class VitalityServerConfig {
             foodTemperatures = builder.defineStringList("foodTemperatures", List.of(
                     "impactsvitality:cold_water=-15", "minecraft:melon_slice=-15", "#impactsvitality:soups=15", "#impactsfood:toasted_foods=5"),
                     "Body temperature a drink or food changes right away, as item=points or #tag=points.");
+            coldItemChange = builder.defineDouble("coldItemChange", -15.0, -100.0, 100.0,
+                    "Body temperature change from eating or drinking something Cold (its own temperature, from Lib). Frozen things can't be drunk.");
+            warmItemChange = builder.defineDouble("warmItemChange", 7.0, -100.0, 100.0, "From something Warm.");
+            hotItemChange = builder.defineDouble("hotItemChange", 15.0, -100.0, 100.0, "From something Hot.");
+            carriedColdItemChill = builder.defineDouble("carriedColdItemChill", 2.0, 0.0, MAXIMUM_DEGREES,
+                    "°F each Cold stack carried (not in a pack) takes off the air you feel, while it warms up.");
+            carriedFrozenItemChill = builder.defineDouble("carriedFrozenItemChill", 4.0, 0.0, MAXIMUM_DEGREES, "°F each Freezing stack carried takes off.");
+            carriedChillCap = builder.defineDouble("carriedChillCap", 12.0, 0.0, MAXIMUM_DEGREES, "The most °F carried cold things take off together.");
         }
     }
 

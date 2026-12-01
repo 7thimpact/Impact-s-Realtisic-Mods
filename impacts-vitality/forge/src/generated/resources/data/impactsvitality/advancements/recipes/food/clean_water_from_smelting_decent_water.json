@@ -7,12 +7,12 @@
     }
   ],
   "criteria": {
-    "has_salt_water": {
+    "has_decent_water": {
       "conditions": {
         "items": [
           {
             "items": [
-              "impactsvitality:salt_water"
+              "impactsvitality:decent_water"
             ]
           }
         ]
@@ -21,20 +21,20 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "impactsvitality:purified_water_from_campfire_cooking_salt_water"
+        "recipe": "impactsvitality:clean_water_from_smelting_decent_water"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [
     [
-      "has_salt_water",
+      "has_decent_water",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "impactsvitality:purified_water_from_campfire_cooking_salt_water"
+      "impactsvitality:clean_water_from_smelting_decent_water"
     ]
   },
   "sends_telemetry_event": false

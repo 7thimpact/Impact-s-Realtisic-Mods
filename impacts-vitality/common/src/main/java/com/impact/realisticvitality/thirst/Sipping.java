@@ -50,7 +50,9 @@ public final class Sipping {
         }
         thirst.setLastSipGameTime(now);
         DrinkValue sip = new DrinkValue(settings.sipThirst.get(), 0.0F);
-        Drinking.drink(player, sip, Optional.of(WaterPurity.UNCLEAN), SIP_SOURCE, VitalityLogCategories.DRINK);
+        BlockHitResult hit = WaterBottleItem.lookedAtWater(player.level(), player, ClipContext.Fluid.ANY);
+        WaterPurity sippedPurity = WaterSources.purityAt(player.level(), hit.getBlockPos());
+        Drinking.drink(player, sip, Optional.of(sippedPurity), SIP_SOURCE, VitalityLogCategories.DRINK);
         player.level().playSound(null, player.blockPosition(), SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 0.5F, 1.0F);
         player.swing(InteractionHand.MAIN_HAND, true);
         return true;

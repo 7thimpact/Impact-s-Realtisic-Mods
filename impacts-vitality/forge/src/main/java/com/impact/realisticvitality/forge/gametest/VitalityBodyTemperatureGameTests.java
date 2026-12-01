@@ -17,6 +17,7 @@ import com.impact.realisticvitality.temperature.ComfortRange;
 import com.impact.realisticvitality.temperature.DryFoods;
 import com.impact.realisticvitality.temperature.Insulation;
 import com.impact.realisticvitality.thirst.BottledWater;
+import com.impact.realisticvitality.thirst.ColdWater;
 import com.impact.realisticvitality.thirst.ContainerContents;
 import com.impact.realisticvitality.thirst.Drinking;
 import com.impact.realisticvitality.thirst.ThirstDrain;
@@ -186,7 +187,7 @@ public final class VitalityBodyTemperatureGameTests {
     public static void coldDrinksCoolAndSoupsWarm(GameTestHelper helper) {
         withPlayer(helper, player -> {
             TemperatureState temperature = VitalityState.of(player).temperature;
-            Drinking.onUseFinished(player, VitalityItems.bottle(BottledWater.COLD));
+            Drinking.onUseFinished(player, ColdWater.chilled(BottledWater.PURIFIED, 1));
             assertClose(helper, temperature.body(), -15.0F, "Cold Water drops body temperature by 15");
             Drinking.onUseFinished(player, new ItemStack(Items.MUSHROOM_STEW));
             assertClose(helper, temperature.body(), 0.0F, "A stew raises it by 15");

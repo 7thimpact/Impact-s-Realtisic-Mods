@@ -12,5 +12,5 @@
   "ingredient": {
     "item": "impactsvitality:unclean_water"
   },
-  "result": "impactsvitality:purified_water"
+  "result": "impactsvitality:clean_water"
 }

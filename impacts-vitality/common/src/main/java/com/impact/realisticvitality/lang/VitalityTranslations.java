@@ -50,13 +50,29 @@ public final class VitalityTranslations {
     public static final String WARMTH_TOOLTIP = "tooltip.impactsvitality.warmth";
     public static final String COOLING_TOOLTIP = "tooltip.impactsvitality.cooling";
     public static final String BOTTLED_AIR_TOOLTIP = "tooltip.impactsvitality.bottled_air";
+    public static final String FROZEN_SOLID = "message.impactsvitality.frozen_solid";
+    public static final String HOW_TO_FILL_TITLE = "tooltip.impactsvitality.how_to.fill";
+    public static final String HOW_TO_WORK_TITLE = "tooltip.impactsvitality.how_to.work";
+    public static final String HOW_TO_TAKE_TITLE = "tooltip.impactsvitality.how_to.take";
+    public static final String WATER_FILTER_FILL = "tooltip.impactsvitality.water_filter.fill";
+    public static final String WATER_FILTER_WORK = "tooltip.impactsvitality.water_filter.work";
+    public static final String WATER_FILTER_TAKE = "tooltip.impactsvitality.water_filter.take";
+    public static final String COPPER_STILL_FILL = "tooltip.impactsvitality.copper_still.fill";
+    public static final String COPPER_STILL_WORK = "tooltip.impactsvitality.copper_still.work";
+    public static final String COPPER_STILL_TAKE = "tooltip.impactsvitality.copper_still.take";
+    public static final String RAIN_BARREL_WORK = "tooltip.impactsvitality.rain_barrel.work";
+    public static final String RAIN_BARREL_TAKE = "tooltip.impactsvitality.rain_barrel.take";
     private static final String SUBTITLE_PREFIX = "subtitles.impactsvitality.";
     private static final String JEI_INFO_PREFIX = "jei.impactsvitality.info.";
     private static final Map<BottledWater, String> WATER_TOOLTIPS = new EnumMap<>(Map.of(
-            BottledWater.UNCLEAN, "May make you Parched. Boil or smelt it to purify it",
-            BottledWater.SALT, "Makes thirst worse. Boil or smelt it to purify it",
-            BottledWater.PURIFIED, "Clean drinking water. Brews like a water bottle",
-            BottledWater.COLD, "Purified and chilled: cools you right down"));
+            BottledWater.FILTHY, "Full of soot. Run it through a Water Filter before boiling",
+            BottledWater.DIRTY, "Sooty. Run it through a Water Filter before boiling",
+            BottledWater.UNCLEAN, "May make you Parched. Boil it to make it clean",
+            BottledWater.DECENT, "Rainwater: almost safe. Boil it to make it clean",
+            BottledWater.CLEAN, "Safe to drink",
+            BottledWater.SALT, "Makes thirst worse. Boil it to make it clean",
+            BottledWater.PURIFIED, "Distilled and safe to drink. Brews like a water bottle",
+            BottledWater.COLD, "Turns into cold Pure Water"));
     private static final Map<String, String> SUBTITLES = Map.of(
             VitalitySounds.PANT, "Player pants",
             VitalitySounds.SHIVER, "Player shivers",
@@ -115,9 +131,13 @@ public final class VitalityTranslations {
             WaterContainer.TIDEBOUND_CANTEEN, "Tidebound Canteen",
             WaterContainer.HYDRATION_PACK, "Hydration Pack"));
     private static final Map<BottledWater, String> WATER_NAMES = new EnumMap<>(Map.of(
+            BottledWater.FILTHY, "Filthy Water",
+            BottledWater.DIRTY, "Dirty Water",
             BottledWater.UNCLEAN, "Unclean Water",
+            BottledWater.DECENT, "Decent Water",
+            BottledWater.CLEAN, "Clean Water",
             BottledWater.SALT, "Salt Water",
-            BottledWater.PURIFIED, "Purified Water",
+            BottledWater.PURIFIED, "Pure Water",
             BottledWater.COLD, "Cold Water"));
     private static final String DEATH_PREFIX = "death.attack.";
     private static final String WHILE_FIGHTING_SUFFIX = ".player";
@@ -194,6 +214,18 @@ public final class VitalityTranslations {
         english.put(PARCHED, "Parched");
         english.put(CREATIVE_TAB, "Impact's Realistic Vitality");
         WATER_NAMES.forEach((water, name) -> english.put(itemName(water), name));
+        english.put(FROZEN_SOLID, "It's frozen solid. Let it thaw first");
+        english.put(HOW_TO_FILL_TITLE, "Filling:");
+        english.put(HOW_TO_WORK_TITLE, "How it works:");
+        english.put(HOW_TO_TAKE_TITLE, "Taking water:");
+        english.put(WATER_FILTER_FILL, "Right-click with water (a bottle, bucket or container) to pour it in, and with a Charcoal Filter to fit one.");
+        english.put(WATER_FILTER_WORK, "Water drips through the charcoal one drink at a time. The filter catches soot: Dirty and Filthy water come out Unclean (boil it after), any other water Clean. Each drink wears the filter.");
+        english.put(WATER_FILTER_TAKE, "Right-click with an empty bottle or container.");
+        english.put(COPPER_STILL_FILL, "Right-click with water, or put it in the water slot. It needs a heat source below (fire, a campfire or lava).");
+        english.put(COPPER_STILL_WORK, "Boils the water and catches the steam: any water, even salt or Filthy, comes out Pure.");
+        english.put(COPPER_STILL_TAKE, "Right-click with an empty bottle or container, or put glass bottles in its bottle slot.");
+        english.put(RAIN_BARREL_WORK, "Under open sky, rain fills it a drink at a time. Rainwater is Decent: almost safe, safer boiled.");
+        english.put(RAIN_BARREL_TAKE, "Right-click with an empty bottle or container.");
         CONTAINER_NAMES.forEach((container, name) -> english.put(ITEM_KEY_PREFIX + container.itemPath, name));
         english.put(ITEM_KEY_PREFIX + "charcoal_filter", "Charcoal Filter");
         english.put(BLOCK_KEY_PREFIX + "rain_barrel", "Rain Barrel");

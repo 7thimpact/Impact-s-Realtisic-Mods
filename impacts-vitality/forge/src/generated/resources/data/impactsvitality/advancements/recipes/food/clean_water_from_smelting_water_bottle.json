@@ -7,34 +7,34 @@
     }
   ],
   "criteria": {
-    "has_salt_water": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "impactsvitality:clean_water_from_smelting_water_bottle"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_water_bottle": {
       "conditions": {
         "items": [
           {
             "items": [
-              "impactsvitality:salt_water"
+              "minecraft:potion"
             ]
           }
         ]
       },
       "trigger": "minecraft:inventory_changed"
-    },
-    "has_the_recipe": {
-      "conditions": {
-        "recipe": "impactsvitality:purified_water_from_smelting_salt_water"
-      },
-      "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [
     [
-      "has_salt_water",
+      "has_water_bottle",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "impactsvitality:purified_water_from_smelting_salt_water"
+      "impactsvitality:clean_water_from_smelting_water_bottle"
     ]
   },
   "sends_telemetry_event": false

@@ -22,6 +22,7 @@ import com.impact.realisticvitality.registry.VitalityRecipeSerializers;
 import com.impact.realisticvitality.registry.VitalitySounds;
 import com.impact.realisticvitality.temperature.AmbientTemperature;
 import com.impact.realisticvitality.thirst.BottleFilling;
+import com.impact.realisticvitality.thirst.ColdWater;
 import com.impact.realisticvitality.thirst.WoodenBuckets;
 
 /** Vitality's startup steps that don't depend on the mod loader. */
@@ -51,6 +52,7 @@ public final class VitalityStartup {
         Surroundings.useAmbientProvider((level, position) -> AmbientTemperature.at(level, position, false).total());
         ImpactsLib.onModsReady(impactMods -> {
             BottleFilling.registerInteractions();
+            ColdWater.registerOldBottleChange();
             VitalityTriggers.registerAll();
             logStartup();
         });

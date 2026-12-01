@@ -140,7 +140,8 @@ public final class VitalityItems {
     }
 
     public static List<Item> creativeTabItems() {
-        List<Item> items = new ArrayList<>(waterBottles());
+        // The old Cold Water bottle isn't made any more, so it stays out of the tab.
+        List<Item> items = new ArrayList<>(Arrays.stream(BottledWater.values()).filter(BottledWater::isMade).map(VitalityItems::waterBottle).toList());
         items.addAll(containers());
         VitalityBlocks.all().forEach(block -> items.add(block.asItem()));
         items.add(charcoalFilter());

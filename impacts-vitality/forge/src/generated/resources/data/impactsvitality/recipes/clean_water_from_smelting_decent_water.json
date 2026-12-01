@@ -10,7 +10,7 @@
   "cookingtime": 200,
   "experience": 0.1,
   "ingredient": {
-    "item": "impactsvitality:salt_water"
+    "item": "impactsvitality:decent_water"
   },
-  "result": "impactsvitality:purified_water"
+  "result": "impactsvitality:clean_water"
 }

@@ -1,16 +1,16 @@
 {
-  "type": "minecraft:campfire_cooking",
-  "category": "food",
+  "type": "minecraft:smelting",
+  "category": "misc",
   "conditions": [
     {
       "type": "impactsvitality:feature_enabled",
       "feature": "thirst"
     }
   ],
-  "cookingtime": 600,
+  "cookingtime": 200,
   "experience": 0.1,
   "ingredient": {
     "item": "impactsvitality:salt_water"
   },
-  "result": "impactsvitality:purified_water"
+  "result": "impactsvitality:clean_water"
 }

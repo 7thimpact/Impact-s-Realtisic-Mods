@@ -37,7 +37,8 @@ public final class TemperatureTicks {
         AmbientReading reading = AmbientTemperature.at(player.level(), bodyPosition(player), player.isInWater());
         temperature.setAmbient((float) reading.total());
         logReading(player, reading);
-        BodyTemperature.tickSecond(player, temperature.ambient());
+        // Cold drinks and other cold things carried (not in packs) take some of the air's warmth while they warm up.
+        BodyTemperature.tickSecond(player, temperature.ambient() - (float) BodyTemperature.carriedChill(player));
         VitalityAchievements.onSecond(player);
     }
 

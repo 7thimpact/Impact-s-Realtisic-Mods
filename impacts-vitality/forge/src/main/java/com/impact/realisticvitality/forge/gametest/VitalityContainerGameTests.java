@@ -10,6 +10,7 @@ import com.impact.realisticvitality.player.ThirstState;
 import com.impact.realisticvitality.player.VitalityState;
 import com.impact.realisticvitality.registry.VitalityItems;
 import com.impact.realisticvitality.thirst.BottledWater;
+import com.impact.realisticvitality.thirst.ColdWater;
 import com.impact.realisticvitality.thirst.ContainerContents;
 import com.impact.realisticvitality.thirst.Drinking;
 import com.impact.realisticvitality.thirst.HydrationPacks;
@@ -147,9 +148,9 @@ public final class VitalityContainerGameTests {
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
     public static void onlyTheFlaskKeepsColdWaterCold(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ContainerContents inFlask = filledInGrid(helper, WaterContainer.INSULATED_FLASK, VitalityItems.bottle(BottledWater.COLD));
+        ContainerContents inFlask = filledInGrid(helper, WaterContainer.INSULATED_FLASK, ColdWater.chilled(BottledWater.PURIFIED, 1));
         helper.assertTrue(inFlask.kind() == ContainerContents.Kind.COLD_WATER, "The Insulated Flask keeps Cold Water cold");
-        ContainerContents inCanteen = filledInGrid(helper, WaterContainer.CANTEEN, VitalityItems.bottle(BottledWater.COLD));
+        ContainerContents inCanteen = filledInGrid(helper, WaterContainer.CANTEEN, ColdWater.chilled(BottledWater.PURIFIED, 1));
         helper.assertTrue(inCanteen.kind() == ContainerContents.Kind.WATER && inCanteen.purity() == WaterPurity.PURIFIED,
                 "A canteen warms Cold Water up to plain Purified Water");
         ContainerContents soup = filledInGrid(helper, WaterContainer.INSULATED_FLASK, new ItemStack(Items.MUSHROOM_STEW));

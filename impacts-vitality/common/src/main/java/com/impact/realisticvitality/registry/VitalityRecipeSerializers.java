@@ -4,6 +4,7 @@ import com.impact.lib.platform.LoaderPlatform;
 import com.impact.lib.registry.ModRegistrar;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.crafting.ArmorLiningRecipe;
+import com.impact.realisticvitality.crafting.ChilledBottleRecipe;
 import com.impact.realisticvitality.crafting.ContainerFillingRecipe;
 import com.impact.realisticvitality.crafting.MaskFilterRecipe;
 import net.minecraft.core.registries.Registries;
@@ -17,6 +18,7 @@ public final class VitalityRecipeSerializers {
     private static volatile Supplier<SimpleCraftingRecipeSerializer<ContainerFillingRecipe>> containerFilling;
     private static volatile Supplier<SimpleCraftingRecipeSerializer<MaskFilterRecipe>> maskFilter;
     private static volatile Supplier<SimpleCraftingRecipeSerializer<ArmorLiningRecipe>> armorLining;
+    private static volatile Supplier<SimpleCraftingRecipeSerializer<ChilledBottleRecipe>> chilledBottle;
 
     private VitalityRecipeSerializers() {
     }
@@ -28,6 +30,7 @@ public final class VitalityRecipeSerializers {
                 () -> new SimpleCraftingRecipeSerializer<>(ContainerFillingRecipe::new));
         maskFilter = registrar.register(Registries.RECIPE_SERIALIZER, "mask_filter", () -> new SimpleCraftingRecipeSerializer<>(MaskFilterRecipe::new));
         armorLining = registrar.register(Registries.RECIPE_SERIALIZER, "armor_lining", () -> new SimpleCraftingRecipeSerializer<>(ArmorLiningRecipe::new));
+        chilledBottle = registrar.register(Registries.RECIPE_SERIALIZER, "chilled_bottle", () -> new SimpleCraftingRecipeSerializer<>(ChilledBottleRecipe::new));
     }
 
     public static RecipeSerializer<MaskFilterRecipe> maskFilter() {
@@ -36,6 +39,10 @@ public final class VitalityRecipeSerializers {
 
     public static RecipeSerializer<ArmorLiningRecipe> armorLining() {
         return armorLining.get();
+    }
+
+    public static RecipeSerializer<ChilledBottleRecipe> chilledBottle() {
+        return chilledBottle.get();
     }
 
     public static RecipeSerializer<ContainerFillingRecipe> containerFilling() {

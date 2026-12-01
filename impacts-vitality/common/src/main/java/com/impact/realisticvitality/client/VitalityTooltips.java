@@ -1,10 +1,13 @@
 package com.impact.realisticvitality.client;
 
 import com.impact.lib.ImpactsLib;
+import com.impact.lib.client.ExpandableTooltip;
 import com.impact.realisticvitality.VitalityMod;
+import com.impact.realisticvitality.config.VitalityClientConfig;
 import com.impact.realisticvitality.config.VitalityNeed;
 import com.impact.realisticvitality.config.VitalityServerConfig;
 import com.impact.realisticvitality.lang.VitalityTranslations;
+import com.impact.realisticvitality.registry.VitalityBlocks;
 import com.impact.realisticvitality.registry.VitalityItems;
 import com.impact.realisticvitality.temperature.ArmorLining;
 import com.impact.realisticvitality.temperature.BodyTemperature;
@@ -34,7 +37,7 @@ public final class VitalityTooltips {
     }
 
     public static void addLines(ItemStack stack, List<Component> lines) {
-        if (ClientVitality.isNeedOn(VitalityNeed.THIRST)) {
+        if (ClientVitality.isNeedOn(VitalityNeed.THIRST) && VitalityClientConfig.get().display.isThirstTooltipShown.get()) {
             DrinkValues.of(stack).ifPresent(value -> lines.add(thirstLine(value)));
         }
         if (ClientVitality.isNeedOn(VitalityNeed.TEMPERATURE)) {
@@ -58,10 +61,33 @@ public final class VitalityTooltips {
         if (stack.is(VitalityItems.bottledAir())) {
             lines.add(gray(VitalityTranslations.BOTTLED_AIR_TOOLTIP));
         }
+        addWaterBlockHowTo(stack, lines);
         if (WoodenBuckets.isWaterBucket(stack)) {
             Component water = Component.translatable(VitalityTranslations.itemName(BottledWater.filledWith(WoodenBuckets.purity(stack))));
             lines.add(Component.translatable(VitalityTranslations.CONTAINER_DRINKS, WoodenBuckets.drinksLeft(stack),
                     VitalityServerConfig.get().thirst.woodenBucketDrinks.get(), water).withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    // How the water blocks work, behind "[Hold SHIFT]".
+    private static void addWaterBlockHowTo(ItemStack stack, List<Component> lines) {
+        if (stack.is(VitalityBlocks.waterFilter().asItem())) {
+            ExpandableTooltip.create()
+                    .section(Component.translatable(VitalityTranslations.HOW_TO_FILL_TITLE), Component.translatable(VitalityTranslations.WATER_FILTER_FILL))
+                    .section(Component.translatable(VitalityTranslations.HOW_TO_WORK_TITLE), Component.translatable(VitalityTranslations.WATER_FILTER_WORK))
+                    .section(Component.translatable(VitalityTranslations.HOW_TO_TAKE_TITLE), Component.translatable(VitalityTranslations.WATER_FILTER_TAKE))
+                    .appendTo(lines);
+        } else if (stack.is(VitalityBlocks.copperStill().asItem())) {
+            ExpandableTooltip.create()
+                    .section(Component.translatable(VitalityTranslations.HOW_TO_FILL_TITLE), Component.translatable(VitalityTranslations.COPPER_STILL_FILL))
+                    .section(Component.translatable(VitalityTranslations.HOW_TO_WORK_TITLE), Component.translatable(VitalityTranslations.COPPER_STILL_WORK))
+                    .section(Component.translatable(VitalityTranslations.HOW_TO_TAKE_TITLE), Component.translatable(VitalityTranslations.COPPER_STILL_TAKE))
+                    .appendTo(lines);
+        } else if (stack.is(VitalityBlocks.rainBarrel().asItem())) {
+            ExpandableTooltip.create()
+                    .section(Component.translatable(VitalityTranslations.HOW_TO_WORK_TITLE), Component.translatable(VitalityTranslations.RAIN_BARREL_WORK))
+                    .section(Component.translatable(VitalityTranslations.HOW_TO_TAKE_TITLE), Component.translatable(VitalityTranslations.RAIN_BARREL_TAKE))
+                    .appendTo(lines);
         }
     }
 

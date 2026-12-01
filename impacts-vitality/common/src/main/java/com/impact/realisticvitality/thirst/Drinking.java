@@ -21,7 +21,10 @@ import net.minecraft.world.item.UseAnim;
 import java.util.Map;
 import java.util.Optional;
 
-/** Applies drinks and foods to thirst once they are finished: thirst, Hydration, and the Parched roll for unclean water. */
+/**
+ * Applies drinks and foods to thirst once they are finished: thirst, Hydration, the Parched roll for water that isn't
+ * safe (likelier the worse it is) and, for Dirty and Filthy water, the chance to throw up.
+ */
 public final class Drinking {
     private static final ImpactsLog LOG = ImpactsLog.of(VitalityMod.MOD_ID);
     private static final String NO_PURITY = "none";
@@ -57,7 +60,8 @@ public final class Drinking {
         float hydrationBefore = thirst.hydration();
         thirst.setLevel(thirstBefore + value.thirst());
         thirst.setHydration(hydrationBefore + value.hydration());
-        boolean isParched = purity.filter(WaterPurity::canMakeParched).isPresent() && rollParched(player);
+        boolean isParched = purity.filter(WaterPurity::canMakeParched).isPresent() && rollParched(player, purity.get());
+        boolean hasThrownUp = purity.filter(WaterPurity::hasSoot).isPresent() && Vomiting.roll(player, purity.get());
         String event = logCategory.equals(VitalityLogCategories.FOOD) ? "food thirst" : "drink";
         if (logCategory.equals(VitalityLogCategories.DRINK)) {
             VitalityTriggers.DRANK.trigger(player, Map.of(
@@ -68,12 +72,14 @@ public final class Drinking {
         }
         LOG.debug(logCategory, event, "player", player.getScoreboardName(), "item", source,
                 "purity", purity.map(drinkPurity -> drinkPurity.serializedName).orElse(NO_PURITY),
-                "thirst", thirst.level() - thirstBefore, "hydration", thirst.hydration() - hydrationBefore, "parched", isParched);
+                "thirst", thirst.level() - thirstBefore, "hydration", thirst.hydration() - hydrationBefore, "parched", isParched,
+                "threwUp", hasThrownUp);
     }
 
-    private static boolean rollParched(ServerPlayer player) {
+    private static boolean rollParched(ServerPlayer player, WaterPurity purity) {
         VitalityServerConfig.ThirstSettings settings = VitalityServerConfig.get().thirst;
-        if (player.getRandom().nextDouble() >= settings.parchedChance.get()) {
+        double factor = PurityChances.of(VitalityServerConfig.get().purity.parchedChanceFactors.get(), purity);
+        if (player.getRandom().nextDouble() >= settings.parchedChance.get() * factor) {
             return false;
         }
         player.addEffect(new MobEffectInstance(VitalityEffects.parched(), settings.parchedTicks.get()));

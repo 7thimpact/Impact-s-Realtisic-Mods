@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:smoking",
+  "type": "minecraft:campfire_cooking",
   "category": "food",
   "conditions": [
     {
@@ -7,10 +7,10 @@
       "feature": "thirst"
     }
   ],
-  "cookingtime": 100,
+  "cookingtime": 600,
   "experience": 0.1,
   "ingredient": {
-    "item": "impactsvitality:unclean_water"
+    "item": "impactsvitality:decent_water"
   },
-  "result": "impactsvitality:purified_water"
+  "result": "impactsvitality:clean_water"
 }

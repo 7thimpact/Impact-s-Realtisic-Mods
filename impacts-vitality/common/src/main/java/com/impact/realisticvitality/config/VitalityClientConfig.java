@@ -36,10 +36,13 @@ public final class VitalityClientConfig {
     public static final class DisplaySettings {
         public final ConfigValue<Boolean> isDropletShakeOn;
         public final ConfigValue<Boolean> areNeedSoundsOn;
+        public final ConfigValue<Boolean> isThirstTooltipShown;
 
         private DisplaySettings(ConfigSpecBuilder builder) {
             isDropletShakeOn = builder.defineBoolean("dropletShake", true, "Thirst droplets shake when thirst is low.");
             areNeedSoundsOn = builder.defineBoolean("needSounds", true, "Hear yourself pant when thirsty, shiver when cold and cough in smoke.");
+            isThirstTooltipShown = builder.defineBoolean("thirstTooltip", false,
+                    "Show what each food and drink does to thirst as text on its tooltip (off for immersion; with AppleSkin, water drops show it instead).");
         }
     }
 }

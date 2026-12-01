@@ -244,11 +244,17 @@ public final class VitalityDrinkGameTests {
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void smeltingPurifiesAnyWaterBottle(GameTestHelper helper) {
+    public static void boilingCleansWaterButNotSoot(GameTestHelper helper) {
         assertPurifies(helper, RecipeType.SMELTING, VitalityItems.bottle(BottledWater.UNCLEAN));
+        assertPurifies(helper, RecipeType.SMELTING, VitalityItems.bottle(BottledWater.DECENT));
         assertPurifies(helper, RecipeType.SMOKING, VitalityItems.bottle(BottledWater.SALT));
         assertPurifies(helper, RecipeType.CAMPFIRE_COOKING, vanillaWaterBottle());
         assertPurifies(helper, RecipeType.SMELTING, vanillaWaterBottle());
+        ServerLevel level = helper.getLevel();
+        for (BottledWater sooty : new BottledWater[] {BottledWater.DIRTY, BottledWater.FILTHY}) {
+            helper.assertTrue(level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SimpleContainer(VitalityItems.bottle(sooty)), level).isEmpty(),
+                    sooty.itemPath + " needs a Water Filter before boiling helps");
+        }
         helper.succeed();
     }
 
@@ -268,7 +274,7 @@ public final class VitalityDrinkGameTests {
         Optional<? extends AbstractCookingRecipe> recipe = level.getRecipeManager().getRecipeFor(type, new SimpleContainer(water), level);
         helper.assertTrue(recipe.isPresent(), "There should be a " + type + " recipe for " + water);
         ItemStack result = recipe.orElseThrow().getResultItem(level.registryAccess());
-        helper.assertTrue(result.is(VitalityItems.waterBottle(BottledWater.PURIFIED)), type + " should purify " + water);
+        helper.assertTrue(result.is(VitalityItems.waterBottle(BottledWater.CLEAN)), type + " should make " + water + " clean");
     }
 
     private static Holder<Biome> biome(GameTestHelper helper, ResourceKey<Biome> biome) {
