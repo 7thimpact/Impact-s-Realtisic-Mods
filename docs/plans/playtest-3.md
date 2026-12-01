@@ -37,16 +37,18 @@ The questions to the user (asked with this plan) pick between:
 **Overlap review (the user's mod pack, Dec 2026):**
 - The pack: Cold Sweat 2.4.5, Thirst Was Taken 2 1.12.0, Thin Air 8.1.7, SRF 4.1.6 ("no tools" edition), Tool Belt 1.20.03, JEI, AppleSkin, Curios, playerAnimator.
 - Only Thirst Was Taken 2 is in the pack. Thirst Was Taken 1 is supported only if it costs nothing extra.
+- **Thin Air Create:** not targeted. Vitality goes through base Thin Air's own hooks, so the Create add-on should work on top; it'll be checked once the user sends it.
+- **The user's rule:** Vitality keeps every extra water grade, every extra way to hold water, and every extra way to carry air, beyond what the base mods have.
 
 | Vitality feature | Already in | Decision |
 | --- | --- | --- |
 | Sewing Table, linings, Fur and Linen sets | Cold Sweat: Sewing Table (insulation), Goat Fur, Hoglin and Chameleon sets | **Remove** |
 | Thermometer | Cold Sweat: Thermometer | **Remove** |
 | Hot blocks and ambient temperature | Cold Sweat: Hearth, Boiler, Icebox, biome temperatures | **Remove** |
-| Water grades (Filthy … Pure), vomiting | Thirst Was Taken 2: four purity grades | **Remove**; Vitality's water gives Thirst Was Taken 2's purity |
+| Water grades (Filthy, Dirty, Unclean, Decent, Clean, Pure, Salt), vomiting | Thirst Was Taken 2: four purity grades | **Keep, as finer grades on top of Thirst Was Taken 2** (the user, Dec 2026). Each of Vitality's grades maps to Thirst Was Taken 2's nearest purity for its thirst values; Vitality adds what's beyond it: Filthy and Dirty can make you throw up, Salt water dehydrates, and the grade shows on the bottle |
 | Waterskin, Canteen, Insulated Flask | Thirst Was Taken 2: Waterskin, Copper Canteen, Iron/Diamond/Netherite Flasks | **Remove** |
 | Water Filter, Copper Still | Thirst Was Taken 2: Sand Filter, Copper Distiller | **Remove** |
-| Hydration Pack and Sip key | Thirst Was Taken 2: Drinking Upgrade (backpacks) | **Remove** |
+| Hydration Pack and Sip key | Thirst Was Taken 2: Drinking Upgrade (needs a backpack mod) | **Keep** as an extra way to carry water |
 | Rain Barrel, Wooden Cup, Tidebound Canteen | not in Thirst Was Taken 2 | Keep, giving water with Thirst Was Taken 2's purity (Rain Barrel: clean) |
 | Air Bladder, Respirator | Thin Air: Air Bladder, Reinforced Air Bladder, Respirator | **Remove** |
 | Air Tanks, Shulker Air Tank, Air Compressor, Hand Air Pump, Rebreathers, Cloth Mask, Bottled Air | not in Thin Air | Keep, through Thin Air's air: a tank feeds any worn mask, Thin Air's Respirator included |
