@@ -11,6 +11,7 @@
 #   tools/client-screenshot.sh <mod folder> <output.png> [step ...]
 #   tools/client-screenshot.sh impacts-inventory /tmp/hotbar.png "/gamemode survival" "/give @s iron_sword" key:f
 # A family setup's folder works too (test-setups/<name>), to see several mods together; run its GameTests first.
+# CLIENT_RUN=ClientMultiplayer starts the setup's multiplayer client instead (tools/multiplayer-check.sh does that).
 set -u
 MOD_FOLDER=$1
 OUTPUT_FILE=$2
@@ -18,11 +19,11 @@ shift 2
 REPOSITORY_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 if [ -d "$REPOSITORY_ROOT/$MOD_FOLDER/forge" ]; then
   RUN_DIRECTORY="$REPOSITORY_ROOT/$MOD_FOLDER/forge/run"
-  CLIENT_TASK=":$MOD_FOLDER:forge:runClientQuickPlay"
+  CLIENT_TASK=":$MOD_FOLDER:forge:run${CLIENT_RUN:-ClientQuickPlay}"
   GAME_TEST_TASK=":$MOD_FOLDER:forge:runGameTestServer"
 else
   RUN_DIRECTORY="$REPOSITORY_ROOT/$MOD_FOLDER/run"
-  CLIENT_TASK=":${MOD_FOLDER//\//:}:runClientQuickPlay"
+  CLIENT_TASK=":${MOD_FOLDER//\//:}:run${CLIENT_RUN:-ClientQuickPlay}"
   GAME_TEST_TASK=":${MOD_FOLDER//\//:}:runGameTestServer"
 fi
 TEST_WORLD="$RUN_DIRECTORY/saves/ImpactsTest"

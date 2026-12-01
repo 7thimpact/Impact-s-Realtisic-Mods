@@ -4,6 +4,9 @@
 // error. Configure it in the setup's gradle.properties:
 //   setup_mods=impacts-lib,impacts-inventory   (project folders)
 //   setup_srf=true                             (SRF for mods that don't require it; needs libs/realisticforgingores-4.1.6.jar, git-ignored)
+//   setup_extra_mods=maven.modrinth:<project>:<version>,...   (other mods, from Modrinth's Maven)
+//   setup_gametest_namespaces=impactslib       (only these mods' GameTests; by default every listed Impact mod's)
+//   setup_expected_log_lines=<text>;<text>     (lines the server log must contain, checked with the Impact log)
 
 def setupModProjects = setup_mods.split(',').collect { it.trim() }.findAll { !it.isEmpty() }.collect { project(":${it}:forge") }
 setupModProjects.each { modProject -> evaluationDependsOn(modProject.path) }
@@ -24,6 +27,9 @@ def isUsingSrf = (findProperty('setup_srf') ?: 'false').toBoolean() || isRequire
 def isUsingPlayerAnimator = isRequiredBySetupMods('player_animator')
 def isUsingCurios = isRequiredBySetupMods('curios')
 def srfJar = rootProject.file("libs/realisticforgingores-${srf_version}.jar")
+def extraModCoordinates = (findProperty('setup_extra_mods') ?: '').split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+def gameTestNamespaces = findProperty('setup_gametest_namespaces') ?: setupModIds.join(',')
+def expectedLogLines = (findProperty('setup_expected_log_lines') ?: '').split(';').collect { it.trim() }.findAll { !it.isEmpty() }
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
@@ -42,6 +48,13 @@ repositories {
         url = 'https://maven.theillusivec4.top/'
         content {
             includeGroup 'top.theillusivec4.curios'
+        }
+    }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
         }
     }
 }
@@ -68,7 +81,7 @@ minecraft {
         }
 
         gameTestServer {
-            property 'forge.enabledGameTestNamespaces', setupModIds.join(',')
+            property 'forge.enabledGameTestNamespaces', gameTestNamespaces
         }
 
         client {
@@ -78,6 +91,17 @@ minecraft {
         clientQuickPlay {
             parent runs.client
             args '--quickPlaySingleplayer', 'ImpactsTest'
+        }
+
+        // The multiplayer check (tools/multiplayer-check.sh): this setup's dedicated server, and a client that joins it.
+        server {
+            workingDirectory project.file('run-server')
+            args '--nogui'
+        }
+
+        clientMultiplayer {
+            parent runs.client
+            args '--quickPlayMultiplayer', 'localhost:25565'
         }
     }
 }
@@ -103,12 +127,20 @@ dependencies {
     if (isUsingCurios) {
         setupModJars fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}")
     }
+    extraModCoordinates.each { coordinates -> setupModJars fg.deobf(coordinates) }
 }
 
 def copySetupModJars = tasks.register('copySetupModJars', Sync) {
     description = "Puts the setup's third-party mods, deobfuscated, in its run/mods folder."
     from configurations.setupModJars
     into project.file('run/mods')
+}
+
+// The dedicated server of the multiplayer check runs in its own folder (its logs apart from the client's), with the same mods.
+def copyServerModJars = tasks.register('copyServerModJars', Sync) {
+    description = "Puts the setup's third-party mods, deobfuscated, in its run-server/mods folder."
+    from configurations.setupModJars
+    into project.file('run-server/mods')
 }
 
 def checkImpactLog = tasks.register('checkImpactLog') {
@@ -122,6 +154,11 @@ def checkImpactLog = tasks.register('checkImpactLog') {
         if (!impactProblems.isEmpty()) {
             throw new GradleException("Impact mods logged ${impactProblems.size()} warning(s) or error(s) in ${project.name}:\n" + impactProblems.join('\n'))
         }
+        def logText = latestLog.text
+        def missingLines = expectedLogLines.findAll { expected -> !logText.contains(expected) }
+        if (!missingLines.isEmpty()) {
+            throw new GradleException("${project.name}'s log lacks the expected lines:\n" + missingLines.join('\n'))
+        }
         logger.lifecycle("${project.name}: no Impact warnings or errors")
     }
 }
@@ -130,9 +167,10 @@ tasks.matching { task -> task.name == 'runGameTestServer' }.configureEach { runT
     runTask.finalizedBy checkImpactLog
 }
 
-tasks.matching { task -> task.name in ['prepareRunGameTestServer', 'prepareRunClient', 'prepareRunClientQuickPlay'] }.configureEach { prepareTask ->
+tasks.matching { task -> task.name in ['prepareRunGameTestServer', 'prepareRunClient', 'prepareRunClientQuickPlay', 'prepareRunServer',
+        'prepareRunClientMultiplayer'] }.configureEach { prepareTask ->
     prepareTask.dependsOn setupModProjects.collect { modProject -> "${modProject.path}:classes" }
-    prepareTask.dependsOn copySetupModJars
+    prepareTask.dependsOn prepareTask.name == 'prepareRunServer' ? copyServerModJars : copySetupModJars
     // Mixin remaps each mod's refmap with this file at launch.
     prepareTask.dependsOn 'createSrgToMcp'
 }
