@@ -1,6 +1,6 @@
 # Plan: third playtest notes (Dec 2026)
 
-Status: **waiting for the user's answers and review.** Order: Plan → Review Plan → Code → Finish.
+Status: **direction decided, waiting for the user's review of the plan.** Order: Plan → Review Plan → Code → Finish.
 
 ## 0. Direction first (the user's note)
 
@@ -28,6 +28,25 @@ This decides most of the plan below.
 The questions to the user (asked with this plan) pick between:
 - **(A)** Keep standalone mods and fix everything below.
 - **(B)** Pivot to add-ons first, then do the parts below that still apply.
+
+**Decided by the user (Dec 2026):**
+- **(B):** pivot to add-ons, released as 3.0.a.
+- **Thirst:** support either Thirst Was Taken (`thirst`) or Thirst Was Taken 2 (`thirstwastaken2`), whichever is installed.
+- **Wagons:** their own inventory first; the 4×2 block deck later.
+
+**Pivot work, done before the changes below:**
+- **P1 Vitality requirements:** Cold Sweat, Thin Air and one Thirst Was Taken become required. Remove the body temperature, ambient model, thirst need, air bubbles and their HUD, effects, gestures and config. Drop the handover switches, since there's nothing left to hand over. Keep:
+  - Clothing, linings and the Sewing Table, through Cold Sweat insulation data.
+  - Water grades, containers, the Rain Barrel, Water Filter and Copper Still, giving water with Thirst Was Taken's purity on the items.
+  - Masks, tanks, the Air Compressor and the new Pressure Gauge. Masks and tanks supply air in Thin Air's bad air, through its API or events, after a read of its jar (reference only).
+  - The thermometer reads Cold Sweat's temperature.
+- **P2 Crafting:** already requires SRF; add the tong integration (#3).
+- **P3 Food:** requires Crafting. Remove Food's without-Crafting recipes and recipe coverage, and update the family setups (food-alone and food-and-vitality become setups with Crafting).
+- **P4 Setups:** `vitality-*` setups load Cold Sweat, Thin Air (Puzzles Lib) and Thirst Was Taken from Modrinth's Maven. A second setup runs with Thirst Was Taken 2.
+- **P5 Removed with the pivot:**
+  - B1 (cloud icon) and #5 (temperature gauge size) go with Vitality's HUD.
+  - B7 (bottles freezing) becomes Lib's item temperature plus Thirst Was Taken's drinks.
+  - B8 (Respirator air) is redone on Thin Air.
 
 ## 1. Changes
 
