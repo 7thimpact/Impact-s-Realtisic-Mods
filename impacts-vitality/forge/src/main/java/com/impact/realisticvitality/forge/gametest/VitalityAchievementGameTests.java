@@ -7,6 +7,7 @@ import com.impact.realisticvitality.advancement.VitalityAchievements;
 import com.impact.realisticvitality.advancement.VitalityAdvancements;
 import com.impact.realisticvitality.air.AirQuality;
 import com.impact.realisticvitality.air.AirTicks;
+import com.impact.realisticvitality.air.Breathing;
 import com.impact.realisticvitality.config.VitalityServerConfig;
 import com.impact.realisticvitality.player.VitalityState;
 import com.impact.realisticvitality.registry.VitalityItems;
@@ -149,7 +150,8 @@ public final class VitalityAchievementGameTests {
     private static void loseABubble(ServerPlayer player, AirQuality quality) {
         VitalityState.of(player).air.setQuality(quality);
         player.setAirSupply(player.getMaxAirSupply());
-        for (int tick = 0; tick < quality.bubbleTicks().orElseThrow(); tick++) {
+        int ticks = (int) Math.ceil(quality.bubbleTicks().orElseThrow() / Breathing.rate(player));
+        for (int tick = 0; tick < ticks; tick++) {
             player.tickCount = 1 - player.getId();
             AirTicks.tick(player);
         }

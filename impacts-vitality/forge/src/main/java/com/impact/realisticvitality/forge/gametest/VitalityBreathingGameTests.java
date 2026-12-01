@@ -6,11 +6,13 @@ import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.air.AirProtection;
 import com.impact.realisticvitality.air.AirQuality;
 import com.impact.realisticvitality.air.AirTank;
+import com.impact.realisticvitality.air.Breathing;
 import com.impact.realisticvitality.air.BreathingGear;
 import com.impact.realisticvitality.air.BreathingMask;
 import com.impact.realisticvitality.air.MaskFilters;
 import com.impact.realisticvitality.air.block.AirCompressorBlockEntity;
 import com.impact.realisticvitality.item.AirBladderItem;
+import com.impact.realisticvitality.item.HandAirPumping;
 import com.impact.realisticvitality.item.BreathingMaskItem;
 import com.impact.realisticvitality.player.VitalityState;
 import com.impact.realisticvitality.registry.VitalityBlocks;
@@ -93,14 +95,18 @@ public final class VitalityBreathingGameTests {
             player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(VitalityItems.mask(BreathingMask.RESPIRATOR)));
             helper.assertTrue(AirProtection.bubbleTicks(player, AirQuality.THIN).isEmpty(), "With a Respirator on, the tank supplies thin air");
             ItemStack carried = player.getInventory().items.stream().filter(stack -> stack.is(VitalityItems.tank(AirTank.AIR_TANK))).findFirst().orElseThrow();
+            AirTank kind = AirTank.AIR_TANK;
+            int rated = kind.rating();
+            long breath = Math.round(kind.psiPerSecond() * Breathing.rate(player));
             BreathingGear.tickSecond(player, AirQuality.THIN, true);
-            helper.assertTrue(AirTank.AIR_TANK.airIn(carried) == 3580, "A second of thin air uses 20 ticks of the tank's 3600");
+            helper.assertTrue(kind.pressure(carried) == rated - breath, "A second of thin air uses a second of PSI at the player's breathing rate: " + kind.pressure(carried));
             player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(VitalityItems.mask(BreathingMask.REBREATHER)));
             BreathingGear.tickSecond(player, AirQuality.THIN, true);
-            helper.assertTrue(AirTank.AIR_TANK.airIn(carried) == 3570, "A Rebreather makes the tank last twice as long");
-            AirTank.AIR_TANK.setAir(carried, 0);
+            long rebreatherBreath = Math.round(kind.psiPerSecond() * Breathing.rate(player) / BreathingMask.REBREATHER.tankLifeMultiplier());
+            helper.assertTrue(kind.pressure(carried) == rated - breath - rebreatherBreath, "A Rebreather makes the tank last twice as long");
+            kind.setPressure(carried, 0);
             BreathingGear.tickSecond(player, AirQuality.GOOD, false);
-            helper.assertTrue(AirTank.AIR_TANK.airIn(carried) == 120, "In good air it refills, full in 30 seconds");
+            helper.assertTrue(kind.pressure(carried) == rated / 30, "In good air it refills toward its rating, full in 30 seconds: " + kind.pressure(carried));
         });
     }
 
@@ -136,12 +142,22 @@ public final class VitalityBreathingGameTests {
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void airBladderFillsInGoodAirAndHelpsInThinAir(GameTestHelper helper) {
+    public static void aHandPumpFillsTheBladderWhichHelpsInThinAir(GameTestHelper helper) {
         withPlayer(helper, player -> {
             ItemStack bladder = new ItemStack(VitalityItems.airBladder());
             VitalityState.of(player).air.setQuality(AirQuality.GOOD);
-            BreathingGear.useAirBladder(helper.getLevel(), player, bladder);
-            helper.assertTrue(AirBladderItem.uses(bladder) == 3, "Filling in good air gives 3 uses");
+            helper.assertFalse(BreathingGear.useAirBladder(helper.getLevel(), player, bladder), "A bladder doesn't fill by itself");
+            ItemStack pump = new ItemStack(VitalityItems.handAirPump());
+            player.setItemInHand(InteractionHand.MAIN_HAND, pump);
+            player.setItemInHand(InteractionHand.OFF_HAND, bladder);
+            HandAirPumping pumping = new HandAirPumping();
+            helper.assertTrue(pumping.canContinue(player, pump), "With the pump in hand and the bladder in the other, in good air, it pumps");
+            for (int stroke = 0; stroke < 3; stroke++) {
+                pumping.completeCycle(player, pump);
+            }
+            bladder = player.getOffhandItem();
+            helper.assertTrue(AirBladderItem.uses(bladder) == 3, "Three strokes fill it: 3 uses");
+            helper.assertFalse(pumping.canContinue(player, pump), "and a full bladder stops the pumping");
             VitalityState.of(player).air.setQuality(AirQuality.THIN);
             player.setAirSupply(0);
             BreathingGear.useAirBladder(helper.getLevel(), player, bladder);
@@ -161,8 +177,8 @@ public final class VitalityBreathingGameTests {
             BreathingGear.tryBottleAir(helper.getLevel(), player, InteractionHand.MAIN_HAND);
             helper.assertTrue(player.getMainHandItem().is(VitalityItems.bottledAir()), "Good air can");
             player.setAirSupply(0);
-            player.getMainHandItem().finishUsingItem(helper.getLevel(), player);
-            helper.assertTrue(player.getAirSupply() == 150, "Breathing it gives back 5 bubbles");
+            player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(player.getAirSupply() == player.getMaxAirSupply(), "One breath gives it all back at once: a full bar");
         });
     }
 
@@ -173,7 +189,7 @@ public final class VitalityBreathingGameTests {
         AirCompressorBlockEntity compressor = (AirCompressorBlockEntity) helper.getLevel().getBlockEntity(position);
         withPlayer(helper, player -> {
             ItemStack emptyTank = new ItemStack(VitalityItems.tank(AirTank.AIR_TANK));
-            AirTank.AIR_TANK.setAir(emptyTank, 0);
+            AirTank.AIR_TANK.setPressure(emptyTank, 0);
             player.setItemInHand(InteractionHand.MAIN_HAND, emptyTank);
             compressor.use(player, InteractionHand.MAIN_HAND);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL));
@@ -181,7 +197,7 @@ public final class VitalityBreathingGameTests {
             for (int tick = 0; tick < 100; tick++) {
                 compressor.tickCompressor();
             }
-            helper.assertTrue(AirTank.AIR_TANK.airIn(compressor.tank()) == AirTank.AIR_TANK.capacity(), "5 seconds of fuel fill the tank, even in thin air");
+            helper.assertTrue(AirTank.AIR_TANK.pressure(compressor.tank()) >= AirTank.AIR_TANK.rating(), "5 seconds of fuel fill the tank to its rating, even in thin air");
             helper.assertTrue(compressor.burnTicks() == 1500, "Only the time spent filling burns fuel");
         });
     }

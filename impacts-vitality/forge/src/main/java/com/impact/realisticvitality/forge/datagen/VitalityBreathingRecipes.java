@@ -47,6 +47,16 @@ final class VitalityBreathingRecipes {
                 .requires(Items.STRING)
                 .unlockedBy("has_leather", has(Items.LEATHER))
                 .save(alone(output, VitalityGear.AIR_BLADDER));
+        // A wooden bellows: a stick handle over a planks body, with a leather bag below. The same with or without Crafting.
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, VitalityItems.handAirPump())
+                .pattern("S")
+                .pattern("P")
+                .pattern("L")
+                .define('S', Items.STICK)
+                .define('P', ItemTags.PLANKS)
+                .define('L', Items.LEATHER)
+                .unlockedBy("has_leather", has(Items.LEATHER))
+                .save(gear(output, VitalityGear.HAND_AIR_PUMP));
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, mask(BreathingMask.RESPIRATOR))
                 .pattern(" S ")
                 .pattern("LGL")

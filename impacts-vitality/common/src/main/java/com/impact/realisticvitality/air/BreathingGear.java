@@ -13,10 +13,12 @@ import com.impact.realisticvitality.debug.VitalityLogCategories;
 import com.impact.realisticvitality.item.AirBladderItem;
 import com.impact.realisticvitality.item.AirTankItem;
 import com.impact.realisticvitality.item.BreathingMaskItem;
+import com.impact.realisticvitality.lang.VitalityTranslations;
 import com.impact.realisticvitality.player.Headwear;
 import com.impact.realisticvitality.player.LookTarget;
 import com.impact.realisticvitality.player.VitalityState;
 import com.impact.realisticvitality.registry.VitalityItems;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -109,11 +111,13 @@ public final class BreathingGear {
                 VitalityAchievements.gearUsed(player, "filtered_mask");
             }
         }
-        if (quality == AirQuality.GOOD) {
-            refillTanks(player);
-        } else if (!quality.isSmoke && isDrainingWithoutGear) {
+        boolean isBreathingFromTank = player.isUnderWater() || !quality.isSmoke && isDrainingWithoutGear;
+        if (isBreathingFromTank) {
             mask.filter(BreathingMask::connectsTanks).ifPresent(worn -> breatheFromTank(player, worn));
+        } else if (quality == AirQuality.GOOD) {
+            refillTanks(player);
         }
+        leakOverRatedTanks(player);
     }
 
     /** The Air Bladder: fills in good air; in thin air each use gives back 4 bubbles. */
@@ -122,9 +126,8 @@ public final class BreathingGear {
         AirQuality quality = qualityFor(player);
         int uses = AirBladderItem.uses(bladder);
         if (quality == AirQuality.GOOD && uses < settings.airBladderUses.get()) {
-            level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 0.5F, 1.6F);
-            AirBladderItem.setUses(bladder, settings.airBladderUses.get());
-            return true;
+            player.displayClientMessage(Component.translatable(VitalityTranslations.BLADDER_NEEDS_PUMP), true);
+            return false;
         }
         boolean isThin = quality != AirQuality.GOOD && !quality.isSmoke;
         if (!isThin || uses <= 0) {
@@ -211,35 +214,53 @@ public final class BreathingGear {
         MaskFilters.setFilter(head, filter);
     }
 
+    // A second of breathing from the first tank with air: PSI at the player's breathing rate (less with a Rebreather).
+    // A tank over its rating may burst.
     private static void breatheFromTank(ServerPlayer player, BreathingMask mask) {
-        int used = (int) Math.max(1, Math.round(TICKS_PER_SECOND / mask.tankLifeMultiplier()));
         boolean[] breathed = new boolean[1];
         forEachTank(player, tank -> {
-            int air = airIn(tank);
-            if (breathed[0] || air <= 0) {
+            AirTank kind = ((AirTankItem) tank.getItem()).tank;
+            int pressure = kind.pressure(tank);
+            if (breathed[0] || pressure <= 0) {
                 return;
             }
             breathed[0] = true;
-            setAir(tank, air - used);
+            int used = (int) Math.max(1, Math.round(kind.psiPerSecond() * Breathing.rate(player) / mask.tankLifeMultiplier()));
+            if (kind.isOverRated(tank) && TankBursts.roll(player)) {
+                TankBursts.burst(player, kind, tank, "breathed from over its rating");
+                return;
+            }
+            kind.setPressure(tank, pressure - used);
             VitalityAchievements.gearUsed(player, "air_tank");
-            if (air - used <= 0) {
-                logGear(player, "tank empty", "tank", ((AirTankItem) tank.getItem()).tank.itemPath);
+            if (pressure - used <= 0) {
+                logGear(player, "tank empty", "tank", kind.itemPath);
             }
         });
     }
 
+    // In good air an unused tank slowly fills back to its rating, never past it: only a compressor pumps past.
     private static void refillTanks(ServerPlayer player) {
         int refillTicks = VitalityServerConfig.get().breathing.tankRefillTicks.get();
         forEachTank(player, tank -> {
             AirTank kind = ((AirTankItem) tank.getItem()).tank;
-            int air = kind.airIn(tank);
-            if (air >= kind.capacity()) {
+            int pressure = kind.pressure(tank);
+            if (pressure >= kind.rating()) {
                 return;
             }
-            int perSecond = Math.max(1, kind.capacity() * TICKS_PER_SECOND / refillTicks);
-            kind.setAir(tank, air + perSecond);
-            if (air + perSecond >= kind.capacity()) {
+            int perSecond = Math.max(1, kind.rating() * TICKS_PER_SECOND / refillTicks);
+            kind.setPressure(tank, Math.min(kind.rating(), pressure + perSecond));
+            if (pressure + perSecond >= kind.rating()) {
                 logGear(player, "tank refilled", "tank", kind.itemPath);
+            }
+        });
+    }
+
+    // Off the compressor, a tank pumped past its rating leaks back down to it, 1% of its rating a second.
+    private static void leakOverRatedTanks(ServerPlayer player) {
+        forEachTank(player, tank -> {
+            AirTank kind = ((AirTankItem) tank.getItem()).tank;
+            if (kind.isOverRated(tank)) {
+                kind.setPressure(tank, Math.max(kind.rating(), kind.pressure(tank) - Math.max(1, kind.rating() / 100)));
             }
         });
     }
@@ -259,11 +280,7 @@ public final class BreathingGear {
     }
 
     private static int airIn(ItemStack tank) {
-        return ((AirTankItem) tank.getItem()).tank.airIn(tank);
-    }
-
-    private static void setAir(ItemStack tank, int ticks) {
-        ((AirTankItem) tank.getItem()).tank.setAir(tank, ticks);
+        return ((AirTankItem) tank.getItem()).tank.pressure(tank);
     }
 
     private static void addBubbles(Player player, int bubbles) {

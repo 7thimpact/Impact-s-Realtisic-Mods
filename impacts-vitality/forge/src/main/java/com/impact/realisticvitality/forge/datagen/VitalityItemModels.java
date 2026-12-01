@@ -40,6 +40,7 @@ final class VitalityItemModels extends ItemModelProvider {
             basicItem(VitalityItems.tank(tank));
         }
         basicItem(VitalityItems.airBladder());
+        basicItem(VitalityItems.handAirPump());
         basicItem(VitalityItems.bottledAir());
         basicItem(VitalityItems.looseAirTank());
     }

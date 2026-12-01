@@ -3,6 +3,7 @@ package com.impact.realisticvitality.forge;
 import com.impact.lib.ResourceIds;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticvitality.VitalityMod;
+import com.impact.realisticvitality.air.AirTicks;
 import com.impact.realisticvitality.air.BreathingGear;
 import com.impact.realisticvitality.air.DimensionAirQualities;
 import com.impact.realisticvitality.client.ClientVitality;
@@ -38,8 +39,10 @@ import net.minecraftforge.event.AnvilUpdateEvent;
 import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.player.AnvilRepairEvent;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -67,6 +70,8 @@ final class VitalityForgeEvents {
         MinecraftForge.EVENT_BUS.addListener(VitalityForgeEvents::onAnvilUpdate);
         MinecraftForge.EVENT_BUS.addListener(VitalityForgeEvents::onAnvilRepair);
         MinecraftForge.EVENT_BUS.addListener(VitalityForgeEvents::onAddReloadListeners);
+        MinecraftForge.EVENT_BUS.addListener(VitalityForgeEvents::onJump);
+        MinecraftForge.EVENT_BUS.addListener(VitalityForgeEvents::onAttack);
     }
 
     private static void onAddReloadListeners(AddReloadListenerEvent event) {
@@ -194,5 +199,17 @@ final class VitalityForgeEvents {
         if (event.getHand() == InteractionHand.MAIN_HAND && Sipping.canSip(event.getEntity())) {
             VitalityNetwork.sendSip();
         }
+    }
+
+    /** A jump is a burst of breathing: air runs out sooner in bad air and underwater. */
+    private static void onJump(LivingEvent.LivingJumpEvent event) {
+        if (event.getEntity() instanceof Player player) {
+            AirTicks.onExertion(player, VitalityServerConfig.get().air.jumpBreathTicks.get());
+        }
+    }
+
+    /** So is an attack. */
+    private static void onAttack(AttackEntityEvent event) {
+        AirTicks.onExertion(event.getEntity(), VitalityServerConfig.get().air.attackBreathTicks.get());
     }
 }

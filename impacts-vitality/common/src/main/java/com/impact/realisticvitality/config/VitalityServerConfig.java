@@ -421,6 +421,11 @@ public final class VitalityServerConfig {
     public static final class AirSettings {
         private static final int MAXIMUM_HEIGHT = 2048;
 
+        public final ConfigValue<Double> idleBreathing;
+        public final ConfigValue<Double> walkingBreathing;
+        public final ConfigValue<Double> hardBreathing;
+        public final ConfigValue<Integer> jumpBreathTicks;
+        public final ConfigValue<Integer> attackBreathTicks;
         public final ConfigValue<Integer> goodFromY;
         public final ConfigValue<Integer> thinAboveY;
         public final ConfigValue<Integer> veryThinAboveY;
@@ -453,6 +458,12 @@ public final class VitalityServerConfig {
             doesWaterBreathingProtect = builder.defineBoolean("waterBreathingProtects", true, "Water Breathing and Conduit Power protect against bad air.");
             respirationSlowingPerLevel = builder.defineDouble("respirationSlowingPerLevel", 1.0 / 3.0, 0.0, 1.0,
                     "Each level of Respiration slows bubble loss by this share (a third: Respiration III stops it).");
+            idleBreathing = builder.defineDouble("idleBreathing", 0.5, 0.0, 10.0,
+                    "How fast air runs out standing still, underwater or in bad air (1 = the base rate). Air Tanks follow the same rates.");
+            walkingBreathing = builder.defineDouble("walkingBreathing", 1.0, 0.0, 10.0, "How fast while walking.");
+            hardBreathing = builder.defineDouble("hardBreathing", 2.0, 0.0, 10.0, "How fast while sprinting or swimming.");
+            jumpBreathTicks = builder.defineInteger("jumpBreathTicks", 10, 0, 1000, "Each jump costs this many extra ticks of air.");
+            attackBreathTicks = builder.defineInteger("attackBreathTicks", 6, 0, 1000, "Each attack costs this many extra ticks of air.");
         }
     }
 
@@ -471,6 +482,12 @@ public final class VitalityServerConfig {
         public final ConfigValue<Integer> tankRefillTicks;
         public final ConfigValue<Double> rebreatherTankMultiplier;
         public final ConfigValue<Integer> compressorRefillTicks;
+        public final ConfigValue<Integer> airTankRatingPsi;
+        public final ConfigValue<Integer> shulkerAirTankRatingPsi;
+        public final ConfigValue<Double> tankMaximumOverfill;
+        public final ConfigValue<Double> tankBurstChancePerSecond;
+        public final ConfigValue<Double> tankBurstDamage;
+        public final ConfigValue<Integer> handPumpTicks;
 
         private BreathingSettings(ConfigSpecBuilder builder) {
             clothMaskDampTicks = builder.defineInteger("clothMaskDampTicks", 2400, 1, MAXIMUM_TICKS, "Ticks a dampened Cloth Mask stays damp while worn.");
@@ -479,12 +496,23 @@ public final class VitalityServerConfig {
                     "A Dirty Mask (dampened with water worse than Decent) slows smoky air only this many times. Dampen it with Decent water or better to clean it.");
             airBladderUses = builder.defineInteger("airBladderUses", 3, 1, MAXIMUM_USES, "Uses an Air Bladder holds per fill.");
             airBladderBubbles = builder.defineInteger("airBladderBubbles", 4, 1, 10, "Bubbles one use of an Air Bladder gives back in thin air.");
-            bottledAirBubbles = builder.defineInteger("bottledAirBubbles", 5, 1, 10, "Bubbles a Bottled Air gives back.");
-            airTankTicks = builder.defineInteger("airTankTicks", 3600, 1, MAXIMUM_TANK_TICKS, "Ticks of thin air an Air Tank supplies (3 minutes).");
+            bottledAirBubbles = builder.defineInteger("bottledAirBubbles", 10, 1, 10, "Bubbles a Bottled Air gives back, all of it in one breath (10 is a full bar).");
+            airTankTicks = builder.defineInteger("airTankTicks", 3600, 1, MAXIMUM_TANK_TICKS,
+                    "Ticks an Air Tank at its rating supplies, breathing at a walking pace (3 minutes). Harder work uses it faster.");
             shulkerAirTankTicks = builder.defineInteger("shulkerAirTankTicks", 18000, 1, MAXIMUM_TANK_TICKS, "Ticks a Shulker Air Tank supplies (15 minutes).");
-            tankRefillTicks = builder.defineInteger("tankRefillTicks", 600, 1, MAXIMUM_TICKS, "Ticks an empty tank takes to refill in good air (30 seconds).");
+            tankRefillTicks = builder.defineInteger("tankRefillTicks", 600, 1, MAXIMUM_TICKS,
+                    "Ticks an empty tank takes to refill to its rating in good air (30 seconds). Only a compressor pumps past the rating.");
             rebreatherTankMultiplier = builder.defineDouble("rebreatherTankMultiplier", 2.0, 1.0, 100.0, "Air Tanks last this many times longer with a Rebreather.");
-            compressorRefillTicks = builder.defineInteger("compressorRefillTicks", 100, 1, MAXIMUM_TICKS, "Ticks the Air Compressor takes to fill a tank (5 seconds).");
+            compressorRefillTicks = builder.defineInteger("compressorRefillTicks", 100, 1, MAXIMUM_TICKS,
+                    "Ticks the Air Compressor takes to fill a tank to its rating (5 seconds). Left in, it keeps pumping past the rating.");
+            airTankRatingPsi = builder.defineInteger("airTankRatingPsi", 3000, 1, 100000, "An Air Tank's rated pressure in PSI. A full tank lasts airTankTicks.");
+            shulkerAirTankRatingPsi = builder.defineInteger("shulkerAirTankRatingPsi", 4500, 1, 100000, "A Shulker Air Tank's rated pressure in PSI.");
+            tankMaximumOverfill = builder.defineDouble("tankMaximumOverfill", 1.2, 1.0, 10.0,
+                    "How far past its rating a tank can be pumped (1.2 = 120%). Over the rating it leaks back down when not on a compressor.");
+            tankBurstChancePerSecond = builder.defineDouble("tankBurstChancePerSecond", 0.02, 0.0, 1.0,
+                    "Chance each second that a tank over its rating bursts while it's pumped or breathed from.");
+            tankBurstDamage = builder.defineDouble("tankBurstDamage", 6.0, 0.0, 100.0, "Damage of a bursting tank to its wearer. The tank is left empty.");
+            handPumpTicks = builder.defineInteger("handPumpTicks", 100, 1, MAXIMUM_TICKS, "Ticks the Hand Air Pump takes to fill an Air Bladder (5 seconds).");
         }
     }
 

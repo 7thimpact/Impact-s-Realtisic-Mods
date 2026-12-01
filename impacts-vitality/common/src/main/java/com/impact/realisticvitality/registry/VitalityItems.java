@@ -12,6 +12,7 @@ import com.impact.realisticvitality.item.AirTankItem;
 import com.impact.realisticvitality.item.BottledAirItem;
 import com.impact.realisticvitality.item.BreathingMaskItem;
 import com.impact.realisticvitality.item.CharcoalFilterItem;
+import com.impact.realisticvitality.item.HandAirPumpItem;
 import com.impact.realisticvitality.item.HydrationPackItem;
 import com.impact.realisticvitality.item.LooseAirTankItem;
 import com.impact.realisticvitality.item.StrawArmorMaterial;
@@ -43,6 +44,7 @@ public final class VitalityItems {
     private static final Map<BreathingMask, Supplier<BreathingMaskItem>> MASKS = new EnumMap<>(BreathingMask.class);
     private static final Map<AirTank, Supplier<AirTankItem>> TANKS = new EnumMap<>(AirTank.class);
     private static volatile Supplier<AirBladderItem> airBladder;
+    private static volatile Supplier<HandAirPumpItem> handAirPump;
     private static volatile Supplier<BottledAirItem> bottledAir;
     private static volatile Supplier<LooseAirTankItem> looseAirTank;
 
@@ -68,6 +70,7 @@ public final class VitalityItems {
             TANKS.put(tank, registrar.register(Registries.ITEM, tank.itemPath, () -> new AirTankItem(tank, new Item.Properties())));
         }
         airBladder = registrar.register(Registries.ITEM, "air_bladder", AirBladderItem::new);
+        handAirPump = registrar.register(Registries.ITEM, "hand_air_pump", HandAirPumpItem::new);
         bottledAir = registrar.register(Registries.ITEM, "bottled_air", BottledAirItem::new);
         // Registered even without Crafting, so worlds keep it; only Crafting's recipes and hammering make and finish one.
         looseAirTank = registrar.register(Registries.ITEM, "loose_air_tank", LooseAirTankItem::new);
@@ -123,6 +126,10 @@ public final class VitalityItems {
         return airBladder.get();
     }
 
+    public static HandAirPumpItem handAirPump() {
+        return handAirPump.get();
+    }
+
     public static BottledAirItem bottledAir() {
         return bottledAir.get();
     }
@@ -149,6 +156,7 @@ public final class VitalityItems {
         items.add(thermometer());
         Arrays.stream(BreathingMask.values()).map(VitalityItems::mask).forEach(items::add);
         items.add(airBladder());
+        items.add(handAirPump());
         items.add(bottledAir());
         if (ImpactsLib.isLoaded(VitalityMod.CRAFTING_MOD_ID)) {
             items.add(looseAirTank());

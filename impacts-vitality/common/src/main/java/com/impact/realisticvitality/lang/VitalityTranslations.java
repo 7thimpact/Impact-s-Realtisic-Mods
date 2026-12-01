@@ -105,8 +105,12 @@ public final class VitalityTranslations {
     public static final String MASK_FILTER = "tooltip.impactsvitality.mask.filter";
     public static final String MASK_SCRUBS = "tooltip.impactsvitality.mask.scrubs";
     public static final String MASK_DIRTY = "tooltip.impactsvitality.mask.dirty";
+    public static final String TANK_PRESSURE = "tooltip.impactsvitality.tank.pressure";
+    public static final String HAND_PUMP_TITLE = "tooltip.impactsvitality.hand_air_pump.title";
+    public static final String HAND_PUMP_HOW_TO = "tooltip.impactsvitality.hand_air_pump.how_to";
+    public static final String BLADDER_NEEDS_PUMP = "message.impactsvitality.bladder_needs_pump";
+    public static final String TANK_OVER_RATED = "tooltip.impactsvitality.tank.over_rated";
     public static final String MASK_NO_FILTER = "tooltip.impactsvitality.mask.no_filter";
-    public static final String TANK_AIR = "tooltip.impactsvitality.tank.air";
     public static final String TANK_NEEDS_RESPIRATOR = "tooltip.impactsvitality.tank.needs_respirator";
     public static final String LOOSE_AIR_TANK_HINT = "tooltip.impactsvitality.loose_air_tank";
     public static final String BLADDER_USES = "tooltip.impactsvitality.air_bladder.uses";
@@ -265,8 +269,13 @@ public final class VitalityTranslations {
         english.put(MASK_FILTER, "Charcoal Filter: %s seconds of smoke left");
         english.put(MASK_SCRUBS, "Scrubs smoke itself, wearing as it does");
         english.put(MASK_DIRTY, "Dirty: blocks less smoke. Dampen it with Decent water or better to clean it");
+        english.put(TANK_PRESSURE, "%s / %s PSI");
+        english.put(HAND_PUMP_TITLE, "Pumping:");
+        english.put(HAND_PUMP_HOW_TO, "Hold an Air Bladder in your off hand and hold right-click with the pump, in good air. Each stroke fills it a little.");
+        english.put(BLADDER_NEEDS_PUMP, "Pump it full with a Hand Air Pump");
+        english.put(ITEM_KEY_PREFIX + "hand_air_pump", "Hand Air Pump");
+        english.put(TANK_OVER_RATED, "Over its rating: it could burst");
         english.put(MASK_NO_FILTER, "No filter: put a Charcoal Filter in it in a crafting grid");
-        english.put(TANK_AIR, "Air: %s of %s seconds");
         english.put(TANK_NEEDS_RESPIRATOR, "Supplies thin air while you wear a Respirator or Rebreather");
         english.put(LOOSE_AIR_TANK_HINT, "Hold it and hammer it with a pebble or Iron Hammer in the other hand");
         english.put(BLADDER_USES, "%s of %s breaths: fill it in good air, use it in thin air");

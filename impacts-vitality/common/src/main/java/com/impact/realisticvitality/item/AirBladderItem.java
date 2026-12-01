@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-/** The Air Bladder: filled in good air (3 uses), then each use in thin air gives back 4 bubbles. Uses are {@code impactsvitality:air_uses}. */
+/** The Air Bladder: pumped full with a Hand Air Pump in good air (3 uses), then each use in thin air gives back 4 bubbles. Uses are {@code impactsvitality:air_uses}. */
 public final class AirBladderItem extends Item {
     public static final String USES_KEY = VitalityMod.MOD_ID + ":air_uses";
     private static final float FULL_BAR = 13.0F;

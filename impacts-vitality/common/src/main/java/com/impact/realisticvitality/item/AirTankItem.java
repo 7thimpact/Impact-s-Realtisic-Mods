@@ -14,9 +14,9 @@ import java.util.List;
 
 /** An Air Tank: its bar shows the air left. It works from anywhere in the inventory, or the back slot, with a Respirator on. */
 public final class AirTankItem extends Item {
+    private static final int OVER_RATED_COLOR = 0xD03020;
     private static final float FULL_BAR = 13.0F;
     private static final int AIR_COLOR = 0xA0D8F0;
-    private static final int SECONDS = 20;
 
     public final AirTank tank;
 
@@ -27,23 +27,26 @@ public final class AirTankItem extends Item {
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        return tank.airIn(stack) < tank.capacity();
+        return tank.pressure(stack) != tank.rating();
     }
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Math.round(FULL_BAR * Mth.clamp((float) tank.airIn(stack) / tank.capacity(), 0.0F, 1.0F));
+        return Math.round(FULL_BAR * Mth.clamp((float) tank.pressure(stack) / tank.rating(), 0.0F, 1.0F));
     }
 
+    /** Light blue up to the rating; red once it's pumped past it. */
     @Override
     public int getBarColor(ItemStack stack) {
-        return AIR_COLOR;
+        return tank.isOverRated(stack) ? OVER_RATED_COLOR : AIR_COLOR;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable(VitalityTranslations.TANK_AIR, tank.airIn(stack) / SECONDS, tank.capacity() / SECONDS)
-                .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(VitalityTranslations.TANK_PRESSURE, tank.pressure(stack), tank.rating()).withStyle(ChatFormatting.GRAY));
+        if (tank.isOverRated(stack)) {
+            tooltip.add(Component.translatable(VitalityTranslations.TANK_OVER_RATED).withStyle(ChatFormatting.RED));
+        }
         tooltip.add(Component.translatable(VitalityTranslations.TANK_NEEDS_RESPIRATOR).withStyle(ChatFormatting.BLUE));
     }
 }

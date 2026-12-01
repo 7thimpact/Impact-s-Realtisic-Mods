@@ -19,7 +19,9 @@ import java.util.OptionalInt;
 
 /**
  * Air's per-tick work for a player: the air quality once a second, a bubble lost every so often in bad air (vanilla's
- * refill is held back meanwhile), and drowning-like damage once the bubbles run out. Underwater, vanilla's rules apply.
+ * refill is held back meanwhile; harder work loses it faster, see {@link Breathing}), and drowning-like damage once the
+ * bubbles run out. Underwater, vanilla's drowning applies at the same breathing rate, and an Air Tank with a Respirator
+ * or Rebreather keeps the bubbles full while it has air.
  */
 public final class AirTicks {
     /** A full bubble row is 300 air; each of its 10 bubbles is 30. */
@@ -39,6 +41,9 @@ public final class AirTicks {
             return;
         }
         AirState air = VitalityState.of(player).air;
+        if (player.isUnderWater() && BreathingGear.hasTankAir(player)) {
+            player.setAirSupply(player.getMaxAirSupply());
+        }
         if ((player.tickCount + player.getId()) % TICKS_PER_READING == 0) {
             updateQuality(player, air, AirQualities.around(player.level(), player.getBoundingBox()));
             boolean isDrainingWithoutGear = !player.isUnderWater() && AirProtection.bubbleTicksWithoutGear(player, air.quality()).isPresent();
@@ -51,6 +56,30 @@ public final class AirTicks {
         }
         drain(player, air, bubbleTicks.getAsInt());
         hurtWhenOut(player, air);
+    }
+
+    /**
+     * Underwater, from vanilla's own air loss (1 a tick): how much this player actually loses, at their breathing rate.
+     * Slow breathing owes fractions that add up over ticks. Called on both sides.
+     */
+    public static int underwaterAirLoss(Player player, int vanillaLoss) {
+        if (!isOn() || vanillaLoss <= 0) {
+            return vanillaLoss;
+        }
+        AirState air = VitalityState.of(player).air;
+        double owed = air.underwaterBreath() + vanillaLoss * Breathing.rate(player);
+        int lost = (int) Math.floor(owed);
+        air.setUnderwaterBreath(owed - lost);
+        return lost;
+    }
+
+    /** A jump or an attack: a burst of extra breathing ({@code air.jumpBreathTicks}, {@code attackBreathTicks}). */
+    public static void onExertion(Player player, int extraTicks) {
+        if (isOn() && extraTicks > 0) {
+            AirState air = VitalityState.of(player).air;
+            air.setDrainProgress(air.drainProgress() + extraTicks);
+            air.setUnderwaterBreath(air.underwaterBreath() + extraTicks);
+        }
     }
 
     /** Whether vanilla's air refill is held back: in bad air you're not protected from, out of water. Asked on both sides. */
@@ -73,11 +102,11 @@ public final class AirTicks {
             LOG.debug(VitalityLogCategories.AIR, "bubble drain started", "player", player.getScoreboardName(), "quality", air.quality().serializedName,
                     "ticksPerBubble", bubbleTicks);
         }
-        air.setDrainTicks(air.drainTicks() + 1);
-        if (air.drainTicks() < bubbleTicks) {
+        air.setDrainProgress(air.drainProgress() + Breathing.rate(player));
+        if (air.drainProgress() < bubbleTicks) {
             return;
         }
-        air.setDrainTicks(0);
+        air.setDrainProgress(0.0);
         player.setAirSupply(Math.max(0, player.getAirSupply() - AIR_PER_BUBBLE));
         VitalityTriggers.AIR_LOST.trigger(player, Map.of(
                 "cause", air.quality().isSmoke ? "fumes" : "thin",
@@ -104,7 +133,7 @@ public final class AirTicks {
     }
 
     private static void stopDraining(ServerPlayer player, AirState air) {
-        air.setDrainTicks(0);
+        air.setDrainProgress(0.0);
         air.setDamageTicks(0);
         if (air.isDraining()) {
             air.setDraining(false);

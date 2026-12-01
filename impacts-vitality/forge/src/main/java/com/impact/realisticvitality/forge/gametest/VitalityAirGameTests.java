@@ -6,6 +6,7 @@ import com.impact.realisticvitality.air.AirProtection;
 import com.impact.realisticvitality.air.AirQualities;
 import com.impact.realisticvitality.air.AirQuality;
 import com.impact.realisticvitality.air.AirTicks;
+import com.impact.realisticvitality.air.Breathing;
 import com.impact.realisticvitality.player.VitalityState;
 import com.impact.realisticvitality.registry.VitalityDamageTypes;
 import net.minecraft.core.BlockPos;
@@ -81,10 +82,12 @@ public final class VitalityAirGameTests {
         withPlayer(helper, player -> {
             VitalityState.of(player).air.setQuality(AirQuality.THIN);
             player.setAirSupply(FULL_AIR);
-            for (int tick = 0; tick < 120; tick++) {
+            // A bubble every 120 ticks of breathing at the base rate; standing still breathes slower (air.idleBreathing).
+            int ticks = (int) Math.ceil(120 / Breathing.rate(player));
+            for (int tick = 0; tick < ticks; tick++) {
                 drainTick(player);
             }
-            helper.assertTrue(player.getAirSupply() == FULL_AIR - AirTicks.AIR_PER_BUBBLE, "6 seconds of thin air takes one bubble, got " + player.getAirSupply());
+            helper.assertTrue(player.getAirSupply() == FULL_AIR - AirTicks.AIR_PER_BUBBLE, "Thin air takes one bubble per 120 ticks of breathing, got " + player.getAirSupply());
             helper.assertTrue(AirTicks.holdsBackRefill(player, AirQuality.THIN), "and vanilla's refill waits");
             helper.assertFalse(AirTicks.holdsBackRefill(player, AirQuality.GOOD), "Good air refills as usual");
         });

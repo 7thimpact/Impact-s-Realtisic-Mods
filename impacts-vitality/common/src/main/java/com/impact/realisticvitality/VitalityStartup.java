@@ -4,6 +4,7 @@ import com.impact.lib.ImpactsLib;
 import com.impact.lib.StartupSummary;
 import com.impact.lib.command.ImpactsCommands;
 import com.impact.lib.event.ImpactsEvents;
+import com.impact.lib.hold.HoldToUse;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.lib.temperature.Surroundings;
 import com.impact.realisticvitality.advancement.VitalityTriggers;
@@ -13,6 +14,7 @@ import com.impact.realisticvitality.config.VitalityCommonConfig;
 import com.impact.realisticvitality.config.VitalityNeed;
 import com.impact.realisticvitality.config.VitalityServerConfig;
 import com.impact.realisticvitality.debug.VitalityLogCategories;
+import com.impact.realisticvitality.item.HandAirPumping;
 import com.impact.realisticvitality.network.VitalityNetwork;
 import com.impact.realisticvitality.player.VitalityState;
 import com.impact.realisticvitality.registry.VitalityBlocks;
@@ -53,6 +55,7 @@ public final class VitalityStartup {
         ImpactsLib.onModsReady(impactMods -> {
             BottleFilling.registerInteractions();
             ColdWater.registerOldBottleChange();
+            HoldToUse.register(VitalityItems.handAirPump(), new HandAirPumping());
             VitalityTriggers.registerAll();
             logStartup();
         });

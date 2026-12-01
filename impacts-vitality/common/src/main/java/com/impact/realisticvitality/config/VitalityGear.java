@@ -16,6 +16,7 @@ public enum VitalityGear {
     COPPER_STILL("copperStill", VitalityNeed.THIRST),
     CLOTH_MASK("clothMask", VitalityNeed.AIR),
     AIR_BLADDER("airBladder", VitalityNeed.AIR),
+    HAND_AIR_PUMP("handAirPump", VitalityNeed.AIR),
     BOTTLED_AIR("bottledAir", VitalityNeed.AIR),
     RESPIRATOR("respirator", VitalityNeed.AIR),
     CHARCOAL_FILTER("charcoalFilter", VitalityNeed.AIR, VitalityNeed.THIRST),

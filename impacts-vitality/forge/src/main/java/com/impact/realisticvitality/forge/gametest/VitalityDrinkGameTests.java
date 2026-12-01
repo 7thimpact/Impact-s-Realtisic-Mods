@@ -228,7 +228,9 @@ public final class VitalityDrinkGameTests {
     public static void sippingTakesOneUncleanSip(GameTestHelper helper) {
         BlockPos water = helper.absolutePos(BlockPos.ZERO);
         helper.getLevel().setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
-        withPlayer(helper, player -> ConfigOverrides.withValue(VitalityServerConfig.get().thirst.parchedChance, 0.0, () -> {
+        // The test spot's ground can make the water Dirty, which could make the player throw up: no chances here.
+        withPlayer(helper, player -> ConfigOverrides.withValue(VitalityServerConfig.get().thirst.parchedChance, 0.0, () ->
+                ConfigOverrides.withValue(VitalityServerConfig.get().purity.vomitChances, List.of(), () -> {
             lookDownAt(player, water);
             player.setShiftKeyDown(true);
             ThirstState thirst = VitalityState.of(player).thirst;
@@ -239,7 +241,7 @@ public final class VitalityDrinkGameTests {
             helper.assertTrue(thirst.level() == HALF_THIRST + 1, "A second sip in the same second waits for the cooldown");
             player.setShiftKeyDown(false);
             helper.assertFalse(Sipping.canSip(player), "Without sneaking there's no sip");
-        }));
+        })));
         helper.getLevel().setBlockAndUpdate(water, Blocks.AIR.defaultBlockState());
     }
 

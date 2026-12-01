@@ -57,7 +57,7 @@ public final class VitalityCraftingGameTests {
     private static final String WITH_CRAFTING_SUFFIX = "_with_" + VitalityMod.CRAFTING_MOD_ID;
     // The gear whose recipe needs no Crafting parts, so it's the same either way; the Air Tank switches to a loose tank.
     private static final List<VitalityGear> UNCHANGED_GEAR = List.of(VitalityGear.BOTTLED_AIR, VitalityGear.TIDEBOUND_CANTEEN,
-            VitalityGear.COPPER_STILL, VitalityGear.NETHERITE_REBREATHER, VitalityGear.SHULKER_AIR_TANK, VitalityGear.AIR_TANK);
+            VitalityGear.COPPER_STILL, VitalityGear.NETHERITE_REBREATHER, VitalityGear.SHULKER_AIR_TANK, VitalityGear.AIR_TANK, VitalityGear.HAND_AIR_PUMP);
     private static final int CHESTPLATE_DAMAGE = 40;
     private static final int LONGEST_HOLD_TICKS = 400;
     private static final int BUCKET_DRINKS = 4;

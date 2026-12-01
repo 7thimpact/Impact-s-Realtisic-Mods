@@ -229,7 +229,7 @@ The user's second playtest. One milestone per line, in this order; each ships wi
 
 - [x] Dependencies: Lib requires playerAnimator and Curios; Crafting requires SRF; every other mod keeps recipes for when Crafting is absent
 - [ ] Lib: gloves in Curios's hands slot; punching wood and handling rough tools without them hurts
-- [ ] Vitality air: loss scales with activity (idle slower than now); tanks drain underwater too; tanks in PSI with a rating (over-pressurizing is possible, using past the rating is risky); rebreathers by durability only; Bottled Air used up at once; a hand-held wooden air compressor for early bladders
+- [x] Vitality air: loss scales with activity (idle slower than now); tanks drain underwater too; tanks in PSI with a rating (over-pressurizing is possible, using past the rating is risky); rebreathers by durability only; Bottled Air used up at once; a hand-held wooden air compressor for early bladders
 - [~] Vitality water: Cloth Mask dampened from an off-hand bottle of Decent water or better (worse makes a dirty mask); a boiling cauldron gives one bottle of purified water, then drains without giving water; tooltips for the Water Filter and Copper Still; furnaces and other hot blocks warm a player standing next to them
 - [ ] Temperatures on items (water and food alike): an off-hand Thermometer shows the main-hand item's temperature; Hot Pebbles don't burn in the main hand and cool into their surroundings (faster in the cold) instead of on a timer
 - [ ] Food tooltips: preparation hints on vanilla foods (wheat...), no "raw" warnings; boiling shows a small copy of the item floating in the vessel; the grinder bowl looks filled with what's in it, and the bowl and stick explain grinding
