@@ -4,6 +4,7 @@ import com.impact.lib.ImpactsLib;
 import com.impact.lib.ResourceIds;
 import com.impact.lib.gametest.MockPlayers;
 import com.impact.realisticinventory.InventoryMod;
+import com.impact.realisticinventory.encumbrance.PackWeights;
 import com.impact.realisticinventory.pack.InventoryItems;
 import com.impact.realisticinventory.pack.PackContents;
 import com.impact.realisticinventory.pack.PackEffects;
@@ -59,7 +60,7 @@ public final class InventoryPackTierGameTests {
     }
 
     @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void everyTierHoldsMoreWithoutSlowingYouDown(GameTestHelper helper) {
+    public static void everyTierHoldsMoreAndSlowsAsConfigured(GameTestHelper helper) {
         helper.assertTrue(PackKind.EXPLORERS_PACK.slotCount() >= PackKind.FRAME_PACK.slotCount(), "The Explorer's Pack holds as much as the Frame Pack");
         helper.assertTrue(PackKind.EXPEDITION_PACK.slotCount() > PackKind.EXPLORERS_PACK.slotCount(), "The Expedition Pack holds more");
         helper.assertTrue(PackKind.NETHERITE_PACK.slotCount() > PackKind.EXPEDITION_PACK.slotCount(), "The Netherite Pack holds the most");
@@ -69,11 +70,13 @@ public final class InventoryPackTierGameTests {
             for (PackKind kind : TIERS_PAST_THE_FRAME_PACK) {
                 WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.pack(kind)));
                 PackEffects.tick(player);
-                helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - normalSpeed) < SPEED_TOLERANCE, kind + " doesn't slow walking");
+                double expected = normalSpeed * (1.0 - PackWeights.baseSlowness(kind));
+                helper.assertTrue(PackWeights.baseSlowness(kind) > 0.0, kind + " slows walking (packs past the Frame Pack do)");
+                helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - expected) < SPEED_TOLERANCE, kind + " by its packs.slowness");
             }
             WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.pack(PackKind.NETHERITE_PACK)));
             PackMenus.openWornPack(player, WornOn.BACK);
-            helper.assertTrue(player.containerMenu instanceof PackMenu menu && menu.packSlotCount() == PackKind.NETHERITE_PACK.slotCount(),
+            helper.assertTrue(player.containerMenu instanceof PackMenu menu && menu.sections().get(0).slotCount() == PackKind.NETHERITE_PACK.slotCount(),
                     "The worn Netherite Pack opens with all 36 slots");
             player.closeContainer();
         } finally {

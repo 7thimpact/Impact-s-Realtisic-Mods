@@ -11,49 +11,74 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.List;
+
 /**
- * The open pack: the pack's slots above the player's pockets and hands. On the server the pack slots read and write
- * the worn pack's NBT; on the client they hold the synced copy. Shift-click moves between the pack and the pockets.
+ * The open packs, like a chest: the back pack's rows, then the chest pack's when both are worn (each keeps its own
+ * items), above the player's pockets and hands. More than 6 rows scroll. On the server the pack slots read and write
+ * the worn packs' NBT; on the client they hold the synced copies. Shift-click moves between the packs and the pockets,
+ * filling the back pack first.
  */
 public final class PackMenu extends AbstractContainerMenu {
     private static final int POCKET_COLUMNS = 3;
+    private static final int VIEW_SLOTS = PackRows.VISIBLE_ROWS * PackRows.COLUMNS;
 
-    private final Container packContainer;
-    private final int packSlotCount;
+    private final List<PackSection> sections;
+    private final PackRows rows;
+    private final PackView view;
     private final PackMenuLayout layout;
 
-    public PackMenu(int containerId, Inventory playerInventory, Container packContainer) {
+    public PackMenu(int containerId, Inventory playerInventory, List<PackSection> sections) {
         super(PackMenus.packMenuType(), containerId);
-        this.packContainer = packContainer;
-        this.packSlotCount = packContainer.getContainerSize();
-        this.layout = new PackMenuLayout(packSlotCount);
-        addPackSlots();
+        this.sections = List.copyOf(sections);
+        this.rows = new PackRows(this.sections.stream().map(PackSection::slotCount).toList());
+        this.view = new PackView(this.sections, rows);
+        this.layout = new PackMenuLayout(rows);
+        addViewSlots();
         addPlayerSlots(playerInventory);
-        packContainer.startOpen(playerInventory.player);
+        view.startOpen(playerInventory.player);
     }
 
-    public int packSlotCount() {
-        return packSlotCount;
+    /** The menu's pack slots come first: always 54 view slots, some of them switched off. */
+    public int viewSlotCount() {
+        return VIEW_SLOTS;
+    }
+
+    public List<PackSection> sections() {
+        return sections;
+    }
+
+    public PackRows rows() {
+        return rows;
+    }
+
+    public PackView view() {
+        return view;
     }
 
     public PackMenuLayout layout() {
         return layout;
     }
 
-    /** The pack's own slots (a worn pack's, or a placed pack's), for the sort button. */
-    Container packContainer() {
-        return packContainer;
-    }
-
     @Override
     public boolean stillValid(Player player) {
-        return packContainer.stillValid(player);
+        return view.stillValid(player);
     }
 
     @Override
     public void removed(Player player) {
         super.removed(player);
-        packContainer.stopOpen(player);
+        view.stopOpen(player);
+    }
+
+    /** Button clicks are scroll positions: the client sends the row it scrolled to, so both sides show the same slots. */
+    @Override
+    public boolean clickMenuButton(Player player, int row) {
+        if (row < 0 || row > rows.maximumScroll()) {
+            return false;
+        }
+        view.scrollTo(row);
+        return true;
     }
 
     @Override
@@ -64,10 +89,8 @@ public final class PackMenu extends AbstractContainerMenu {
         }
         ItemStack clickedStack = clickedSlot.getItem();
         ItemStack originalStack = clickedStack.copy();
-        boolean isPackSlot = clickedSlotIndex < packSlotCount;
-        boolean hasMoved = isPackSlot
-                ? moveItemStackTo(clickedStack, packSlotCount, slots.size(), false)
-                : moveItemStackTo(clickedStack, 0, packSlotCount, false);
+        boolean isPackSlot = clickedSlotIndex < VIEW_SLOTS;
+        boolean hasMoved = isPackSlot ? moveItemStackTo(clickedStack, VIEW_SLOTS, slots.size(), false) : moveIntoPacks(clickedStack);
         if (!hasMoved) {
             return ItemStack.EMPTY;
         }
@@ -79,9 +102,46 @@ public final class PackMenu extends AbstractContainerMenu {
         return originalStack;
     }
 
-    private void addPackSlots() {
-        for (int packSlot = 0; packSlot < packSlotCount; packSlot++) {
-            addSlot(new PackMenuSlot(packContainer, packSlot, layout.packSlotX(packSlot), layout.packSlotY(packSlot)));
+    // Into every open pack, scrolled out of view or not: first onto matching stacks, then into empty slots, back pack first.
+    private boolean moveIntoPacks(ItemStack moving) {
+        if (!PackRules.canGoInPack(moving)) {
+            return false;
+        }
+        int countBefore = moving.getCount();
+        sections.forEach(section -> mergeOntoMatching(section.container(), moving));
+        sections.forEach(section -> placeInEmpty(section.container(), moving));
+        return moving.getCount() < countBefore;
+    }
+
+    private static void mergeOntoMatching(Container container, ItemStack moving) {
+        for (int slot = 0; slot < container.getContainerSize() && !moving.isEmpty(); slot++) {
+            ItemStack existing = container.getItem(slot);
+            if (existing.isEmpty() || !ItemStack.isSameItemSameTags(existing, moving)) {
+                continue;
+            }
+            int room = Math.min(existing.getMaxStackSize(), container.getMaxStackSize()) - existing.getCount();
+            int moved = Math.min(room, moving.getCount());
+            if (moved > 0) {
+                existing.grow(moved);
+                moving.shrink(moved);
+                container.setItem(slot, existing);
+            }
+        }
+    }
+
+    private static void placeInEmpty(Container container, ItemStack moving) {
+        for (int slot = 0; slot < container.getContainerSize() && !moving.isEmpty(); slot++) {
+            if (!container.getItem(slot).isEmpty() || !container.canPlaceItem(slot, moving)) {
+                continue;
+            }
+            int moved = Math.min(moving.getCount(), Math.min(moving.getMaxStackSize(), container.getMaxStackSize()));
+            container.setItem(slot, moving.split(moved));
+        }
+    }
+
+    private void addViewSlots() {
+        for (int viewSlot = 0; viewSlot < VIEW_SLOTS; viewSlot++) {
+            addSlot(new PackMenuSlot(view, viewSlot, layout.viewSlotX(viewSlot), layout.viewSlotY(viewSlot)));
         }
     }
 

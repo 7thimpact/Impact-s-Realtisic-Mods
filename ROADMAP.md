@@ -216,10 +216,10 @@ The user's second playtest. One milestone per line, in this order; each ships wi
 
 - [ ] Vitality HUD: the temperature dial shows only while the player carries a Thermometer, centered over the hotbar, with no numbers; without one, the player reads their temperature from gestures, the frost and heat effects
 - [ ] Vitality: no thirst numbers in tooltips by default; with AppleSkin installed, water drops beside its food values
-- [ ] Inventory: one pack screen like a chest, with the back and chest packs joined (each keeps its own items) and scrolling for big packs; only the Satchel (tier 1) and Backpack (tier 2) fit the chest
-- [ ] Inventory: pack weight; packs past the Frame Pack slow the player (the Frame Pack and Ender Pack don't), heavier for more space
-- [ ] Inventory: encumbrance from everything carried (Project Zomboid-like, highly configurable); item weights derived from their recipes (3 iron ingots weigh what a bucket does), raw items by default and config overrides per item
-- [ ] Inventory: pack enchantments Floating Bag I–V (a dropped bag floats for 20 s at III+), Pull Ups I–V (slower falls, less fall damage; more at III+ unless sneaking), Feathering I–II; Floating Bag and Pull Ups exclude each other; Feathering II with either one at V removes all pack weight and encumbrance
+- [x] Inventory: one pack screen like a chest, with the back and chest packs joined (each keeps its own items) and scrolling for big packs; only the Satchel (tier 1) and Backpack (tier 2) fit the chest
+- [x] Inventory: pack weight; packs past the Frame Pack slow the player (the Frame Pack and Ender Pack don't), heavier for more space
+- [x] Inventory: encumbrance from everything carried (Project Zomboid-like, highly configurable); item weights derived from their recipes (3 iron ingots weigh what a bucket does), raw items by default and config overrides per item
+- [x] Inventory: pack enchantments Floating Bag I–V (a dropped bag floats for 20 s at III+), Pull Ups I–V (slower falls, less fall damage; more at III+ unless sneaking), Feathering I–II; Floating Bag and Pull Ups exclude each other; Feathering II with either one at V removes all pack weight and encumbrance
 - [ ] Crafting: unhammered tools break apart when used, dropping their ingredients in front of the player
 - [ ] Crafting: tooltips like SRF's, with a "Hold SHIFT" line and the full text while Shift is held
 - [ ] Vitality: water grades Filthy, Dirty, Unclean, Decent, Clean, Pure (Filthy/Dirty from water next to natural blocks, need filtering, can make the player throw up; rain is Decent; Clean and Pure are safe)

@@ -8,6 +8,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import java.util.List;
+
 /** Inventory milestone 1: the mod registers with Lib and its config files load with the spec's defaults. */
 @GameTestHolder(InventoryMod.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -19,7 +21,6 @@ public final class InventorySkeletonGameTests {
     private static final int SPEC_FRAME_PACK_SLOTS = 18;
     private static final int SPEC_EXPEDITION_PACK_SLOTS = 27;
     private static final int SPEC_NETHERITE_PACK_SLOTS = 36;
-    private static final double SPEC_FRAME_PACK_SLOWNESS = 0.1;
 
     private InventorySkeletonGameTests() {
     }
@@ -37,7 +38,9 @@ public final class InventorySkeletonGameTests {
         helper.assertTrue(config.isCreativeVanilla.defaultValue(), "creativeVanilla should default to true");
         helper.assertTrue(config.pickup.isIntoPack.defaultValue(), "pickup.intoPack should default to true");
         helper.assertFalse(config.packs.isShulkerAllowed.defaultValue(), "packs.allowShulkers should default to false");
-        helper.assertTrue(config.packs.framePackSlowness.defaultValue() == SPEC_FRAME_PACK_SLOWNESS, "packs.framePackSlowness should default to 0.1");
+        helper.assertTrue(config.packs.slowness.defaultValue().equals(List.of("explorers_pack=0.05", "expedition_pack=0.08", "netherite_pack=0.1")),
+                "packs.slowness: only the packs past the Frame Pack slow walking");
+        helper.assertTrue(config.encumbrance.capacity.defaultValue() == 25.0, "encumbrance.capacity should default to 25");
         helper.assertTrue(config.packs.satchelSlots.defaultValue() == SPEC_SATCHEL_SLOTS, "Satchels hold 3");
         helper.assertTrue(config.packs.backpackSlots.defaultValue() == SPEC_BACKPACK_SLOTS, "Backpacks hold 9");
         helper.assertTrue(config.packs.framePackSlots.defaultValue() == SPEC_FRAME_PACK_SLOTS, "Frame Packs hold 18");

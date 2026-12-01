@@ -9,6 +9,7 @@ import com.impact.realisticinventory.client.PackItemColors;
 import com.impact.realisticinventory.client.PackScreen;
 import com.impact.realisticinventory.client.PlacedPackRenderer;
 import com.impact.realisticinventory.client.RealisticInventoryScreen;
+import com.impact.realisticinventory.client.WeightReadout;
 import com.impact.realisticinventory.client.WornPackModels;
 import com.impact.realisticinventory.inventory.InventoryLocks;
 import com.impact.realisticinventory.pack.InventoryItems;
@@ -93,6 +94,7 @@ public final class InventoryForgeClient {
         }
         event.setCanceled(true);
         HandsHotbarRenderer.render(event.getGuiGraphics(), event.getWindow().getGuiScaledWidth(), event.getWindow().getGuiScaledHeight());
+        WeightReadout.renderHeavyLoad(event.getGuiGraphics(), event.getWindow().getGuiScaledWidth(), event.getWindow().getGuiScaledHeight());
     }
 
     /** Vanilla's inventory screen becomes Inventory's while the locks apply (not in creative with creativeVanilla on). */

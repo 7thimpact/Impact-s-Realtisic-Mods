@@ -4,16 +4,17 @@ import com.impact.realisticinventory.config.InventoryServerConfig;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * The packs, from the first satchel to the endgame. Each holding pack is laid out in 3-wide rows like the pockets, and
- * each upgrade keeps the smaller pack's contents and dye. Past the Frame Pack every tier is a plain gain: more room, no
- * slowdown, and for the Netherite Pack no fire. The Ender Pack holds nothing itself: it opens its wearer's Ender Chest.
+ * The packs, from the first satchel to the endgame. Each upgrade keeps the smaller pack's contents and dye. Every pack
+ * weighs something ({@code packs.weights}), more the roomier it is; past the Frame Pack (whose frame carries the load)
+ * the packs also slow walking ({@code packs.slowness}). The Netherite Pack survives fire. The Ender Pack holds nothing
+ * itself: it opens its wearer's Ender Chest, and weighs nothing.
  */
 public enum PackKind implements StringRepresentable {
     SATCHEL("satchel"),
     BACKPACK("backpack"),
-    /** Slows walking while worn ({@code packs.framePackSlowness}). */
+    /** Its frame carries the load: no slowness of its own. */
     FRAME_PACK("frame_pack"),
-    /** The Frame Pack made light with phantom membranes: as roomy, without the slowdown. */
+    /** The Frame Pack with phantom membranes: as roomy, worn without the frame. */
     EXPLORERS_PACK("explorers_pack"),
     EXPEDITION_PACK("expedition_pack"),
     /** Survives fire and lava, like netherite gear. */
@@ -38,8 +39,9 @@ public enum PackKind implements StringRepresentable {
         return itemPath;
     }
 
-    public boolean slowsWalking() {
-        return this == FRAME_PACK;
+    /** Only the small packs fit on the chest (Curios's body slot): the Satchel and the Backpack. */
+    public boolean fitsOnChest() {
+        return this == SATCHEL || this == BACKPACK;
     }
 
     public boolean isFireproof() {

@@ -52,9 +52,17 @@ public final class WornSlots {
         return isEnabled(place) && hasSlot(player, place);
     }
 
-    /** Whether the item fits the slot: Inventory's packs, and on the back another mod's back-slot item. */
+    /**
+     * Whether the item fits the slot: on the back, Inventory's packs and other mods' back-slot items; on the chest, only
+     * the Satchel and the Backpack.
+     */
     public static boolean accepts(WornOn place, ItemStack stack) {
-        boolean isOtherModsBackItem = place == WornOn.BACK && stack.is(BackSlot.BACK_SLOT_ITEMS);
-        return isEnabled(place) && (stack.is(InventoryTags.PACKS) || isOtherModsBackItem);
+        if (!isEnabled(place)) {
+            return false;
+        }
+        if (place == WornOn.CHEST) {
+            return stack.getItem() instanceof PackItem pack && pack.kind().fitsOnChest();
+        }
+        return stack.is(InventoryTags.PACKS) || stack.is(BackSlot.BACK_SLOT_ITEMS);
     }
 }

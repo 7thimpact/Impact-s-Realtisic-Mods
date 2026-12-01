@@ -5,6 +5,8 @@ import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.advancement.InventoryTriggers;
 import com.impact.realisticinventory.debug.InventoryLogCategories;
+import com.impact.realisticinventory.lang.InventoryTranslations;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -34,6 +36,10 @@ public final class PackWearing {
         WornOn place = player.isSecondaryUseActive() && WornSlots.isUsable(player, WornOn.CHEST) ? WornOn.CHEST : WornOn.BACK;
         if (!WornPack.arePacksEnabled() || !WornSlots.isUsable(player, place)) {
             return InteractionResultHolder.pass(held);
+        }
+        if (!WornSlots.accepts(place, held)) {
+            player.displayClientMessage(Component.translatable(InventoryTranslations.TOO_BIG_FOR_CHEST), true);
+            return InteractionResultHolder.fail(held);
         }
         if (level.isClientSide()) {
             return InteractionResultHolder.success(held);

@@ -1,5 +1,6 @@
 {
   "values": [
-    "#impactsinventory:packs"
+    "impactsinventory:satchel",
+    "impactsinventory:backpack"
   ]
 }

@@ -11,7 +11,6 @@ import com.impact.realisticinventory.config.InventoryServerConfig;
 import com.impact.realisticinventory.inventory.InventoryLayout;
 import com.impact.realisticinventory.pack.InventoryItems;
 import com.impact.realisticinventory.pack.PackContents;
-import com.impact.realisticinventory.pack.PackEffects;
 import com.impact.realisticinventory.pack.PackMenu;
 import com.impact.realisticinventory.pack.PackMenus;
 import com.impact.realisticinventory.pack.PackRules;
@@ -24,7 +23,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -47,8 +45,6 @@ public final class InventoryPackGameTests {
     private static final int LEFT_MOUSE_BUTTON = 0;
     private static final int STONE_COUNT = 5;
     private static final int BLUE_DYE_COLOR = 0x3355CC;
-    private static final double FRAME_PACK_SPEED_FACTOR = 0.9;
-    private static final double SPEED_TOLERANCE = 0.0001;
     private static final ResourceLocation BACKPACK_RECIPE = ResourceIds.of(InventoryMod.MOD_ID, "backpack");
 
     private InventoryPackGameTests() {
@@ -135,7 +131,7 @@ public final class InventoryPackGameTests {
             PackMenus.openWornPack(player, WornOn.BACK);
             helper.assertTrue(player.containerMenu instanceof PackMenu, "B opens the pack menu");
             PackMenu menu = (PackMenu) player.containerMenu;
-            helper.assertTrue(menu.packSlotCount() == WornPack.slotCount(backpack), "The menu has the backpack's 9 slots");
+            helper.assertTrue(menu.sections().get(0).slotCount() == WornPack.slotCount(backpack), "The menu has the backpack's 9 slots");
             helper.assertTrue(menu.slots.get(0).getItem().is(Items.APPLE), "The first pack slot shows the stored apples");
             menu.clicked(0, LEFT_MOUSE_BUTTON, ClickType.QUICK_MOVE, player);
             helper.assertTrue(PackContents.stacksIn(backpack).isEmpty(), "Moving the apples out empties the pack's NBT");
@@ -185,24 +181,6 @@ public final class InventoryPackGameTests {
         helper.assertTrue(backpack.is(InventoryItems.backpack()), "The result is a backpack");
         helper.assertTrue(InventoryItems.backpack().getColor(backpack) == BLUE_DYE_COLOR, "The backpack keeps the satchel's dye");
         helper.assertTrue(PackContents.stacksIn(backpack).stream().anyMatch(stack -> stack.is(Items.APPLE)), "The backpack keeps the satchel's contents");
-        helper.succeed();
-    }
-
-    @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void aWornFramePackSlowsWalking(GameTestHelper helper) {
-        ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
-        try {
-            double normalSpeed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
-            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.framePack()));
-            PackEffects.tick(player);
-            double slowedSpeed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
-            helper.assertTrue(Math.abs(slowedSpeed - normalSpeed * FRAME_PACK_SPEED_FACTOR) < SPEED_TOLERANCE, "A frame pack slows walking by 10%");
-            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.backpack()));
-            PackEffects.tick(player);
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - normalSpeed) < SPEED_TOLERANCE, "Other packs don't slow you");
-        } finally {
-            MockPlayers.leaveWorld(player);
-        }
         helper.succeed();
     }
 

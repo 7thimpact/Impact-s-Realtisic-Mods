@@ -1,55 +1,54 @@
 package com.impact.realisticinventory.pack;
 
 /**
- * Where the pack screen puts its slots. Pack slots come first, in 3 by 3 grids like the pockets (a satchel is one row of
- * 3, a frame pack two grids side by side), up to three grids per band; the player's pockets and hands sit below them in
- * the same places as in the inventory screen. Both the menu and the screen use these numbers.
+ * Where the pack screen puts things. The packs' rows sit at the top like a chest's, 9 slots wide and up to 6 rows
+ * tall (with a scroll bar on the right when there are more); the player's pockets and hands sit below them in the
+ * same places as in the inventory screen. Both the menu and the screen use these numbers.
  */
 public final class PackMenuLayout {
-    public static final int SCREEN_WIDTH = 176;
     public static final int SLOT_SPACING = 18;
     public static final int TITLE_Y = 6;
     public static final int PACK_TOP = 18;
-    private static final int GRID_COLUMNS = 3;
-    private static final int GRID_ROWS = 3;
-    private static final int GRID_SLOTS = GRID_COLUMNS * GRID_ROWS;
-    private static final int GRIDS_PER_BAND = 3;
-    private static final int GRID_GAP = 4;
-    private static final int BAND_GAP = 4;
+    public static final int PACK_LEFT = 8;
+    public static final int SCROLL_BAR_WIDTH = 14;
+    private static final int CHEST_WIDTH = 176;
     private static final int PLAYER_SECTION_GAP = 14;
+    private static final int POCKET_COLUMNS = 3;
     private static final int POCKETS_LEFT = 62;
     private static final int HANDS_LEFT = 71;
     private static final int HANDS_BELOW_POCKETS = 4;
     private static final int BOTTOM_MARGIN = 7;
-    private static final int SLOT_FRAME_INSET = 1;
 
-    private final int packSlotCount;
+    private final PackRows rows;
 
-    public PackMenuLayout(int packSlotCount) {
-        this.packSlotCount = packSlotCount;
+    public PackMenuLayout(PackRows rows) {
+        this.rows = rows;
     }
 
-    public int packSlotX(int packSlot) {
-        int grid = packSlot / GRID_SLOTS;
-        int band = grid / GRIDS_PER_BAND;
-        int gridInBand = grid % GRIDS_PER_BAND;
-        int column = packSlot % GRID_SLOTS % GRID_COLUMNS;
-        int gridsInBand = gridsInBand(band);
-        int gap = gridsInBand < GRIDS_PER_BAND ? GRID_GAP : 0;
-        int bandWidth = gridsInBand * GRID_COLUMNS * SLOT_SPACING + (gridsInBand - 1) * gap;
-        int bandLeft = (SCREEN_WIDTH - bandWidth) / 2 + SLOT_FRAME_INSET;
-        return bandLeft + gridInBand * (GRID_COLUMNS * SLOT_SPACING + gap) + column * SLOT_SPACING;
+    /** The chest's width, with room for the scroll bar when the packs have more rows than fit. */
+    public int screenWidth() {
+        return CHEST_WIDTH + (rows.isScrollable() ? SCROLL_BAR_WIDTH : 0);
     }
 
-    public int packSlotY(int packSlot) {
-        int grid = packSlot / GRID_SLOTS;
-        int band = grid / GRIDS_PER_BAND;
-        int row = packSlot % GRID_SLOTS / GRID_COLUMNS;
-        return PACK_TOP + band * (GRID_ROWS * SLOT_SPACING + BAND_GAP) + row * SLOT_SPACING;
+    public int viewSlotX(int viewSlot) {
+        return PACK_LEFT + viewSlot % PackRows.COLUMNS * SLOT_SPACING;
+    }
+
+    public int viewSlotY(int viewSlot) {
+        return PACK_TOP + viewSlot / PackRows.COLUMNS * SLOT_SPACING;
+    }
+
+    public int packRowsHeight() {
+        return rows.visibleRows() * SLOT_SPACING;
+    }
+
+    /** The scroll bar's left edge, right of the 9th column. */
+    public int scrollBarX() {
+        return CHEST_WIDTH - 4;
     }
 
     public int pocketsTop() {
-        return PACK_TOP + packHeight() + PLAYER_SECTION_GAP;
+        return PACK_TOP + packRowsHeight() + PLAYER_SECTION_GAP;
     }
 
     public int pocketX(int column) {
@@ -61,7 +60,7 @@ public final class PackMenuLayout {
     }
 
     public int handsTop() {
-        return pocketsTop() + GRID_ROWS * SLOT_SPACING + HANDS_BELOW_POCKETS;
+        return pocketsTop() + POCKET_COLUMNS * SLOT_SPACING + HANDS_BELOW_POCKETS;
     }
 
     /** The off hand sits left of the main hand, as on the HUD. */
@@ -75,26 +74,5 @@ public final class PackMenuLayout {
 
     public int screenHeight() {
         return handsTop() + SLOT_SPACING + BOTTOM_MARGIN;
-    }
-
-    private int packHeight() {
-        int gridCount = (packSlotCount + GRID_SLOTS - 1) / GRID_SLOTS;
-        int bandCount = (gridCount + GRIDS_PER_BAND - 1) / GRIDS_PER_BAND;
-        int fullBandsHeight = (bandCount - 1) * (GRID_ROWS * SLOT_SPACING + BAND_GAP);
-        return fullBandsHeight + lastBandRows(bandCount - 1) * SLOT_SPACING;
-    }
-
-    private int gridsInBand(int band) {
-        int gridCount = (packSlotCount + GRID_SLOTS - 1) / GRID_SLOTS;
-        return Math.min(GRIDS_PER_BAND, gridCount - band * GRIDS_PER_BAND);
-    }
-
-    // A band with a full grid is 3 rows tall; a band holding one partly filled grid only as tall as its rows.
-    private int lastBandRows(int band) {
-        int slotsInBand = packSlotCount - band * GRIDS_PER_BAND * GRID_SLOTS;
-        if (slotsInBand >= GRID_SLOTS) {
-            return GRID_ROWS;
-        }
-        return (slotsInBand + GRID_COLUMNS - 1) / GRID_COLUMNS;
     }
 }

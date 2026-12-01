@@ -5,9 +5,11 @@ import com.impact.lib.log.ImpactsLog;
 import com.impact.lib.platform.LoaderPlatform;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.debug.InventoryLogCategories;
+import com.impact.realisticinventory.lang.InventoryTranslations;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleContainer;
@@ -42,31 +44,31 @@ public final class PackMenus {
     }
 
     /**
-     * Server: opens the pack worn there in its own screen (an Ender Pack opens the Ender Chest). Nothing happens without
-     * a pack worn there.
+     * Server: opens the worn packs, the way the player asked (B for the back, N for the chest). An Ender Pack worn
+     * there opens the Ender Chest. Otherwise every holding pack worn opens in one screen, the back pack first, each
+     * keeping its own items. Nothing happens without a pack worn there.
      */
     public static void openWornPack(ServerPlayer player, WornOn place) {
-        Optional<ItemStack> wornPack = WornPack.of(player, place);
+        Optional<ItemStack> askedPack = WornPack.of(player, place);
         String placeName = place.name().toLowerCase(Locale.ROOT);
-        if (wornPack.isEmpty() || !WornPack.arePacksEnabled()) {
+        if (askedPack.isEmpty() || !WornPack.arePacksEnabled()) {
             LOG.debug(InventoryLogCategories.PACKS, "pack open refused", "player", player.getGameProfile().getName(), "on", placeName,
-                    "reason", wornPack.isEmpty() ? "no pack worn" : "packs disabled");
+                    "reason", askedPack.isEmpty() ? "no pack worn" : "packs disabled");
             return;
         }
-        ItemStack pack = wornPack.get();
-        if (((PackItem) pack.getItem()).kind().opensEnderChest()) {
+        if (((PackItem) askedPack.get().getItem()).kind().opensEnderChest()) {
             EnderPacks.openEnderChest(player, player.blockPosition(), "worn on " + placeName);
             return;
         }
-        int slotCount = WornPack.slotCount(pack);
-        handOutItemsBeyondSize(player, pack, slotCount);
-        NonNullList<ItemStack> slots = PackContents.read(pack, slotCount, new ArrayList<>());
-        PackContainer container = new PackContainer(player, place, pack, slots);
-        SimpleMenuProvider menuProvider = new SimpleMenuProvider((containerId, playerInventory, menuPlayer) ->
-                new PackMenu(containerId, playerInventory, container), pack.getHoverName());
-        LoaderPlatform.current().openMenuWithData(player, menuProvider, buffer -> buffer.writeVarInt(slotCount));
+        List<PackSection> sections = new ArrayList<>();
+        for (WornOn wornOn : WornOn.values()) {
+            WornPack.of(player, wornOn).filter(pack -> !((PackItem) pack.getItem()).kind().opensEnderChest())
+                    .ifPresent(pack -> sections.add(wornSection(player, wornOn, pack)));
+        }
+        Component title = sections.size() == 1 ? sections.get(0).name() : Component.translatable(InventoryTranslations.WORN_PACKS_TITLE);
+        open(player, sections, title);
         LOG.debug(InventoryLogCategories.PACKS, "pack opened", "player", player.getGameProfile().getName(), "on", placeName,
-                "item", ResourceIds.itemId(pack.getItem()), "slots", slotCount, "stacks", PackContents.stacksIn(pack).size());
+                "packs", sections.size(), "slots", sections.stream().mapToInt(PackSection::slotCount).sum());
     }
 
     /** Server: opens a placed pack, like a small chest (a placed Ender Pack, like an ender chest). */
@@ -79,12 +81,29 @@ public final class PackMenus {
             EnderPacks.openEnderChest(player, placedPack.getBlockPos(), "placed");
             return;
         }
-        int slotCount = placedPack.getContainerSize();
-        SimpleMenuProvider menuProvider = new SimpleMenuProvider((containerId, playerInventory, menuPlayer) ->
-                new PackMenu(containerId, playerInventory, placedPack), pack.getHoverName());
-        LoaderPlatform.current().openMenuWithData(player, menuProvider, buffer -> buffer.writeVarInt(slotCount));
+        open(player, List.of(new PackSection(pack.getHoverName(), placedPack)), pack.getHoverName());
         LOG.debug(InventoryLogCategories.PACKS, "placed pack opened", "player", player.getGameProfile().getName(),
                 "item", ResourceIds.itemId(pack.getItem()), "pos", placedPack.getBlockPos());
+    }
+
+    private static PackSection wornSection(ServerPlayer player, WornOn place, ItemStack pack) {
+        int slotCount = WornPack.slotCount(pack);
+        handOutItemsBeyondSize(player, pack, slotCount);
+        NonNullList<ItemStack> slots = PackContents.read(pack, slotCount, new ArrayList<>());
+        return new PackSection(pack.getHoverName(), new PackContainer(player, place, pack, slots));
+    }
+
+    // The client builds the same sections from their sizes and names.
+    private static void open(ServerPlayer player, List<PackSection> sections, Component title) {
+        SimpleMenuProvider menuProvider = new SimpleMenuProvider((containerId, playerInventory, menuPlayer) ->
+                new PackMenu(containerId, playerInventory, sections), title);
+        LoaderPlatform.current().openMenuWithData(player, menuProvider, buffer -> {
+            buffer.writeVarInt(sections.size());
+            sections.forEach(section -> {
+                buffer.writeVarInt(section.slotCount());
+                buffer.writeComponent(section.name());
+            });
+        });
     }
 
     // Trimmed and written back first, so handing the extra items out (which may fill the pack) can't be overwritten.
@@ -99,7 +118,12 @@ public final class PackMenus {
     }
 
     private static PackMenu createClientMenu(int containerId, Inventory playerInventory, FriendlyByteBuf extraData) {
-        int slotCount = Mth.clamp(extraData.readVarInt(), MINIMUM_SLOTS, PackRules.MAXIMUM_SLOTS);
-        return new PackMenu(containerId, playerInventory, new SimpleContainer(slotCount));
+        int sectionCount = Mth.clamp(extraData.readVarInt(), 1, WornOn.values().length);
+        List<PackSection> sections = new ArrayList<>();
+        for (int section = 0; section < sectionCount; section++) {
+            int slotCount = Mth.clamp(extraData.readVarInt(), MINIMUM_SLOTS, PackRules.MAXIMUM_SLOTS);
+            sections.add(new PackSection(extraData.readComponent(), new SimpleContainer(slotCount)));
+        }
+        return new PackMenu(containerId, playerInventory, sections);
     }
 }

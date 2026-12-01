@@ -23,6 +23,9 @@ import java.util.Optional;
  * through Lib.
  */
 public final class RealisticInventoryScreen extends InventoryScreen implements DrawsOwnCraftingProgress {
+    // Right of the pockets' 3 columns, level with their top.
+    private static final int WEIGHT_LEFT = InventoryScreenLayout.POCKETS_LEFT + 3 * 18 + 6;
+    private static final int WEIGHT_BELOW_POCKETS_TOP = 4;
     // Vanilla's player preview: its anchor in the screen, its size, and how far above the anchor the eyes look from.
     private static final int PLAYER_ANCHOR_X = 51;
     private static final int PLAYER_ANCHOR_Y = 75;
@@ -101,6 +104,9 @@ public final class RealisticInventoryScreen extends InventoryScreen implements D
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
+        if (minecraft != null && minecraft.player != null) {
+            WeightReadout.renderBesidePockets(graphics, font, minecraft.player, WEIGHT_LEFT, InventoryScreenLayout.POCKETS_TOP + WEIGHT_BELOW_POCKETS_TOP);
+        }
         CraftingProgress.get(menu).ifPresent(progress ->
                 CraftingProgressRenderer.renderFadedOutput(graphics, CRAFTING_OUTPUT_X, CRAFTING_OUTPUT_Y, progress));
     }

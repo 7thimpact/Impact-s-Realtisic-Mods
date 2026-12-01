@@ -23,6 +23,8 @@ import java.util.List;
  * dyes like leather armor, stacks to 1 and shows how full it is in a bar under its icon.
  */
 public final class PackItem extends Item implements DyeableLeatherItem {
+    /** As enchantable as leather armor. */
+    private static final int ENCHANTMENT_VALUE = 15;
     private static final int MAXIMUM_STACK_SIZE = 1;
     // Like a bundle's: the bar's full width in pixels, and its color.
     private static final float FULL_BAR = 13.0F;
@@ -56,6 +58,19 @@ public final class PackItem extends Item implements DyeableLeatherItem {
     }
 
     /** A bar under the icon shows how full the pack is (its used slots), like a bundle's. The Ender Pack holds nothing itself. */
+    /** Packs take the pack enchantments (at the enchanting table and the anvil); the Ender Pack weighs nothing to lighten. */
+    @Override
+    public boolean isEnchantable(ItemStack stack) {
+        return !kind.opensEnderChest() && stack.getCount() == 1;
+    }
+
+    // Forge deprecates this in favor of a per-stack version; vanilla's is the one loader-independent code can override.
+    @SuppressWarnings("deprecation")
+    @Override
+    public int getEnchantmentValue() {
+        return ENCHANTMENT_VALUE;
+    }
+
     @Override
     public boolean isBarVisible(ItemStack stack) {
         return kind.slotCount() > 0 && !PackContents.stacksIn(stack).isEmpty();

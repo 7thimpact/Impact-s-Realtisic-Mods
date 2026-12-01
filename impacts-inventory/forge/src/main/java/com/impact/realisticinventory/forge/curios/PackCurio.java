@@ -19,7 +19,7 @@ public final class PackCurio implements ICurioItem {
 
     @Override
     public boolean canEquip(SlotContext slotContext, ItemStack stack) {
-        return CuriosWornSlots.placeOf(slotContext.identifier()).filter(WornSlots::isEnabled).isPresent() && WornPack.arePacksEnabled();
+        return CuriosWornSlots.placeOf(slotContext.identifier()).filter(place -> WornSlots.accepts(place, stack)).isPresent() && WornPack.arePacksEnabled();
     }
 
     @Override

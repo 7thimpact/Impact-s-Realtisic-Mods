@@ -10,11 +10,16 @@ import com.impact.realisticinventory.pack.PlacedPacks;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingSwapItemsEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
 /** Connects Inventory's game logic to Forge's game events. */
@@ -28,6 +33,38 @@ final class InventoryForgeEvents {
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onItemTossed);
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onRightClickBlock);
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onLivingHurt);
+        MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onPlayerMovementTick);
+        MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onJump);
+        MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onFall);
+        MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onLoggedOut);
+    }
+
+    /** Both sides: Heavy Loads and Pull Ups change how the player moves, so the client predicts it too. */
+    private static void onPlayerMovementTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+            PackEffects.tickMovement(event.player);
+        }
+    }
+
+    private static void onJump(LivingEvent.LivingJumpEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+        double share = PackEffects.jumpShare(player);
+        if (share < 1.0) {
+            Vec3 motion = player.getDeltaMovement();
+            player.setDeltaMovement(motion.x, motion.y * share, motion.z);
+        }
+    }
+
+    private static void onFall(LivingFallEvent event) {
+        if (event.getEntity() instanceof Player player) {
+            event.setDamageMultiplier(event.getDamageMultiplier() * PackEffects.fallDamageFactor(player));
+        }
+    }
+
+    private static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        PackEffects.forget(event.getEntity());
     }
 
     /** Vanilla's swap-hands key (F, or the scroll wheel) swaps the hands; Inventory counts the swap. */

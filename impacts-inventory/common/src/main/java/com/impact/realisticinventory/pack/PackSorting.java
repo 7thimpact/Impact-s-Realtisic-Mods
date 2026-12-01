@@ -32,10 +32,11 @@ public final class PackSorting {
         if (!(player.containerMenu instanceof PackMenu menu) || !menu.stillValid(player)) {
             return;
         }
-        int stacksBefore = sort(menu.packContainer());
+        // Each open pack is sorted within itself: their items stay apart.
+        int stacksBefore = menu.sections().stream().mapToInt(section -> sort(section.container())).sum();
         menu.broadcastChanges();
-        LOG.debug(InventoryLogCategories.PACKS, "pack sorted", "player", player.getGameProfile().getName(), "stacksBefore", stacksBefore,
-                "stacksAfter", countStacks(menu.packContainer()));
+        LOG.debug(InventoryLogCategories.PACKS, "pack sorted", "player", player.getGameProfile().getName(), "packs", menu.sections().size(),
+                "stacksBefore", stacksBefore, "stacksAfter", menu.sections().stream().mapToInt(section -> countStacks(section.container())).sum());
     }
 
     /** Merges and orders the container's stacks from its first slot. Returns how many stacks it held before. */

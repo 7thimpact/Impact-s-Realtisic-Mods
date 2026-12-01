@@ -6,6 +6,7 @@ import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.forge.curios.CuriosWornSlots;
 import com.impact.realisticinventory.pack.InventoryItems;
 import com.impact.realisticinventory.pack.InventoryTags;
+import com.impact.realisticinventory.pack.PackKind;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -34,6 +35,7 @@ final class InventoryItemTags extends ItemTagsProvider {
     protected void addTags(HolderLookup.Provider lookup) {
         tag(InventoryTags.PACKS).add(InventoryItems.packs().toArray(Item[]::new));
         tag(CURIOS_BACK).addTag(InventoryTags.PACKS).addOptionalTag(BackSlot.BACK_SLOT_ITEMS.location());
-        tag(CURIOS_BODY).addTag(InventoryTags.PACKS);
+        // Only the small packs fit on the chest.
+        tag(CURIOS_BODY).add(InventoryItems.pack(PackKind.SATCHEL), InventoryItems.pack(PackKind.BACKPACK));
     }
 }
