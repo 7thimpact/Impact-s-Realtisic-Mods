@@ -462,26 +462,27 @@ public final class VitalityServerConfig {
 
         public final ConfigValue<Integer> clothMaskDampTicks;
         public final ConfigValue<Double> dampMaskSmokeSlowing;
+        public final ConfigValue<Double> dirtyMaskSmokeSlowing;
         public final ConfigValue<Integer> airBladderUses;
         public final ConfigValue<Integer> airBladderBubbles;
         public final ConfigValue<Integer> bottledAirBubbles;
         public final ConfigValue<Integer> airTankTicks;
         public final ConfigValue<Integer> shulkerAirTankTicks;
         public final ConfigValue<Integer> tankRefillTicks;
-        public final ConfigValue<Double> rebreatherFilterMultiplier;
         public final ConfigValue<Double> rebreatherTankMultiplier;
         public final ConfigValue<Integer> compressorRefillTicks;
 
         private BreathingSettings(ConfigSpecBuilder builder) {
             clothMaskDampTicks = builder.defineInteger("clothMaskDampTicks", 2400, 1, MAXIMUM_TICKS, "Ticks a dampened Cloth Mask stays damp while worn.");
             dampMaskSmokeSlowing = builder.defineDouble("dampMaskSmokeSlowing", 2.0, 1.0, 100.0, "A damp mask makes smoky air take bubbles this many times slower.");
+            dirtyMaskSmokeSlowing = builder.defineDouble("dirtyMaskSmokeSlowing", 1.3, 1.0, 100.0,
+                    "A Dirty Mask (dampened with water worse than Decent) slows smoky air only this many times. Dampen it with Decent water or better to clean it.");
             airBladderUses = builder.defineInteger("airBladderUses", 3, 1, MAXIMUM_USES, "Uses an Air Bladder holds per fill.");
             airBladderBubbles = builder.defineInteger("airBladderBubbles", 4, 1, 10, "Bubbles one use of an Air Bladder gives back in thin air.");
             bottledAirBubbles = builder.defineInteger("bottledAirBubbles", 5, 1, 10, "Bubbles a Bottled Air gives back.");
             airTankTicks = builder.defineInteger("airTankTicks", 3600, 1, MAXIMUM_TANK_TICKS, "Ticks of thin air an Air Tank supplies (3 minutes).");
             shulkerAirTankTicks = builder.defineInteger("shulkerAirTankTicks", 18000, 1, MAXIMUM_TANK_TICKS, "Ticks a Shulker Air Tank supplies (15 minutes).");
             tankRefillTicks = builder.defineInteger("tankRefillTicks", 600, 1, MAXIMUM_TICKS, "Ticks an empty tank takes to refill in good air (30 seconds).");
-            rebreatherFilterMultiplier = builder.defineDouble("rebreatherFilterMultiplier", 2.0, 1.0, 100.0, "Filters last this many times longer in a Rebreather.");
             rebreatherTankMultiplier = builder.defineDouble("rebreatherTankMultiplier", 2.0, 1.0, 100.0, "Air Tanks last this many times longer with a Rebreather.");
             compressorRefillTicks = builder.defineInteger("compressorRefillTicks", 100, 1, MAXIMUM_TICKS, "Ticks the Air Compressor takes to fill a tank (5 seconds).");
         }

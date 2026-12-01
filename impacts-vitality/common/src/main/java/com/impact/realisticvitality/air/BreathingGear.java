@@ -1,6 +1,7 @@
 package com.impact.realisticvitality.air;
 
 import com.impact.lib.backslot.BackSlot;
+import com.impact.lib.item.ImpactsItems;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.advancement.VitalityAchievements;
@@ -35,9 +36,10 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * What breathing gear does: masks against smoke (a damp Cloth Mask halves it, a filtered Respirator or Rebreather stops it,
- * the Netherite Rebreather always), Air Tanks against thin air (with a Respirator on), and the Air Bladder and Bottled Air
- * for a few bubbles back. Tanks and filters change once a second, so their items aren't re-sent every tick.
+ * What breathing gear does: masks against smoke (a damp Cloth Mask halves it, a filtered Respirator stops it, a Rebreather
+ * stops it while wearing its own durability), Air Tanks against thin air (with a Respirator or Rebreather on), and the Air
+ * Bladder and Bottled Air for air back. Tanks, filters and rebreathers change once a second, so their items aren't re-sent
+ * every tick.
  */
 public final class BreathingGear {
     private static final double DRAGONS_BREATH_REACH_BLOCKS = 2.0;
@@ -56,10 +58,15 @@ public final class BreathingGear {
         return Headwear.find(player, stack -> stack.getItem() instanceof BreathingMaskItem);
     }
 
-    /** Smoke counts as good air: a Netherite Rebreather, or a Respirator or Rebreather with a working filter. */
+    /** Smoke counts as good air: a Respirator with a working filter, or a Rebreather with durability left to scrub with. */
     public static boolean blocksSmoke(Player player) {
         ItemStack head = wornMaskStack(player).orElse(ItemStack.EMPTY);
-        return wornMask(player).filter(mask -> mask.blocksSmokeAlways || mask.takesFilter && MaskFilters.hasWorkingFilter(head)).isPresent();
+        return wornMask(player).filter(mask -> mask.takesFilter && MaskFilters.hasWorkingFilter(head) || mask.isRebreather && canScrub(head)).isPresent();
+    }
+
+    /** A Rebreather scrubs while it has more than its last point of durability (it stops there instead of breaking). */
+    public static boolean canScrub(ItemStack rebreather) {
+        return rebreather.getDamageValue() < rebreather.getMaxDamage() - 1;
     }
 
     public static boolean isDampMaskWorn(Player player) {
@@ -94,8 +101,10 @@ public final class BreathingGear {
         Optional<BreathingMask> mask = wornMask(player);
         ItemStack head = wornMaskStack(player).orElse(ItemStack.EMPTY);
         mask.filter(worn -> worn == BreathingMask.CLOTH_MASK).ifPresent(worn -> dryMask(player, head));
+        mask.filter(worn -> worn.isRebreather).ifPresent(worn -> handBackOldFilter(player, head));
         if (quality.isSmoke && isDrainingWithoutGear) {
             mask.filter(worn -> worn.takesFilter).ifPresent(worn -> wearFilter(player, head, worn));
+            mask.filter(worn -> worn.isRebreather).ifPresent(worn -> wearRebreather(player, head, worn));
             if (mask.filter(worn -> worn.takesFilter).isPresent() && MaskFilters.hasWorkingFilter(head)) {
                 VitalityAchievements.gearUsed(player, "filtered_mask");
             }
@@ -165,10 +174,31 @@ public final class BreathingGear {
     }
 
     // A Rebreather wears its filter only every other second, so it lasts twice as long.
+    // One point of durability per second of smoke, down to the last point.
+    private static void wearRebreather(ServerPlayer player, ItemStack head, BreathingMask mask) {
+        if (!canScrub(head)) {
+            return;
+        }
+        head.setDamageValue(head.getDamageValue() + 1);
+        if (!canScrub(head)) {
+            player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.8F, 1.0F);
+            logGear(player, "rebreather worn out", "mask", mask.itemPath);
+        }
+    }
+
+    // Rebreathers used to take filters: one still inside comes back to the player.
+    private static void handBackOldFilter(ServerPlayer player, ItemStack head) {
+        ItemStack oldFilter = MaskFilters.filterIn(head);
+        if (oldFilter.isEmpty()) {
+            return;
+        }
+        MaskFilters.setFilter(head, ItemStack.EMPTY);
+        ImpactsItems.giveOrDrop(player, oldFilter);
+    }
+
     private static void wearFilter(ServerPlayer player, ItemStack head, BreathingMask mask) {
         ItemStack filter = MaskFilters.filterIn(head);
-        int everySeconds = (int) Math.round(mask.filterLifeMultiplier());
-        if (filter.isEmpty() || player.tickCount / TICKS_PER_SECOND % everySeconds != 0) {
+        if (filter.isEmpty()) {
             return;
         }
         filter.setDamageValue(filter.getDamageValue() + 1);

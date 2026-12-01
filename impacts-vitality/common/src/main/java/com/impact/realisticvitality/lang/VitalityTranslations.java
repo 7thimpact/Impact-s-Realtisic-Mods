@@ -103,8 +103,9 @@ public final class VitalityTranslations {
     public static final String MASK_DAMP = "tooltip.impactsvitality.mask.damp";
     public static final String MASK_DRY = "tooltip.impactsvitality.mask.dry";
     public static final String MASK_FILTER = "tooltip.impactsvitality.mask.filter";
+    public static final String MASK_SCRUBS = "tooltip.impactsvitality.mask.scrubs";
+    public static final String MASK_DIRTY = "tooltip.impactsvitality.mask.dirty";
     public static final String MASK_NO_FILTER = "tooltip.impactsvitality.mask.no_filter";
-    public static final String MASK_NEVER_SMOKE = "tooltip.impactsvitality.mask.never_smoke";
     public static final String TANK_AIR = "tooltip.impactsvitality.tank.air";
     public static final String TANK_NEEDS_RESPIRATOR = "tooltip.impactsvitality.tank.needs_respirator";
     public static final String LOOSE_AIR_TANK_HINT = "tooltip.impactsvitality.loose_air_tank";
@@ -262,8 +263,9 @@ public final class VitalityTranslations {
         english.put(MASK_DAMP, "Damp: halves smoke for %s more seconds");
         english.put(MASK_DRY, "Dry: use it on water to dampen it");
         english.put(MASK_FILTER, "Charcoal Filter: %s seconds of smoke left");
+        english.put(MASK_SCRUBS, "Scrubs smoke itself, wearing as it does");
+        english.put(MASK_DIRTY, "Dirty: blocks less smoke. Dampen it with Decent water or better to clean it");
         english.put(MASK_NO_FILTER, "No filter: put a Charcoal Filter in it in a crafting grid");
-        english.put(MASK_NEVER_SMOKE, "Smoke never affects you");
         english.put(TANK_AIR, "Air: %s of %s seconds");
         english.put(TANK_NEEDS_RESPIRATOR, "Supplies thin air while you wear a Respirator or Rebreather");
         english.put(LOOSE_AIR_TANK_HINT, "Hold it and hammer it with a pebble or Iron Hammer in the other hand");
