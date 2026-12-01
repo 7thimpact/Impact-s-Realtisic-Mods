@@ -1,6 +1,7 @@
 package com.impact.realisticcrafting.client;
 
 import com.impact.lib.ResourceIds;
+import com.impact.lib.client.ExpandableTooltip;
 import com.impact.realisticcrafting.CraftingMod;
 import com.impact.realisticcrafting.config.CraftingClientConfig;
 import com.impact.realisticcrafting.item.LooseItem;
@@ -9,7 +10,6 @@ import com.impact.realisticcrafting.item.ToolKind;
 import com.impact.realisticcrafting.item.ToolMaterial;
 import com.impact.realisticcrafting.lang.CraftingHints;
 import com.impact.realisticcrafting.registry.CraftingItems;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -18,7 +18,10 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import java.util.Optional;
 
-/** Adds each Crafting item's next step and its parent part to its tooltip, behind the client config's {@code nextStepHints}. */
+/**
+ * Adds each Crafting item's next step and its parent part to its tooltip behind Lib's "[Hold SHIFT]", like SRF's
+ * tooltips, while the client config's {@code nextStepHints} is on.
+ */
 public final class CraftingTooltips {
     private static final String WOODEN_TOOL_HEAD = "wooden_tool_head";
     private static final String STONE_TOOL_HEAD = "stone_tool_head";
@@ -33,11 +36,10 @@ public final class CraftingTooltips {
         if (stack.isEmpty() || !CraftingClientConfig.get().areNextStepHintsOn.get()) {
             return;
         }
-        hintNameOf(stack.getItem()).ifPresent(hintName -> {
-            tooltip.add(Component.translatable(CraftingHints.NEXT_KEY, Component.translatable(CraftingHints.nextKey(hintName))).withStyle(ChatFormatting.GRAY));
-            tooltip.add(Component.translatable(CraftingHints.MADE_FROM_KEY, Component.translatable(CraftingHints.madeFromKey(hintName)))
-                    .withStyle(ChatFormatting.DARK_GRAY));
-        });
+        hintNameOf(stack.getItem()).ifPresent(hintName -> ExpandableTooltip.create()
+                .section(Component.translatable(CraftingHints.NEXT_TITLE_KEY), Component.translatable(CraftingHints.nextKey(hintName)))
+                .section(Component.translatable(CraftingHints.MADE_FROM_TITLE_KEY), Component.translatable(CraftingHints.madeFromKey(hintName)))
+                .appendTo(tooltip));
     }
 
     /** The item's hint, if it has one. Loose items explain hammering themselves, and other mods' items get none. */

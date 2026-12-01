@@ -220,8 +220,8 @@ The user's second playtest. One milestone per line, in this order; each ships wi
 - [x] Inventory: pack weight; packs past the Frame Pack slow the player (the Frame Pack and Ender Pack don't), heavier for more space
 - [x] Inventory: encumbrance from everything carried (Project Zomboid-like, highly configurable); item weights derived from their recipes (3 iron ingots weigh what a bucket does), raw items by default and config overrides per item
 - [x] Inventory: pack enchantments Floating Bag I–V (a dropped bag floats for 20 s at III+), Pull Ups I–V (slower falls, less fall damage; more at III+ unless sneaking), Feathering I–II; Floating Bag and Pull Ups exclude each other; Feathering II with either one at V removes all pack weight and encumbrance
-- [ ] Crafting: unhammered tools break apart when used, dropping their ingredients in front of the player
-- [ ] Crafting: tooltips like SRF's, with a "Hold SHIFT" line and the full text while Shift is held
+- [x] Crafting: unhammered tools break apart when used, dropping their ingredients in front of the player
+- [x] Crafting: tooltips like SRF's, with a "Hold SHIFT" line and the full text while Shift is held
 - [x] Vitality: water grades Filthy, Dirty, Unclean, Decent, Clean, Pure (Filthy/Dirty from water next to natural blocks, need filtering, can make the player throw up; rain is Decent; Clean and Pure are safe)
 - [x] Vitality: Cold and Frozen as marks on any bottle instead of separate items; cold and frozen bottles carried outside packs cool the player
 - [x] Vitality: temperature-lining table for armor; dedicated cold-weather and hot-weather armor sets
@@ -233,7 +233,7 @@ The user's second playtest. One milestone per line, in this order; each ships wi
 - [x] Vitality water: Cloth Mask dampened from an off-hand bottle of Decent water or better (worse makes a dirty mask); a boiling cauldron gives one bottle of purified water, then drains without giving water; tooltips for the Water Filter and Copper Still; furnaces and other hot blocks warm a player standing next to them
 - [x] Temperatures on items (water and food alike): an off-hand Thermometer shows the main-hand item's temperature; Hot Pebbles don't burn in the main hand and cool into their surroundings (faster in the cold) instead of on a timer
 - [x] Food tooltips: preparation hints on vanilla foods (wheat...), no "raw" warnings; boiling shows a small copy of the item floating in the vessel; the grinder bowl looks filled with what's in it, and the bowl and stick explain grinding
-- [ ] Immersion: the Straw Hat model stands out from the head; Crafting's results shown properly instead of as tiny icons; no "Recipe by ..." lines
+- [x] Immersion: the Straw Hat model stands out from the head; Crafting's results shown properly instead of as tiny icons; no "Recipe by ..." lines
 - [x] Compat: with Cold Sweat, Vitality leaves temperature to it; with Thirst Was Taken (1 or 2), Vitality leaves thirst (and thin air) to it
 
 ## Later (noted by the user, Nov 2026)

@@ -1,12 +1,15 @@
 package com.impact.realisticcrafting.item;
 
+import com.impact.lib.client.ExpandableTooltip;
 import com.impact.lib.hold.HoldToUse;
 import com.impact.realisticcrafting.CraftingMod;
 import com.impact.realisticcrafting.config.CraftingClientConfig;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -25,7 +28,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
 /**
- * An unfinished item: stacks to 1, mines and hits like an empty hand, and can't be enchanted or repaired. With a hammer
+ * An unfinished item: stacks to 1, mines and hits like an empty hand, and can't be enchanted or repaired. A loose tool
+ * used to mine or hit falls apart into its ingredients ({@link LooseToolBreaking}). With a hammer
  * in the off hand, holding right-click hammers it into its result (Crafting's hammering recipes). Every 10 ticks the
  * off hand swings with a knock and a few chips fly.
  */
@@ -38,19 +42,46 @@ public class LooseItem extends Item {
     private static final double HANDS_REACH = 0.5;
     private static final double HANDS_BELOW_EYES = 0.4;
 
+    public static final String UNFINISHED_KEY = "tooltip." + CraftingMod.MOD_ID + ".unfinished";
+    public static final String FINISHING_TITLE_KEY = "tooltip." + CraftingMod.MOD_ID + ".finishing";
+
     private final HammerKnock knock;
     private final String hintKey;
+    private final boolean breaksApartWhenUsed;
 
-    /** A loose tool: hammered to seat its head. */
+    /** A loose tool: hammered to seat its head. Used to mine or hit before then, it falls apart. */
     public LooseItem(HammerKnock knock) {
-        this(knock, HAMMER_HINT_KEY);
+        this(knock, HAMMER_HINT_KEY, true);
     }
 
     /** A loose item with its own finishing step, named by its tooltip. */
     public LooseItem(HammerKnock knock, String hintKey) {
+        this(knock, hintKey, false);
+    }
+
+    private LooseItem(HammerKnock knock, String hintKey, boolean breaksApartWhenUsed) {
         super(new Item.Properties().stacksTo(1));
         this.knock = knock;
         this.hintKey = hintKey;
+        this.breaksApartWhenUsed = breaksApartWhenUsed;
+    }
+
+    @Override
+    public boolean mineBlock(ItemStack loose, Level level, BlockState state, BlockPos position, LivingEntity miner) {
+        breakApartIfTool(loose, miner);
+        return true;
+    }
+
+    @Override
+    public boolean hurtEnemy(ItemStack loose, LivingEntity target, LivingEntity attacker) {
+        breakApartIfTool(loose, attacker);
+        return true;
+    }
+
+    private void breakApartIfTool(ItemStack loose, LivingEntity user) {
+        if (breaksApartWhenUsed && user instanceof ServerPlayer player && !player.getAbilities().instabuild) {
+            LooseToolBreaking.breakApart(player, loose);
+        }
     }
 
     @Override
@@ -96,8 +127,12 @@ public class LooseItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack loose, Level level, List<Component> tooltip, TooltipFlag flag) {
-        if (level != null && level.isClientSide() && CraftingClientConfig.get().areNextStepHintsOn.get()) {
-            tooltip.add(Component.translatable(hintKey).withStyle(ChatFormatting.GRAY));
+        if (level == null || !level.isClientSide()) {
+            return;
+        }
+        tooltip.add(Component.translatable(UNFINISHED_KEY).withStyle(ChatFormatting.GOLD));
+        if (CraftingClientConfig.get().areNextStepHintsOn.get()) {
+            ExpandableTooltip.create().section(Component.translatable(FINISHING_TITLE_KEY), Component.translatable(hintKey)).appendTo(tooltip);
         }
     }
 

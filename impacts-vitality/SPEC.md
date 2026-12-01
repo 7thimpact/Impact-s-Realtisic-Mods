@@ -482,3 +482,4 @@ Changes made during implementation, following the handoff rule "follow the API a
     - No Impact warnings or errors were logged.
   - Whether a water grade should map onto Thirst Was Taken's purity was left optional by the user, and isn't done.
   - `VitalityHandoverGameTests` checks the switches.
+- **Straw Hat brim (second playtest, Dec 2026):** a wide flat brim (16 by 1 by 16 pixels, 4 pixels past the head on every side, at the hat band) is drawn around the head of a player wearing the Straw Hat in the helmet slot or Curios's head slot. It's a player render layer (`client/StrawHatBrim`, texture `textures/entity/straw_hat_brim.png`), and the hat's own armor layer is its crown. Mobs and armor stands wearing it show only the crown.

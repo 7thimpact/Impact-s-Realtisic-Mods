@@ -814,3 +814,16 @@ Changes made during implementation, following the handoff rule "follow the API a
 - **JEI at the Makeshift Tables (QoL, Nov 2026):** JEI's + button fills a Makeshift Table's grid from the Crafting page and from Lib's Tool Crafting page (the table's menu is its own menu type, so JEI's vanilla handler didn't cover it), and both Makeshift Tables are JEI catalysts for crafting and tool crafting, so pressing U on a table lists what it makes. Checked in a client: the + button moved an oak log into a Makeshift Table's grid and its craft started.
 - **Uses left on the table's screen (QoL, Nov 2026):** a Makeshift Table's screen says how many crafts the table has left, under the output slot ("128 uses left"), in red once it's falling apart (below `tables.fallingApartBelow`). The number is a data slot on `TieredCraftingMenu`, read from the placed table on the server and synced, so it follows each craft taken. Checked in `eachCraftTakenWearsTheTable`.
 - **Salty's Realistic Forging is required (decided by the user, Nov 2026).** It was optional. `mods.toml` lists it as mandatory. SRF isn't on a Maven repository, so the build takes it from `libs/` (git-ignored, `mod_requires_srf=true`): building works without the jar, and Crafting's runs stop with a message until it's there. Every setup with Crafting loads SRF.
+- **Second playtest (Dec 2026):**
+  - **Loose tools fall apart:** a loose (unhammered) tool used to mine or hit breaks apart (`LooseToolBreaking`). It's gone, and the ingredients of the grid recipe that makes it drop in front of the player with a break sound: one item per filled slot, and a tag ingredient gives back its first item.
+    - The recipe is looked up by result, Crafting's own first. Without one (a data pack removed it) the tool stays whole, so nothing is lost.
+    - Creative players don't break them.
+    - The unfinished iron goods (cauldron, door, minecart and the rest) aren't tools and never break apart.
+  - **Tooltips like SRF's:**
+    - A loose item's tooltip now says "Unfinished". How to finish it, the next step and the "made from" part are behind Lib's "[Hold SHIFT]" (`ExpandableTooltip`), still under the client setting `nextStepHints`.
+    - The Molten Bucket Mold says "Hot!", with the cooling how-to behind Shift.
+  - **Timed crafts:** the output slot shows the result at full size, faded above a line that sweeps up as the craft runs, and solid when it's done. This is Lib's `CraftingProgressRenderer.renderFadedOutput`, which used to fade the whole slot. Crafts as short as planks finish too quickly to see the sweep.
+  - **No "Recipe by ..." in JEI:**
+    - JEI credits a recipe to its mod when the recipe's namespace differs from both its category's and its output's. That was every Crafting recipe for a vanilla item.
+    - Lib's client-only mixin into JEI (`JeiRecipeCreditMixin`, `@Pseudo`, in the non-required `impactslib.forge.mixins.json`) leaves the line out for Impact recipes. Checked in a client: the Tool Crafting category's stick recipes show no credit.
+    - The plan's other route, moving Crafting's replacement recipes to vanilla IDs, was dropped. Crafting's achievement counting, per-mod craft-time multipliers, `timing.recipeOverrides` keys and Lib's per-namespace tool-crafting overrides (the saw's doubled yields) all key on `impactscrafting:` recipe IDs.

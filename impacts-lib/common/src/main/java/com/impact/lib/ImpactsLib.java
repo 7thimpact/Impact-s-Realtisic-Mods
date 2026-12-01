@@ -50,6 +50,11 @@ public final class ImpactsLib {
         return Set.copyOf(REGISTERED_IMPACT_MODS);
     }
 
+    /** Whether the namespace is Lib's or a registered Impact mod's (recipe IDs, item IDs). */
+    public static boolean isImpactNamespace(String namespace) {
+        return MOD_ID.equals(namespace) || REGISTERED_IMPACT_MODS.contains(namespace);
+    }
+
     /** Runs the listener once every mod has finished common setup, with the registered Impact mods. */
     public static void onModsReady(Consumer<Set<String>> listener) {
         MODS_READY_LISTENERS.add(listener);

@@ -1,5 +1,6 @@
 package com.impact.realisticcrafting.item;
 
+import com.impact.lib.client.ExpandableTooltip;
 import com.impact.lib.item.ImpactsItems;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticcrafting.CraftingMod;
@@ -37,6 +38,8 @@ import java.util.Optional;
  */
 public final class MoltenBucketMoldItem extends Item {
     public static final String HOT_HINT_KEY = "tooltip." + CraftingMod.MOD_ID + ".molten_bucket_mold";
+    public static final String HOT_KEY = "tooltip." + CraftingMod.MOD_ID + ".molten_bucket_mold.hot";
+    public static final String COOLING_TITLE_KEY = "tooltip." + CraftingMod.MOD_ID + ".molten_bucket_mold.cooling";
     private static final ImpactsLog LOG = ImpactsLog.of(CraftingMod.MOD_ID);
     private static final int STEAM_PARTICLES = 12;
     private static final double STEAM_SPREAD = 0.3;
@@ -71,7 +74,10 @@ public final class MoltenBucketMoldItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack molten, Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable(HOT_HINT_KEY).withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatable(HOT_KEY).withStyle(ChatFormatting.GOLD));
+        if (level != null && level.isClientSide()) {
+            ExpandableTooltip.create().section(Component.translatable(COOLING_TITLE_KEY), Component.translatable(HOT_HINT_KEY)).appendTo(tooltip);
+        }
     }
 
     // The water block or water cauldron looked at, or the block the player stands in when that's water.
