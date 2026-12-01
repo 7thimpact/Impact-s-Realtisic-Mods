@@ -21,10 +21,10 @@ final class VitalityBlockTags extends BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider lookup) {
-        tag(BlockTags.MINEABLE_WITH_AXE).add(VitalityBlocks.rainBarrel(), VitalityBlocks.waterFilter(), VitalityBlocks.sewingTable());
-        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(VitalityBlocks.copperStill(), VitalityBlocks.airCompressor());
+        tag(BlockTags.MINEABLE_WITH_AXE).add(VitalityBlocks.rainBarrel());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(VitalityBlocks.airCompressor());
         // Copper, like vanilla's copper blocks: a wooden pickaxe breaks them without a drop.
-        tag(BlockTags.NEEDS_STONE_TOOL).add(VitalityBlocks.copperStill(), VitalityBlocks.airCompressor());
+        tag(BlockTags.NEEDS_STONE_TOOL).add(VitalityBlocks.airCompressor());
         // Lib's tag holds fire, campfires, magma and lava; Vitality's heat table also warms you by lit furnaces and lava cauldrons.
         tag(HeatSources.HEAT_SOURCES).add(Blocks.FURNACE, Blocks.SMOKER, Blocks.BLAST_FURNACE, Blocks.LAVA_CAULDRON);
         // Ground that puts soot in water touching it: dirt of every kind, sand, gravel, clay, mud and soul soil.

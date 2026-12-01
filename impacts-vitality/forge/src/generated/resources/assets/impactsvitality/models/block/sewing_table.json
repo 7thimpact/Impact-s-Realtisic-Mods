@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "bottom": "impactsvitality:block/sewing_table_bottom",
-    "side": "impactsvitality:block/sewing_table_side",
-    "top": "impactsvitality:block/sewing_table_top"
-  }
-}

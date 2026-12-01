@@ -2,12 +2,9 @@ package com.impact.realisticvitality.thirst;
 
 import com.impact.realisticvitality.config.VitalityGear;
 
-/** The five stages of drink containers. Each remembers its water's purity and how many drinks are left. */
+/** Vitality's drink containers, beyond Thirst Was Taken 2's. Each remembers its water's grade and how many drinks are left. */
 public enum WaterContainer {
     WOODEN_CUP(VitalityGear.WOODEN_CUP, 1, false, false, false),
-    WATERSKIN(VitalityGear.WATERSKIN, 3, false, false, false),
-    CANTEEN(VitalityGear.CANTEEN, 5, false, false, false),
-    INSULATED_FLASK(VitalityGear.INSULATED_FLASK, 8, true, false, false),
     TIDEBOUND_CANTEEN(VitalityGear.TIDEBOUND_CANTEEN, 8, false, true, false),
     HYDRATION_PACK(VitalityGear.HYDRATION_PACK, 24, false, false, true);
 

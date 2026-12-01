@@ -8,7 +8,6 @@ import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.config.VitalityServerConfig;
 import com.impact.realisticvitality.debug.VitalityLogCategories;
 import com.impact.realisticvitality.player.LookTarget;
-import com.impact.realisticvitality.player.VitalityState;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -30,8 +29,8 @@ import java.util.Optional;
 /**
  * Drinking from Impact's Realistic Crafting's Water-filled Wooden Bucket. Crafting owns the item and pours it on blocks;
  * Vitality takes the clicks at the air (Lib's shared interactions): hold use to drink, sneak-use to pour it over
- * yourself. A full bucket holds {@code thirst.woodenBucketDrinks} drinks, counted in {@code impactsvitality:drinks},
- * with the purity Vitality stamps when Lib's water-filled event says the bucket filled. Drinking costs no bucket uses.
+ * yourself. A full bucket holds {@code containers.woodenBucketDrinks} drinks, counted in {@code impactsvitality:drinks},
+ * with the grade Vitality stamps when Lib's water-filled event says the bucket filled. Drinking costs no bucket uses.
  * Once it's empty it becomes Crafting's empty Wooden Bucket, keeping only its uses. The items are found by registry ID.
  */
 public final class WoodenBuckets {
@@ -54,7 +53,7 @@ public final class WoodenBuckets {
     public static int drinksLeft(ItemStack bucket) {
         CompoundTag tag = bucket.getTag();
         boolean isStamped = tag != null && tag.contains(DRINKS_KEY);
-        return isStamped ? tag.getInt(DRINKS_KEY) : VitalityServerConfig.get().thirst.woodenBucketDrinks.get();
+        return isStamped ? tag.getInt(DRINKS_KEY) : VitalityServerConfig.get().containers.woodenBucketDrinks.get();
     }
 
     /** The water's purity; a bucket Vitality never stamped holds unclean water. */
@@ -76,7 +75,7 @@ public final class WoodenBuckets {
                 : WaterSources.isSalty(event.level().getBiome(event.position())) ? WaterPurity.SALT : WaterPurity.UNCLEAN;
         CompoundTag tag = event.filledStack().getOrCreateTag();
         tag.putString(PURITY_KEY, purity.serializedName);
-        tag.putInt(DRINKS_KEY, VitalityServerConfig.get().thirst.woodenBucketDrinks.get());
+        tag.putInt(DRINKS_KEY, VitalityServerConfig.get().containers.woodenBucketDrinks.get());
         LOG.debug(VitalityLogCategories.PURITY, "wooden bucket stamped", "player", event.player().getScoreboardName(),
                 "purity", purity.serializedName, "boiled", event.boiled(), "pos", event.position().toShortString());
     }
@@ -100,18 +99,19 @@ public final class WoodenBuckets {
             player.setItemInHand(hand, poured);
             return InteractionResult.sidedSuccess(level.isClientSide());
         }
-        if (!ThirstDrain.isOn() || drinksLeft(held) <= 0) {
+        if (drinksLeft(held) <= 0) {
             return InteractionResult.PASS;
         }
         player.startUsingItem(hand);
         return InteractionResult.CONSUME;
     }
 
-    /** One drink taken after drinking finishes (thirst comes through Vitality's finished-using hook, as for every drink). */
+    /** One drink after drinking finishes: Thirst Was Taken 2's thirst for the water's grade, then one drink less. */
     public static ItemStack finishDrink(ItemStack bucket, Player player) {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return bucket;
         }
+        Drinking.drinkWater(serverPlayer, purity(bucket), WATER_BUCKET.toString());
         int drinksLeft = drinksLeft(bucket) - 1;
         serverPlayer.awardStat(Stats.ITEM_USED.get(bucket.getItem()));
         LOG.debug(VitalityLogCategories.DRINK, "wooden bucket drink", "player", serverPlayer.getScoreboardName(),
@@ -123,13 +123,13 @@ public final class WoodenBuckets {
         return bucket;
     }
 
-    /** Sneak-use at the air: the whole bucket over yourself, to cool off. It comes back empty. */
+    /** Sneak-use at the air: the whole bucket over yourself, putting out fire. It comes back empty. */
     public static ItemStack pourOverSelf(Level level, Player player, ItemStack bucket) {
         level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.0F, 1.0F);
         if (!(level instanceof ServerLevel serverLevel)) {
             return bucket;
         }
-        VitalityState.of(player).temperature.setWetTicks(VitalityServerConfig.get().temperature.wetTicks.get());
+        player.clearFire();
         serverLevel.sendParticles(ParticleTypes.SPLASH, player.getX(), player.getEyeY(), player.getZ(), POUR_SPLASH_PARTICLES, 0.4, 0.4, 0.4, 0.1);
         LOG.debug(VitalityLogCategories.DRINK, "poured over self", "player", player.getScoreboardName(), "item", WATER_BUCKET);
         return emptied(bucket);

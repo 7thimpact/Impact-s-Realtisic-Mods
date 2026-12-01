@@ -2,6 +2,7 @@ package com.impact.realisticvitality.forge.gametest;
 
 import com.impact.lib.gametest.RecipeCoverage;
 import com.impact.realisticvitality.VitalityMod;
+import com.impact.realisticvitality.item.RetiredItems;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -9,6 +10,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -19,14 +21,20 @@ import java.util.Set;
 @PrefixGameTestTemplate(false)
 public final class VitalityRecipeCoverageGameTests {
     /**
-     * Items made in the world instead of by a recipe: bottles filled at water (filthy, dirty, unclean, salt), from a Rain
-     * Barrel (decent) or a Copper Still (pure), or from the air; the Loose Air Tank, which only exists to be hammered with
-     * Impact's Realistic Crafting (its recipe needs Crafting's parts); and the old Cold Water bottle, no longer made.
+     * Items made in the world instead of by a recipe: Bottled Air, bottled from the air; the Loose Air Tank, which only
+     * exists to be hammered with Impact's Realistic Crafting (its recipe needs Crafting's parts); and every retired item,
+     * no longer made.
      */
-    private static final Set<String> HAND_MADE = Set.of("filthy_water", "dirty_water", "unclean_water", "decent_water", "salt_water", "purified_water",
-            "cold_water", "bottled_air", "loose_air_tank");
+    private static final Set<String> HAND_MADE = handMade();
 
     private VitalityRecipeCoverageGameTests() {
+    }
+
+    private static Set<String> handMade() {
+        Set<String> paths = new HashSet<>(RetiredItems.all().keySet());
+        paths.add("bottled_air");
+        paths.add("loose_air_tank");
+        return Set.copyOf(paths);
     }
 
     @GameTest(templateNamespace = VitalitySkeletonGameTests.LIB_NAMESPACE, template = VitalitySkeletonGameTests.EMPTY_TEMPLATE)

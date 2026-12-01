@@ -1,27 +1,11 @@
 {
   "parent": "impactsvitality:stay_hydrated",
   "criteria": {
-    "lost_air_on_a_mountain": {
+    "breathed_from_a_tank": {
       "conditions": {
-        "cause": "thin",
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "dimension": "minecraft:overworld",
-                "position": {
-                  "y": {
-                    "min": 160.0
-                  }
-                }
-              }
-            }
-          }
-        ]
+        "gear": "air_tank"
       },
-      "trigger": "impactsvitality:air_lost"
+      "trigger": "impactsvitality:gear_used"
     }
   },
   "display": {
@@ -32,7 +16,7 @@
     "frame": "task",
     "hidden": false,
     "icon": {
-      "item": "impactsvitality:air_bladder"
+      "item": "impactsvitality:air_tank"
     },
     "show_toast": true,
     "title": {
@@ -41,7 +25,7 @@
   },
   "requirements": [
     [
-      "lost_air_on_a_mountain"
+      "breathed_from_a_tank"
     ]
   ],
   "sends_telemetry_event": false

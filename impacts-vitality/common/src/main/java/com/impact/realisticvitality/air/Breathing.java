@@ -5,8 +5,8 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * How hard a player is breathing, like hunger's exhaustion: slowly standing still, at the base rate walking, twice as
- * fast sprinting or swimming ({@code air.idleBreathing}, {@code walkingBreathing}, {@code hardBreathing}). Air runs out
- * underwater and in bad air at this rate, and Air Tanks empty at it.
+ * fast sprinting or swimming ({@code breathing.idleBreathing}, {@code walkingBreathing}, {@code hardBreathing}). Air
+ * Tanks empty at this rate.
  */
 public final class Breathing {
     private static final double MOVING_SQUARED = 0.0001;
@@ -15,7 +15,7 @@ public final class Breathing {
     }
 
     public static double rate(Player player) {
-        VitalityServerConfig.AirSettings settings = VitalityServerConfig.get().air;
+        VitalityServerConfig.BreathingSettings settings = VitalityServerConfig.get().breathing;
         if (player.isSprinting() || player.isSwimming()) {
             return settings.hardBreathing.get();
         }

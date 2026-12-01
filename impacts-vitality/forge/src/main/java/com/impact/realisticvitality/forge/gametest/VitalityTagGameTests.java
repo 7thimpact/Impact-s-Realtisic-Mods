@@ -4,6 +4,7 @@ import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.air.BreathingMask;
 import com.impact.realisticvitality.registry.VitalityBlocks;
 import com.impact.realisticvitality.registry.VitalityItems;
+import com.impact.realisticvitality.registry.VitalityTags;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.tags.ItemTags;
@@ -23,14 +24,26 @@ public final class VitalityTagGameTests {
     }
 
     @GameTest(templateNamespace = VitalitySkeletonGameTests.LIB_NAMESPACE, template = VitalitySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void headwearIsHelmetsAndCopperNeedsStone(GameTestHelper helper) {
+    public static void headwearIsHelmetsAndTheCompressorNeedsStone(GameTestHelper helper) {
         for (Item headwear : VitalityItems.headwear()) {
             helper.assertTrue(new ItemStack(headwear).is(Tags.Items.ARMORS_HELMETS), headwear + " is in forge:armors/helmets");
         }
         helper.assertTrue(new ItemStack(VitalityItems.mask(BreathingMask.CLOTH_MASK)).is(ItemTags.DAMPENS_VIBRATIONS), "The wool Cloth Mask muffles vibrations");
-        for (BlockState copper : new BlockState[] {VitalityBlocks.copperStill().defaultBlockState(), VitalityBlocks.airCompressor().defaultBlockState()}) {
-            helper.assertFalse(new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(copper), copper.getBlock() + " drops nothing to a wooden pickaxe");
-            helper.assertTrue(new ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(copper), copper.getBlock() + " drops to a stone pickaxe");
+        BlockState compressor = VitalityBlocks.airCompressor().defaultBlockState();
+        helper.assertFalse(new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(compressor), "The Air Compressor drops nothing to a wooden pickaxe");
+        helper.assertTrue(new ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(compressor), "It drops to a stone pickaxe");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = VitalitySkeletonGameTests.LIB_NAMESPACE, template = VitalitySkeletonGameTests.EMPTY_TEMPLATE)
+    public static void masksAreThinAirBreathingEquipment(GameTestHelper helper) {
+        ItemStack clothMask = new ItemStack(VitalityItems.mask(BreathingMask.CLOTH_MASK));
+        helper.assertTrue(clothMask.is(VitalityTags.BREATHING_EQUIPMENT), "The Cloth Mask is Thin Air breathing equipment");
+        helper.assertFalse(clothMask.is(VitalityTags.HEAVY_BREATHING_EQUIPMENT), "but not heavy");
+        for (BreathingMask rebreather : new BreathingMask[] {BreathingMask.REBREATHER, BreathingMask.NETHERITE_REBREATHER}) {
+            ItemStack worn = new ItemStack(VitalityItems.mask(rebreather));
+            helper.assertTrue(worn.is(VitalityTags.BREATHING_EQUIPMENT) && worn.is(VitalityTags.HEAVY_BREATHING_EQUIPMENT),
+                    rebreather.itemPath + " is breathing and heavy breathing equipment");
         }
         helper.succeed();
     }

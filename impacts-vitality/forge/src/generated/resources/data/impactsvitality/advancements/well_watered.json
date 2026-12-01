@@ -14,7 +14,7 @@
     "frame": "challenge",
     "hidden": false,
     "icon": {
-      "item": "impactsvitality:hydration_pack"
+      "item": "minecraft:water_bucket"
     },
     "show_toast": true,
     "title": {

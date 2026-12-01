@@ -1,24 +1,24 @@
 package com.impact.realisticvitality.player;
 
-import com.impact.realisticvitality.air.AirTicks;
-import com.impact.realisticvitality.temperature.TemperatureTicks;
-import com.impact.realisticvitality.thirst.ThirstDrain;
+import com.impact.realisticvitality.advancement.VitalityAchievements;
+import com.impact.realisticvitality.air.TankAir;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Everything Vitality does for a player each server tick. Each need adds its step here as it arrives. Exempt players (creative, spectators) are skipped. */
+/** What Vitality does for a player each server tick: once a second, worn-gear achievements and resting tanks. Exempt players (creative, spectators) are skipped. */
 public final class VitalityPlayerTicks {
+    private static final int TICKS_PER_SECOND = 20;
+
     private VitalityPlayerTicks() {
     }
 
     public static void tick(ServerPlayer player) {
-        if (VitalityExemptions.isExempt(player)) {
-            VitalityGestures.stop(player);
+        boolean isSecond = player.level().getGameTime() % TICKS_PER_SECOND == 0;
+        if (!isSecond || VitalityExemptions.isExempt(player)) {
             return;
         }
-        ThirstDrain.tick(player);
-        TemperatureTicks.tick(player);
-        AirTicks.tick(player);
-        VitalityGestures.tick(player);
-        VitalitySync.sendIfChanged(player);
+        VitalityAchievements.onSecond(player);
+        if (!TankAir.isBreathingFromTank(player)) {
+            TankAir.restSecond(player);
+        }
     }
 }

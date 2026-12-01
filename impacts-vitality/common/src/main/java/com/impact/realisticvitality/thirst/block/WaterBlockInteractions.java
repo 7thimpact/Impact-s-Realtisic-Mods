@@ -1,12 +1,10 @@
 package com.impact.realisticvitality.thirst.block;
 
 import com.impact.realisticvitality.config.VitalityServerConfig;
-import com.impact.realisticvitality.registry.VitalityItems;
-import com.impact.realisticvitality.thirst.BottledWater;
 import com.impact.realisticvitality.thirst.ContainerContents;
-import com.impact.realisticvitality.thirst.DrinkValues;
 import com.impact.realisticvitality.thirst.WaterContainer;
 import com.impact.realisticvitality.thirst.WaterContainers;
+import com.impact.realisticvitality.thirst.WaterGrades;
 import com.impact.realisticvitality.thirst.WaterPurity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
@@ -28,8 +26,7 @@ public final class WaterBlockInteractions {
 
     /** Whether the item takes water out of a block or pours water into one: glass bottles, water bottles, water buckets and containers. */
     public static boolean isWaterHandling(ItemStack held) {
-        return held.is(Items.GLASS_BOTTLE) || held.is(Items.WATER_BUCKET) || DrinkValues.isVanillaWaterBottle(held)
-                || VitalityItems.bottledWater(held).isPresent() || WaterContainers.containerOf(held).isPresent();
+        return held.is(Items.GLASS_BOTTLE) || held.is(Items.WATER_BUCKET) || isWaterBottle(held) || WaterContainers.containerOf(held).isPresent();
     }
 
     /** Fills the held glass bottle or container from the tank. Returns the drinks taken (0 when the held item can't take any). */
@@ -39,7 +36,7 @@ public final class WaterBlockInteractions {
             return 0;
         }
         if (held.is(Items.GLASS_BOTTLE)) {
-            ItemStack bottle = VitalityItems.bottle(BottledWater.filledWith(tank.purity()));
+            ItemStack bottle = WaterGrades.bottle(tank.purity());
             player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, bottle));
             tank.take(1);
             playSound(level, position, SoundEvents.BOTTLE_FILL);
@@ -51,7 +48,7 @@ public final class WaterBlockInteractions {
         }
         ContainerContents contents = ContainerContents.read(held);
         int taken = Math.min(tank.drinks(), WaterContainers.capacity(container.get()) - contents.drinks());
-        Optional<ContainerContents> filled = contents.withWater(taken, tank.purity(), false, container.get().keepsTemperature);
+        Optional<ContainerContents> filled = contents.withWater(taken, tank.purity(), false, false);
         if (taken <= 0 || filled.isEmpty()) {
             return 0;
         }
@@ -62,7 +59,7 @@ public final class WaterBlockInteractions {
     }
 
     /**
-     * Pours the held water into the tank: a water bucket (4 drinks, unclean), a bottle of water (1 drink) or a
+     * Pours the held water into the tank: a water bucket (4 drinks, of its grade), a bottle of water (1 drink) or a
      * container's water. Returns the drinks poured (0 when there's no room or nothing to pour).
      */
     public static int pourFrom(Level level, BlockPos position, Player player, InteractionHand hand, WaterTank tank, int capacity) {
@@ -70,13 +67,12 @@ public final class WaterBlockInteractions {
         int room = capacity - tank.drinks();
         int bucketDrinks = VitalityServerConfig.get().waterBlocks.bucketDrinks.get();
         if (held.is(Items.WATER_BUCKET) && room >= bucketDrinks) {
-            tank.add(bucketDrinks, WaterPurity.UNCLEAN);
+            tank.add(bucketDrinks, WaterGrades.of(held).orElse(WaterPurity.UNCLEAN));
             replaceHeld(player, hand, held, new ItemStack(Items.BUCKET));
             playSound(level, position, SoundEvents.BUCKET_EMPTY);
             return bucketDrinks;
         }
-        Optional<WaterPurity> bottlePurity = VitalityItems.bottledWater(held).map(water -> water.purity)
-                .or(() -> DrinkValues.isVanillaWaterBottle(held) ? Optional.of(WaterPurity.UNCLEAN) : Optional.empty());
+        Optional<WaterPurity> bottlePurity = isWaterBottle(held) ? WaterGrades.of(held) : Optional.empty();
         if (bottlePurity.isPresent() && room >= 1) {
             tank.add(1, bottlePurity.get());
             replaceHeld(player, hand, held, new ItemStack(Items.GLASS_BOTTLE));
@@ -97,6 +93,10 @@ public final class WaterBlockInteractions {
         contents.minusDrinks(poured).writeTo(held);
         playSound(level, position, SoundEvents.BOTTLE_EMPTY);
         return poured;
+    }
+
+    private static boolean isWaterBottle(ItemStack stack) {
+        return stack.is(Items.POTION) && WaterGrades.of(stack).isPresent();
     }
 
     // As with a vanilla bucket or bottle: creative players keep what they hold.

@@ -1,9 +1,9 @@
 {
-  "parent": "impactsvitality:up_in_smoke",
+  "parent": "impactsvitality:breathtaking",
   "criteria": {
-    "filtered_in_the_nether": {
+    "tank_in_the_nether": {
       "conditions": {
-        "gear": "filtered_mask",
+        "gear": "air_tank",
         "player": [
           {
             "condition": "minecraft:entity_properties",
@@ -27,7 +27,7 @@
     "frame": "goal",
     "hidden": false,
     "icon": {
-      "item": "impactsvitality:respirator",
+      "item": "impactsvitality:rebreather",
       "nbt": "{Damage:0}"
     },
     "show_toast": true,
@@ -37,7 +37,7 @@
   },
   "requirements": [
     [
-      "filtered_in_the_nether"
+      "tank_in_the_nether"
     ]
   ],
   "sends_telemetry_event": false

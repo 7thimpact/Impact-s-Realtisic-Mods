@@ -1,0 +1,7 @@
+{
+  "values": {
+    "impactsvitality:wooden_cup": {"thirst": 0, "quenched": 0},
+    "impactsvitality:tidebound_canteen": {"thirst": 0, "quenched": 0},
+    "impactsvitality:hydration_pack": {"thirst": 0, "quenched": 0}
+  }
+}

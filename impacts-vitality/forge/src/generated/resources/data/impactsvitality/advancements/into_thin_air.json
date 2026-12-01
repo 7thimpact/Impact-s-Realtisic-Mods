@@ -24,10 +24,10 @@
     "description": {
       "translate": "advancements.impactsvitality.into_thin_air.description"
     },
-    "frame": "goal",
+    "frame": "challenge",
     "hidden": false,
     "icon": {
-      "item": "impactsvitality:air_tank"
+      "item": "impactsvitality:shulker_air_tank"
     },
     "show_toast": true,
     "title": {
@@ -39,5 +39,8 @@
       "tank_in_the_end"
     ]
   ],
+  "rewards": {
+    "experience": 50
+  },
   "sends_telemetry_event": false
 }

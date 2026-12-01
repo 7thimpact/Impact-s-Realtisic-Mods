@@ -24,7 +24,6 @@ public final class HydrationPacks {
         if (!isWorn || ContainerContents.read(pack).isEmpty() || player.getCooldowns().isOnCooldown(pack.getItem())) {
             return false;
         }
-        Drinking.onUseFinished(player, pack.copy());
         WaterContainers.finishDrink(player, pack);
         if (isOnBack) {
             BackSlot.set(player, pack);

@@ -1,14 +1,10 @@
 package com.impact.realisticvitality.crafting;
 
 import com.impact.lib.ResourceIds;
-import com.impact.realisticvitality.registry.VitalityItems;
 import com.impact.realisticvitality.registry.VitalityRecipeSerializers;
-import com.impact.realisticvitality.registry.VitalityTags;
-import com.impact.realisticvitality.thirst.BottledWater;
-import com.impact.realisticvitality.thirst.ColdWater;
 import com.impact.realisticvitality.thirst.ContainerContents;
-import com.impact.realisticvitality.thirst.DrinkValues;
 import com.impact.realisticvitality.thirst.WaterContainer;
+import com.impact.realisticvitality.thirst.WaterGrades;
 import com.impact.realisticvitality.thirst.WaterContainers;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
@@ -101,27 +97,18 @@ public final class ContainerFillingRecipe extends CustomRecipe {
     }
 
     private static Optional<ContainerContents> pour(ContainerContents contents, ItemStack poured, WaterContainer container) {
-        Optional<BottledWater> bottledWater = VitalityItems.bottledWater(poured);
-        if (bottledWater.isPresent()) {
-            BottledWater water = bottledWater.get();
-            return contents.withWater(1, water.purity, ColdWater.isCold(poured), container.keepsTemperature);
+        if (!isWaterBottle(poured)) {
+            return Optional.empty();
         }
-        if (DrinkValues.isVanillaWaterBottle(poured)) {
-            return contents.withWater(1, DrinkValues.purityOf(poured).orElseThrow(), false, container.keepsTemperature);
-        }
-        if (container.keepsTemperature && poured.is(VitalityTags.SOUPS)) {
-            return contents.withSoup(ResourceIds.itemId(poured.getItem()));
-        }
-        return Optional.empty();
+        return contents.withWater(1, WaterGrades.of(poured).orElseThrow(), false, false);
     }
 
     private static ItemStack emptiedVessel(ItemStack poured) {
-        if (VitalityItems.bottledWater(poured).isPresent() || DrinkValues.isVanillaWaterBottle(poured)) {
-            return new ItemStack(Items.GLASS_BOTTLE);
-        }
-        if (poured.is(VitalityTags.SOUPS)) {
-            return new ItemStack(Items.BOWL);
-        }
-        return ItemStack.EMPTY;
+        return isWaterBottle(poured) ? new ItemStack(Items.GLASS_BOTTLE) : ItemStack.EMPTY;
+    }
+
+    /** A water bottle Thirst Was Taken 2 knows the purity of. */
+    private static boolean isWaterBottle(ItemStack stack) {
+        return stack.is(Items.POTION) && WaterGrades.of(stack).isPresent();
     }
 }

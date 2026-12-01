@@ -12,7 +12,6 @@ import net.minecraft.world.level.ItemLike;
 /** The materials of the breathing masks worn on the head. Only the Rebreathers give armor. */
 public enum BreathingArmorMaterial implements ArmorMaterial {
     CLOTH("cloth_mask", 55, 0, 0.0F, 0.0F, SoundEvents.ARMOR_EQUIP_LEATHER, Items.WHITE_WOOL),
-    RESPIRATOR("respirator", 110, 0, 0.0F, 0.0F, SoundEvents.ARMOR_EQUIP_LEATHER, Items.LEATHER),
     REBREATHER("rebreather", 600, 2, 0.0F, 0.0F, SoundEvents.ARMOR_EQUIP_GOLD, Items.GOLD_INGOT),
     NETHERITE_REBREATHER("netherite_rebreather", 1800, 3, 3.0F, 0.1F, SoundEvents.ARMOR_EQUIP_NETHERITE, Items.NETHERITE_INGOT);
 

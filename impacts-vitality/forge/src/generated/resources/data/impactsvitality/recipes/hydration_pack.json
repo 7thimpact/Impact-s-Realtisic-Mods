@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "equipment",
   "conditions": [
     {
       "type": "impactsvitality:feature_enabled",
@@ -15,23 +14,22 @@
     }
   ],
   "key": {
-    "C": {
-      "item": "impactsvitality:canteen"
-    },
     "D": {
       "item": "minecraft:diamond"
     },
     "L": {
       "item": "minecraft:leather"
+    },
+    "W": {
+      "item": "thirstwastaken2:waterskin"
     }
   },
   "pattern": [
     "LLL",
-    "DCD",
+    "DWD",
     "L L"
   ],
   "result": {
     "item": "impactsvitality:hydration_pack"
-  },
-  "show_notification": true
+  }
 }

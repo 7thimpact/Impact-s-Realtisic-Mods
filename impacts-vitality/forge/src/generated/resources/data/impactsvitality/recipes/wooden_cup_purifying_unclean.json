@@ -1,12 +1,6 @@
 {
   "type": "minecraft:campfire_cooking",
   "category": "misc",
-  "conditions": [
-    {
-      "type": "impactsvitality:feature_enabled",
-      "feature": "thirst"
-    }
-  ],
   "cookingtime": 300,
   "experience": 0.1,
   "ingredient": {

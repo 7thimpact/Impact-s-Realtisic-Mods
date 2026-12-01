@@ -1,23 +1,19 @@
 package com.impact.realisticvitality.forge.gametest;
 
-import com.impact.lib.ResourceIds;
-import com.impact.lib.gametest.ConfigOverrides;
 import com.impact.lib.gametest.CraftingGrids;
 import com.impact.lib.gametest.MockPlayers;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.config.VitalityServerConfig;
-import com.impact.realisticvitality.player.ThirstState;
-import com.impact.realisticvitality.player.VitalityState;
 import com.impact.realisticvitality.registry.VitalityItems;
-import com.impact.realisticvitality.thirst.BottledWater;
-import com.impact.realisticvitality.thirst.ColdWater;
 import com.impact.realisticvitality.thirst.ContainerContents;
-import com.impact.realisticvitality.thirst.Drinking;
 import com.impact.realisticvitality.thirst.HydrationPacks;
 import com.impact.realisticvitality.thirst.WaterContainer;
 import com.impact.realisticvitality.thirst.WaterContainers;
+import com.impact.realisticvitality.thirst.WaterGrades;
 import com.impact.realisticvitality.thirst.WaterPurity;
 import com.impact.realisticvitality.thirst.WaterSources;
+import com.thirstwastaken2.api.ThirstApi;
+import com.thirstwastaken2.data.ThirstManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.cauldron.CauldronInteraction;
@@ -31,8 +27,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -45,13 +39,13 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-/** Vitality milestone 3, part 2: drink containers fill, drink, pour, mix purity down, and fill from bottles in a grid. */
+/** Vitality's drink containers fill, drink through Thirst Was Taken 2, pour, mix their grade down, and fill from bottles in a grid. */
 @GameTestHolder(VitalityMod.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class VitalityContainerGameTests {
     private static final String LIB_NAMESPACE = VitalitySkeletonGameTests.LIB_NAMESPACE;
     private static final String EMPTY_TEMPLATE = VitalitySkeletonGameTests.EMPTY_TEMPLATE;
-    private static final int HALF_THIRST = 10;
+    private static final int LOW_THIRST = 6;
     private static final float LOOKING_STRAIGHT_DOWN = 90.0F;
 
     private VitalityContainerGameTests() {
@@ -59,7 +53,7 @@ public final class VitalityContainerGameTests {
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
     public static void containersHoldTheSpecsDrinks(GameTestHelper helper) {
-        int[] expected = {1, 3, 5, 8, 8, 24};
+        int[] expected = {1, 8, 24};
         WaterContainer[] containers = WaterContainer.values();
         for (int index = 0; index < containers.length; index++) {
             helper.assertTrue(WaterContainers.capacity(containers[index]) == expected[index], containers[index].itemPath + " should hold " + expected[index]);
@@ -68,16 +62,16 @@ public final class VitalityContainerGameTests {
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void canteenFillsFromWaterWithItsPurity(GameTestHelper helper) {
+    public static void tideboundCanteenFillsFromWaterWithItsGrade(GameTestHelper helper) {
         BlockPos water = helper.absolutePos(BlockPos.ZERO);
         helper.getLevel().setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
         withPlayer(helper, player -> {
             player.moveTo(water.getX() + 0.5, water.getY() + 1.0, water.getZ() + 0.5, 0.0F, LOOKING_STRAIGHT_DOWN);
-            ItemStack canteen = new ItemStack(VitalityItems.container(WaterContainer.CANTEEN));
+            ItemStack canteen = new ItemStack(VitalityItems.container(WaterContainer.TIDEBOUND_CANTEEN));
             player.setItemInHand(InteractionHand.MAIN_HAND, canteen);
             canteen.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
             ContainerContents contents = ContainerContents.read(player.getMainHandItem());
-            helper.assertTrue(contents.drinks() == 5, "Using a canteen on water fills it to 5 drinks, got " + contents.drinks());
+            helper.assertTrue(contents.drinks() == 8, "Using a canteen on water fills it to 8 drinks, got " + contents.drinks());
             helper.assertTrue(contents.purity() == WaterSources.purityAt(helper.getLevel(), water), "The canteen takes the water's purity");
         });
         helper.getLevel().setBlockAndUpdate(water, Blocks.AIR.defaultBlockState());
@@ -93,25 +87,26 @@ public final class VitalityContainerGameTests {
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
     public static void drinkingTakesOneDrinkAtATime(GameTestHelper helper) {
-        withPlayer(helper, player -> ConfigOverrides.withValue(VitalityServerConfig.get().thirst.parchedChance, 0.0, () -> {
-            ItemStack waterskin = new ItemStack(VitalityItems.container(WaterContainer.WATERSKIN));
-            ContainerContents.water(3, WaterPurity.PURIFIED).writeTo(waterskin);
-            ThirstState thirst = VitalityState.of(player).thirst;
-            thirst.setLevel(HALF_THIRST);
-            Drinking.onUseFinished(player, waterskin.copy());
-            WaterContainers.finishDrink(player, waterskin);
-            helper.assertTrue(thirst.level() == HALF_THIRST + 6, "A drink of purified water from a waterskin gives 6 thirst");
-            helper.assertTrue(ContainerContents.read(waterskin).drinks() == 2, "One drink is gone");
-        }));
+        withPlayer(helper, player -> {
+            ItemStack canteen = new ItemStack(VitalityItems.container(WaterContainer.TIDEBOUND_CANTEEN));
+            ContainerContents.water(3, WaterPurity.PURIFIED).writeTo(canteen);
+            ThirstManager.set(player, ThirstManager.get(player).withLevels(LOW_THIRST, 0));
+            int thirstBefore = ThirstApi.thirst(player);
+            WaterContainers.finishDrink(player, canteen);
+            helper.assertTrue(ThirstApi.thirst(player) > thirstBefore, "A drink of Pure water gives Thirst Was Taken 2 thirst: "
+                    + thirstBefore + " to " + ThirstApi.thirst(player));
+            helper.assertTrue(ContainerContents.read(canteen).drinks() == 2, "One drink is gone");
+        });
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void pouringOverYourselfMakesYouWet(GameTestHelper helper) {
+    public static void pouringOverYourselfPutsOutFire(GameTestHelper helper) {
         withPlayer(helper, player -> {
-            ItemStack canteen = new ItemStack(VitalityItems.container(WaterContainer.CANTEEN));
+            ItemStack canteen = new ItemStack(VitalityItems.container(WaterContainer.TIDEBOUND_CANTEEN));
             ContainerContents.water(2, WaterPurity.UNCLEAN).writeTo(canteen);
+            player.setSecondsOnFire(5);
             WaterContainers.pourOverSelf(helper.getLevel(), player, canteen);
-            helper.assertTrue(VitalityState.of(player).temperature.isWet(), "Pouring water over yourself makes you Wet");
+            helper.assertFalse(player.isOnFire(), "Pouring water over yourself puts out fire");
             helper.assertTrue(ContainerContents.read(canteen).drinks() == 1, "Pouring uses one drink");
         });
     }
@@ -134,46 +129,15 @@ public final class VitalityContainerGameTests {
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
     public static void bottlesPourIntoContainersInAGrid(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        CraftingContainer grid = CraftingGrids.of(new ItemStack(VitalityItems.container(WaterContainer.CANTEEN)),
-                VitalityItems.bottle(BottledWater.PURIFIED), vanillaWaterBottle());
+        CraftingContainer grid = CraftingGrids.of(new ItemStack(VitalityItems.container(WaterContainer.TIDEBOUND_CANTEEN)),
+                WaterGrades.bottle(WaterPurity.PURIFIED), WaterGrades.bottle(WaterPurity.UNCLEAN));
         Optional<CraftingRecipe> recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, level);
         helper.assertTrue(recipe.isPresent(), "A canteen and two bottles should make a filling recipe");
         ContainerContents filled = ContainerContents.read(recipe.get().assemble(grid, level.registryAccess()));
-        helper.assertTrue(filled.drinks() == 2 && filled.purity() == WaterPurity.UNCLEAN, "Two drinks, mixed down to unclean by the vanilla bottle");
+        helper.assertTrue(filled.drinks() == 2 && filled.purity() == WaterPurity.UNCLEAN, "Two drinks, mixed down to unclean");
         NonNullList<ItemStack> remaining = recipe.get().getRemainingItems(grid);
         helper.assertTrue(remaining.get(1).is(Items.GLASS_BOTTLE) && remaining.get(2).is(Items.GLASS_BOTTLE), "Both bottles come back empty");
         helper.succeed();
-    }
-
-    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void onlyTheFlaskKeepsColdWaterCold(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        ContainerContents inFlask = filledInGrid(helper, WaterContainer.INSULATED_FLASK, ColdWater.chilled(BottledWater.PURIFIED, 1));
-        helper.assertTrue(inFlask.kind() == ContainerContents.Kind.COLD_WATER, "The Insulated Flask keeps Cold Water cold");
-        ContainerContents inCanteen = filledInGrid(helper, WaterContainer.CANTEEN, ColdWater.chilled(BottledWater.PURIFIED, 1));
-        helper.assertTrue(inCanteen.kind() == ContainerContents.Kind.WATER && inCanteen.purity() == WaterPurity.PURIFIED,
-                "A canteen warms Cold Water up to plain Purified Water");
-        ContainerContents soup = filledInGrid(helper, WaterContainer.INSULATED_FLASK, new ItemStack(Items.MUSHROOM_STEW));
-        helper.assertTrue(soup.kind() == ContainerContents.Kind.SOUP, "The flask holds soup");
-        CraftingContainer soupInCanteen = CraftingGrids.of(new ItemStack(VitalityItems.container(WaterContainer.CANTEEN)), new ItemStack(Items.MUSHROOM_STEW));
-        helper.assertTrue(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, soupInCanteen, level).isEmpty(), "Only the flask takes soup");
-        helper.succeed();
-    }
-
-    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void soupFromTheFlaskFeedsYou(GameTestHelper helper) {
-        withPlayer(helper, player -> {
-            ItemStack flask = new ItemStack(VitalityItems.container(WaterContainer.INSULATED_FLASK));
-            ContainerContents.EMPTY.withSoup(ResourceIds.itemId(Items.MUSHROOM_STEW)).orElseThrow().writeTo(flask);
-            player.getFoodData().setFoodLevel(HALF_THIRST);
-            ThirstState thirst = VitalityState.of(player).thirst;
-            thirst.setLevel(HALF_THIRST);
-            Drinking.onUseFinished(player, flask.copy());
-            WaterContainers.finishDrink(player, flask);
-            helper.assertTrue(player.getFoodData().getFoodLevel() == HALF_THIRST + 6, "Soup from the flask feeds you like the bowl");
-            helper.assertTrue(thirst.level() == HALF_THIRST + 4, "and hydrates you like the bowl");
-            helper.assertTrue(ContainerContents.read(flask).isEmpty(), "The flask is empty again");
-        });
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
@@ -181,7 +145,7 @@ public final class VitalityContainerGameTests {
         ServerLevel level = helper.getLevel();
         ItemStack fullCup = new ItemStack(VitalityItems.container(WaterContainer.WOODEN_CUP));
         ContainerContents.water(1, WaterPurity.PURIFIED).writeTo(fullCup);
-        CraftingContainer grid = CraftingGrids.of(fullCup, VitalityItems.bottle(BottledWater.PURIFIED));
+        CraftingContainer grid = CraftingGrids.of(fullCup, WaterGrades.bottle(WaterPurity.PURIFIED));
         helper.assertTrue(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, level).isEmpty(), "A full cup takes no more water");
         helper.succeed();
     }
@@ -212,37 +176,28 @@ public final class VitalityContainerGameTests {
             WaterContainers.refillTick(tidebound, player, interval + 1);
             helper.assertTrue(ContainerContents.read(tidebound).drinks() == 1, "but not in between");
             helper.assertTrue(ContainerContents.read(tidebound).purity() == WaterPurity.PURIFIED, "Its water is purified");
-            ItemStack canteen = new ItemStack(VitalityItems.container(WaterContainer.CANTEEN));
-            WaterContainers.refillTick(canteen, player, interval);
-            helper.assertTrue(ContainerContents.read(canteen).isEmpty(), "A plain canteen never refills");
+            ItemStack cup = new ItemStack(VitalityItems.container(WaterContainer.WOODEN_CUP));
+            WaterContainers.refillTick(cup, player, interval);
+            helper.assertTrue(ContainerContents.read(cup).isEmpty(), "A Wooden Cup never refills");
         });
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
     public static void wornHydrationPackSipsWithItsKey(GameTestHelper helper) {
-        withPlayer(helper, player -> ConfigOverrides.withValue(VitalityServerConfig.get().thirst.parchedChance, 0.0, () -> {
+        withPlayer(helper, player -> {
             ItemStack pack = new ItemStack(VitalityItems.container(WaterContainer.HYDRATION_PACK));
             ContainerContents.water(24, WaterPurity.PURIFIED).writeTo(pack);
             player.setItemSlot(EquipmentSlot.CHEST, pack);
-            ThirstState thirst = VitalityState.of(player).thirst;
-            thirst.setLevel(HALF_THIRST);
+            ThirstManager.set(player, ThirstManager.get(player).withLevels(LOW_THIRST, 0));
+            int thirstBefore = ThirstApi.thirst(player);
             helper.assertTrue(HydrationPacks.sipWorn(player), "A worn pack can be sipped without holding it");
-            helper.assertTrue(thirst.level() == HALF_THIRST + 6, "The sip gives purified water's thirst");
+            helper.assertTrue(ThirstApi.thirst(player) > thirstBefore, "The sip gives thirst");
             helper.assertTrue(ContainerContents.read(player.getItemBySlot(EquipmentSlot.CHEST)).drinks() == 23, "One drink is gone");
             helper.assertFalse(HydrationPacks.sipWorn(player), "The next sip waits for the cooldown");
-        }));
+        });
     }
 
-    private static ContainerContents filledInGrid(GameTestHelper helper, WaterContainer container, ItemStack poured) {
-        ServerLevel level = helper.getLevel();
-        CraftingContainer grid = CraftingGrids.of(new ItemStack(VitalityItems.container(container)), poured);
-        CraftingRecipe recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, level).orElseThrow();
-        return ContainerContents.read(recipe.assemble(grid, level.registryAccess()));
-    }
 
-    private static ItemStack vanillaWaterBottle() {
-        return PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
-    }
 
     private static void withPlayer(GameTestHelper helper, Consumer<ServerPlayer> test) {
         ServerPlayer player = MockPlayers.joinWorld(helper.getLevel());

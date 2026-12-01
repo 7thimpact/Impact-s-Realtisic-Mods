@@ -6,15 +6,8 @@
   "refmap": "impactsvitality.refmap.json",
   "mixins": [
     "AbstractCookingRecipeMixin",
-    "DispenserBlockAccessor",
-    "FoodDataMixin",
     "ItemMixin",
-    "LivingEntityMixin",
-    "MobEffectMixin",
-    "PlayerMixin"
-  ],
-  "client": [
-    "client.LocalPlayerMixin"
+    "ThirstFillCaptureMixin"
   ],
   "injectors": {
     "defaultRequire": 1

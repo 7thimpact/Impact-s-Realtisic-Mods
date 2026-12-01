@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * Optional Curios support: Vitality's masks and the Straw Hat also fit Curios's {@code head} slot, which Vitality's
  * data gives every player; the Air Tanks and the Hydration Pack go in the back slot and show on the player's back; the
- * Thermometer works from the {@code charm} slot; and all of them sound like themselves when equipped. Loaded only
+ * Pressure Gauge works from the {@code charm} slot; and all of them sound like themselves when equipped. Loaded only
  * when Curios is installed; Vitality runs the same without it.
  */
 public final class VitalityCurios {
@@ -55,7 +55,7 @@ public final class VitalityCurios {
     static List<Item> curioItems() {
         List<Item> items = new ArrayList<>(VitalityItems.headwear());
         items.addAll(backGear());
-        items.add(VitalityItems.thermometer());
+        items.add(VitalityItems.pressureGauge());
         return items;
     }
 

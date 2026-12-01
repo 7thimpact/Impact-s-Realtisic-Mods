@@ -1,12 +1,12 @@
 {
   "parent": "impactsvitality:clean_living",
   "criteria": {
-    "has_waterskin": {
+    "has_hydration_pack": {
       "conditions": {
         "items": [
           {
             "items": [
-              "impactsvitality:waterskin"
+              "impactsvitality:hydration_pack"
             ]
           }
         ]
@@ -22,7 +22,7 @@
     "frame": "task",
     "hidden": false,
     "icon": {
-      "item": "impactsvitality:waterskin"
+      "item": "impactsvitality:hydration_pack"
     },
     "show_toast": true,
     "title": {
@@ -31,7 +31,7 @@
   },
   "requirements": [
     [
-      "has_waterskin"
+      "has_hydration_pack"
     ]
   ],
   "sends_telemetry_event": false

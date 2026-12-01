@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /**
- * Gadgets that work while carried, like the Thermometer: anywhere in the inventory, or in Curios's charm slot when
+ * Gadgets that work while carried, like the Pressure Gauge: anywhere in the inventory, or in Curios's charm slot when
  * Curios is installed (the loader module registers it), so they needn't take an inventory slot.
  */
 public final class CarriedItems {

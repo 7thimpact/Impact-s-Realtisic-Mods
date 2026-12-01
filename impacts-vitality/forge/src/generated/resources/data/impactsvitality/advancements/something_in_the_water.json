@@ -1,9 +1,9 @@
 {
   "parent": "impactsvitality:stay_hydrated",
   "criteria": {
-    "got_parched": {
+    "threw_up": {
       "conditions": {
-        "parched": "true"
+        "threw_up": "true"
       },
       "trigger": "impactsvitality:drank"
     }
@@ -16,7 +16,7 @@
     "frame": "task",
     "hidden": true,
     "icon": {
-      "item": "impactsvitality:unclean_water"
+      "item": "minecraft:rotten_flesh"
     },
     "show_toast": true,
     "title": {
@@ -25,7 +25,7 @@
   },
   "requirements": [
     [
-      "got_parched"
+      "threw_up"
     ]
   ],
   "sends_telemetry_event": false
