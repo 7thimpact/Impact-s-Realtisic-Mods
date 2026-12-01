@@ -28,6 +28,12 @@ def isRequiringSrf = isRequiredHereOrBelow('srf')
 def srfJar = rootProject.file("libs/realisticforgingores-${srf_version}.jar")
 def hasSrfJar = srfJar.exists()
 // Mods with JEI pages set mod_uses_jei=true (compile-only API); mod_runs_with_jei=true also loads JEI in their runs.
+// Other mods a mod is built on, from Modrinth's Maven: mod_requires_modrinth=<project>:<version>,... (compiled against and
+// loaded in its runs and in the runs of the mods built on it), and mod_compiles_with_modrinth for optional ones (compiled
+// against only, such as Thirst Was Taken 1 next to Thirst Was Taken 2).
+def modrinthList = { Project modProject, String property -> (modProject.findProperty(property) ?: '').split(',').collect { it.trim() }.findAll { !it.isEmpty() } }
+def requiredModrinthMods = (modrinthList(project, 'mod_requires_modrinth') + dependencyModProjects.collectMany { dependencyProject -> modrinthList(dependencyProject, 'mod_requires_modrinth') }).unique()
+def optionalModrinthMods = modrinthList(project, 'mod_compiles_with_modrinth')
 def isUsingJei = (findProperty('mod_uses_jei') ?: 'false').toBoolean()
 def isRunningWithJei = (findProperty('mod_runs_with_jei') ?: 'false').toBoolean()
 // Mods that look different with AppleSkin (Vitality's water drops) set mod_runs_with_appleskin=true: their runs load it.
@@ -151,6 +157,13 @@ repositories {
             includeGroup 'dev.kosmx.player-anim'
         }
     }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
 }
 
 // Mods with a <modid>.mixins.json (common) or <modid>.forge.mixins.json (forge) get Mixin's refmap and manifest entry.
@@ -204,6 +217,11 @@ dependencies {
     if (isRequiringCurios) {
         runtimeOnly fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}")
     }
+    requiredModrinthMods.each { coordinates ->
+        compileOnly fg.deobf("maven.modrinth:${coordinates}")
+        runtimeOnly fg.deobf("maven.modrinth:${coordinates}")
+    }
+    optionalModrinthMods.each { coordinates -> compileOnly fg.deobf("maven.modrinth:${coordinates}") }
 }
 
 tasks.matching { task -> task.name.startsWith('prepareRun') }.configureEach { prepareTask ->

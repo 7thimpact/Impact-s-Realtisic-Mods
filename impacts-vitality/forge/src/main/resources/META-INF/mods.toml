@@ -32,6 +32,28 @@ Made with AI: written in large part by Claude Code (Anthropic). Forks must discl
     ordering="AFTER"
     side="BOTH"
 
+# Vitality is an add-on: Cold Sweat runs temperature, Thin Air runs air and Thirst Was Taken 2 runs thirst.
+[[dependencies.${mod_id}]]
+    modId="cold_sweat"
+    mandatory=true
+    versionRange="[2.4,3)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="thinair"
+    mandatory=true
+    versionRange="[8.1,9)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="thirstwastaken2"
+    mandatory=true
+    versionRange="[1.12,2)"
+    ordering="AFTER"
+    side="BOTH"
+
 [[dependencies.${mod_id}]]
     modId="impactscrafting"
     mandatory=false
