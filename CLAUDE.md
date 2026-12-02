@@ -1,6 +1,6 @@
 # Impact's Realistic Mods: working rules
 
-Read this file first in every session, then [ROADMAP.md](ROADMAP.md) (what comes next) and the `SPEC.md` of the mod you are working on.
+Read this file first in every session, then [docs/HANDOFF.md](docs/HANDOFF.md) (the work is split between several AI sessions, Dec 2026: branches, file ownership, open work by area), then [ROADMAP.md](ROADMAP.md) (what comes next) and the `SPEC.md` of the mod you are working on.
 
 ## The project
 
@@ -22,7 +22,7 @@ Read this file first in every session, then [ROADMAP.md](ROADMAP.md) (what comes
 - Work one milestone at a time, in ROADMAP.md's order.
 - For each milestone: implement it, run the checks below, tick it off in ROADMAP.md, commit and push.
 - Stop to report and ask for review after a milestone, unless the user has asked you to keep going. The current goal is to finish all mods: keep going, and save questions for the end of a major task (a whole mod).
-- Work on branch `claude/minecraft-mods-dev-tz2j7p`.
+- The base branch is `claude/minecraft-mods-dev-tz2j7p`. While the work is split between sessions, each session works on its own branch, `claude/minecraft-mods-dev-tz2j7p-<area>`, and changes only the files its area owns (`docs/HANDOFF.md`).
 - If a spec and the real Minecraft or Forge API disagree, follow the API. Record the change under "Implementation changes" at the end of that mod's SPEC.md.
 
 ## Checks before every commit
