@@ -290,3 +290,18 @@ Changes made during implementation, following the handoff rule "follow the API a
   - Weight: packs weigh `packs.weights` empty (heavier the roomier, the Frame Pack and the Ender Pack nothing) plus their contents (Lib's recipe weights). Packs past the Frame Pack slow walking on their own (`packs.slowness`: 5%, 8%, 10%); the Frame Pack's flat slowness (`packs.framePackSlowness`) is gone.
   - Heavy Loads (`encumbrance.*`, like Project Zomboid): capacity 25 (+5 per Strength level); levels 1 to 4 past 1, 1.25, 1.5 and 2 times it slow walking 10/25/45/70%, add exhaustion, stop sprinting from level 2, lower jumps, add fall damage, and at level 4 stop swimming up. Creative and spectator are exempt. A kettlebell with the level shows left of the hands, and "Weight x / y" shows in the inventory and pack screens.
   - Pack enchantments (registered in the Forge module, since the enchanting-table check is Forge's): Floating Bag I–V (contents 15% lighter per level; from III a dropped pack floats for 20 s), Pull Ups I–V (contents 10% lighter per level; slower, softer falls, more from III unless sneaking), Feathering I–II (the pack itself 50% lighter per level). Floating Bag and Pull Ups exclude each other; Feathering II with either at V makes the pack weigh and slow nothing. Dropped packs without Floating Bag sink in water.
+
+- **Third playtest (3.0.a, Dec 2026):**
+  - **Pack contents:** they weigh `encumbrance.packContentsReduction` (5%) less, before enchantments.
+  - **Open-pack buttons:** they're gone from the inventory screen; the keys and the worn slots open packs.
+  - **Off hand in other screens:** chests (and barrels), shulker boxes, dispensers and droppers, hoppers, crafting tables and furnaces show the off hand.
+    - The slot is added at the end of the menu on both sides (`ContainerMenuOffHandMixin`).
+    - Inventory's layout puts it above the main hand.
+  - **Carts:** the Wooden Wheelbarrow, Metal Wheelbarrow and Wagon are entities with their own inventory: 1, 2 and 3 rows of 9 (`carts.*Rows`).
+    - Use one to open it. Sneak-use it with an empty hand to take hold of it or let go. It's let go past `carts.letGoDistance` (8).
+    - A wheelbarrow rides in front of its player. The Wagon rides behind, and a player pulling it gets Slowness II (`carts.playerPullSlowness`).
+    - The Harness goes on a tamed horse, donkey or mule (saved as the vanilla entity tag `impactsinventory.harnessed`). Its rider sneak-uses the Wagon to hitch it, and it follows the horse at full speed.
+    - The first four stacks inside are synced and drawn in the tray or bed. Hitting a cart drops it and what's inside.
+    - Their loads aren't carried, so they never count toward encumbrance.
+    - The recipes are the same with or without Crafting: planks or iron over a log wheel, a chest on a wheeled bed, and leather, iron and a lead for the Harness.
+    - The 4×2 block deck the plan mentions is left for later, as the user chose.
