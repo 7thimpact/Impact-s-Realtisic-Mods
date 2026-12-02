@@ -7,13 +7,10 @@ import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.debug.InventoryLogCategories;
 import com.impact.realisticinventory.pack.WornOn;
-import com.impact.realisticinventory.pack.WornPack;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -36,16 +33,9 @@ public final class RealisticInventoryScreen extends InventoryScreen implements D
     private static final int CRAFTING_ARROW_Y = 29;
     private static final int CRAFTING_OUTPUT_X = 154;
     private static final int CRAFTING_OUTPUT_Y = 28;
-    // The open-pack buttons sit beside the main hand's frame, centered on it: the back pack's right of it, the chest pack's left.
-    private static final int SLOT_SIZE = 16;
-    private static final int BUTTON_GAP = 4;
-    private static final int OPEN_BACK_PACK_BUTTON_X = InventoryScreenLayout.MAIN_HAND_LEFT + SLOT_SIZE + BUTTON_GAP;
-    private static final int OPEN_CHEST_PACK_BUTTON_X = InventoryScreenLayout.MAIN_HAND_LEFT - BUTTON_GAP - OpenPackButton.WIDTH;
-    private static final int OPEN_PACK_BUTTON_Y = InventoryScreenLayout.MAIN_HAND_TOP + (SLOT_SIZE - OpenPackButton.HEIGHT) / 2;
     private static final ImpactsLog LOG = ImpactsLog.of(InventoryMod.MOD_ID);
 
     private final InventoryScreenLayout layout = new InventoryScreenLayout();
-    private final List<OpenPackButton> openPackButtons = new ArrayList<>();
     private float lastMouseX;
     private float lastMouseY;
 
@@ -61,10 +51,6 @@ public final class RealisticInventoryScreen extends InventoryScreen implements D
             return;
         }
         layout.moveIntoLayout(menu);
-        openPackButtons.clear();
-        for (WornOn place : WornOn.values()) {
-            openPackButtons.add(addRenderableWidget(new OpenPackButton(leftPos + openPackButtonX(place), topPos + OPEN_PACK_BUTTON_Y, place)));
-        }
         LOG.debug(InventoryLogCategories.SCREEN, "inventory screen opened");
         LOG.verbose(InventoryLogCategories.SCREEN, "inventory screen layout", "pocketsLeft", InventoryScreenLayout.POCKETS_LEFT,
                 "pocketsTop", InventoryScreenLayout.POCKETS_TOP, "mainHandLeft", InventoryScreenLayout.MAIN_HAND_LEFT,
@@ -79,11 +65,6 @@ public final class RealisticInventoryScreen extends InventoryScreen implements D
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // The recipe book moves the whole screen sideways, so the buttons follow leftPos every frame.
-        for (OpenPackButton button : openPackButtons) {
-            button.setPosition(leftPos + openPackButtonX(button.place()), topPos + OPEN_PACK_BUTTON_Y);
-            button.visible = WornPack.of(minecraft.player, button.place()).isPresent();
-        }
         super.render(graphics, mouseX, mouseY, partialTick);
         lastMouseX = mouseX;
         lastMouseY = mouseY;
@@ -120,9 +101,5 @@ public final class RealisticInventoryScreen extends InventoryScreen implements D
         Optional<WornOn> opened = InventoryKeys.placeOpenedBy(keyCode, scanCode);
         opened.ifPresent(InventoryKeys::requestOpenPack);
         return opened.isPresent();
-    }
-
-    private static int openPackButtonX(WornOn place) {
-        return place == WornOn.BACK ? OPEN_BACK_PACK_BUTTON_X : OPEN_CHEST_PACK_BUTTON_X;
     }
 }

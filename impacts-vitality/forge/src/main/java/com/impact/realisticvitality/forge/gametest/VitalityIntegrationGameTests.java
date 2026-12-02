@@ -6,17 +6,13 @@ import com.impact.lib.backslot.BackSlot;
 import com.impact.lib.gametest.MockPlayers;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.air.AirTank;
-import com.impact.realisticvitality.air.BreathingGear;
 import com.impact.realisticvitality.air.BreathingMask;
-import com.impact.realisticvitality.player.CarriedItems;
-import com.impact.realisticvitality.player.VitalityState;
+import com.impact.realisticvitality.air.TankAir;
 import com.impact.realisticvitality.registry.VitalityItems;
-import com.impact.realisticvitality.registry.VitalityTags;
-import com.impact.realisticvitality.thirst.BottledWater;
-import com.impact.realisticvitality.thirst.Drinking;
-import com.impact.realisticvitality.thirst.ThirstDrain;
 import com.impact.realisticvitality.thirst.VesselFilling;
 import com.impact.realisticvitality.thirst.WaterContainer;
+import com.impact.realisticvitality.thirst.WaterGrades;
+import com.impact.realisticvitality.thirst.WaterPurity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.registries.Registries;
@@ -51,6 +47,7 @@ import java.util.function.Consumer;
 @GameTestHolder(VitalityMod.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class VitalityIntegrationGameTests {
+    private static final String FOOD_MOD_ID = "impactsfood";
     private static final String LIB_NAMESPACE = VitalitySkeletonGameTests.LIB_NAMESPACE;
     private static final String EMPTY_TEMPLATE = VitalitySkeletonGameTests.EMPTY_TEMPLATE;
     private static final int HALF_THIRST = 10;
@@ -61,43 +58,8 @@ public final class VitalityIntegrationGameTests {
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void foodSoupsHydrateAndWarm(GameTestHelper helper) {
-        Optional<Item> heartyStew = ResourceIds.item(ResourceIds.of(VitalityMod.FOOD_MOD_ID, "hearty_stew"));
-        if (heartyStew.isEmpty()) {
-            helper.succeed();
-            return;
-        }
-        withPlayer(helper, player -> {
-            VitalityState.of(player).thirst.setLevel(HALF_THIRST);
-            Drinking.onUseFinished(player, new ItemStack(heartyStew.get()));
-            helper.assertTrue(VitalityState.of(player).thirst.level() == HALF_THIRST + 6, "Food's soups give 6 thirst");
-            helper.assertTrue(Math.abs(VitalityState.of(player).temperature.body() - 15.0F) < TOLERANCE, "and warm you by 15");
-            helper.assertTrue(new ItemStack(heartyStew.get()).is(VitalityTags.SOUPS), "They fit the Insulated Flask too");
-        });
-    }
-
-    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void foodStylesAffectThirstAndWarmth(GameTestHelper helper) {
-        Optional<Item> boiled = firstInTag(VitalityMod.FOOD_MOD_ID, "boiled_foods");
-        Optional<Item> toasted = firstInTag(VitalityMod.FOOD_MOD_ID, "toasted_foods");
-        Optional<Item> dried = firstInTag(VitalityMod.FOOD_MOD_ID, "dried_foods");
-        if (boiled.isEmpty() || toasted.isEmpty() || dried.isEmpty()) {
-            helper.succeed();
-            return;
-        }
-        withPlayer(helper, player -> {
-            VitalityState.of(player).thirst.setLevel(HALF_THIRST);
-            Drinking.onUseFinished(player, new ItemStack(boiled.get()));
-            helper.assertTrue(VitalityState.of(player).thirst.level() == HALF_THIRST + 2, "Boiled food gives 2 thirst");
-            Drinking.onUseFinished(player, new ItemStack(toasted.get()));
-            helper.assertTrue(Math.abs(VitalityState.of(player).temperature.body() - 5.0F) < TOLERANCE, "Toasted food warms you by 5");
-            helper.assertTrue(new ItemStack(dried.get()).is(VitalityTags.DRY_FOODS), "Dried food is a dry food");
-        });
-    }
-
-    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
     public static void bottlesFillFromFoodsCampfireBucket(GameTestHelper helper) {
-        Optional<Block> bucket = Optional.ofNullable(ForgeRegistries.BLOCKS.getValue(ResourceIds.of(VitalityMod.FOOD_MOD_ID, "campfire_bucket")))
+        Optional<Block> bucket = Optional.ofNullable(ForgeRegistries.BLOCKS.getValue(ResourceIds.of(FOOD_MOD_ID, "campfire_bucket")))
                 .filter(block -> block != Blocks.AIR);
         if (bucket.isEmpty()) {
             helper.succeed();
@@ -113,27 +75,13 @@ public final class VitalityIntegrationGameTests {
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE));
                 VesselFilling.tryFill(level, bucketPosition, player, InteractionHand.MAIN_HAND);
                 boolean isBoiling = ImpactsLib.isBoiling(level, bucketPosition);
-                BottledWater expected = isBoiling ? BottledWater.PURIFIED : BottledWater.UNCLEAN;
-                helper.assertTrue(player.getMainHandItem().is(VitalityItems.waterBottle(expected)),
-                        "A bottle from the campfire bucket is " + expected.itemPath + ", got " + player.getMainHandItem());
+                WaterPurity expected = isBoiling ? WaterPurity.PURIFIED : WaterPurity.UNCLEAN;
+                helper.assertTrue(WaterGrades.of(player.getMainHandItem()).equals(Optional.of(expected)),
+                        "A bottle from the campfire bucket is " + expected.serializedName + ", got " + player.getMainHandItem());
             });
         } finally {
             level.setBlockAndUpdate(bucketPosition, Blocks.AIR.defaultBlockState());
         }
-    }
-
-    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void framePackMakesExertionThirstier(GameTestHelper helper) {
-        Optional<Item> framePack = ResourceIds.item(ResourceIds.of(VitalityMod.INVENTORY_MOD_ID, "frame_pack"));
-        if (framePack.isEmpty() || !BackSlot.isAvailable()) {
-            helper.succeed();
-            return;
-        }
-        withPlayer(helper, player -> {
-            BackSlot.set(player, new ItemStack(framePack.get()));
-            ThirstDrain.onFoodExhaustion(player, 1.0F);
-            helper.assertTrue(Math.abs(VitalityState.of(player).thirst.exhaustion() - 1.1F) < TOLERANCE, "A Frame Pack adds 10% to thirst from exertion");
-        });
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
@@ -168,7 +116,7 @@ public final class VitalityIntegrationGameTests {
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE));
             CauldronInteraction.WATER.get(Items.GLASS_BOTTLE).interact(fullCauldron, level, cauldron, player, InteractionHand.MAIN_HAND,
                     player.getMainHandItem());
-            helper.assertTrue(player.getMainHandItem().is(VitalityItems.waterBottle(BottledWater.UNCLEAN)), "Bottles still fill with SRF installed");
+            helper.assertTrue(WaterGrades.of(player.getMainHandItem()).isPresent(), "Bottles still fill with SRF installed");
         });
     }
 
@@ -195,9 +143,9 @@ public final class VitalityIntegrationGameTests {
         }
         ServerPlayer player = MockPlayers.joinWorld(helper.getLevel());
         try {
-            boolean hasHeadSlot = CuriosTestSlots.putOnHead(player, new ItemStack(VitalityItems.mask(BreathingMask.RESPIRATOR)));
+            boolean hasHeadSlot = CuriosTestSlots.putOnHead(player, new ItemStack(VitalityItems.mask(BreathingMask.REBREATHER)));
             helper.assertTrue(hasHeadSlot, "With Curios, Vitality gives players a head slot");
-            helper.assertTrue(BreathingGear.wornMask(player).equals(Optional.of(BreathingMask.RESPIRATOR)), "A Respirator in the head slot is worn");
+            helper.assertTrue(TankAir.hoseMask(player).isPresent(), "A Rebreather in the head slot is worn");
             helper.assertTrue(player.getItemBySlot(EquipmentSlot.HEAD).isEmpty(), "while the helmet slot stays free");
         } finally {
             MockPlayers.leaveWorld(player);
@@ -223,25 +171,6 @@ public final class VitalityIntegrationGameTests {
             helper.assertTrue(BackSlot.get(player).is(hydrationPack.getItem()), "and Lib reads it back");
             helper.assertTrue(((Equipable) hydrationPack.getItem()).getEquipmentSlot() == EquipmentSlot.MAINHAND,
                     "so the Hydration Pack no longer takes the chestplate slot");
-        } finally {
-            MockPlayers.leaveWorld(player);
-        }
-        helper.succeed();
-    }
-
-    @GameTest(templateNamespace = VitalitySkeletonGameTests.LIB_NAMESPACE, template = VitalitySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void theThermometerWorksFromCuriosCharmSlot(GameTestHelper helper) {
-        if (!ImpactsLib.isLoaded(VitalityMod.CURIOS_MOD_ID)) {
-            helper.succeed();
-            return;
-        }
-        ServerPlayer player = MockPlayers.joinWorld(helper.getLevel());
-        try {
-            helper.assertFalse(CarriedItems.isCarried(player, VitalityItems.thermometer()), "No Thermometer carried at first");
-            boolean hasCharmSlot = CuriosTestSlots.putIn(player, "charm", new ItemStack(VitalityItems.thermometer()));
-            helper.assertTrue(hasCharmSlot, "With Curios, Vitality gives players a charm slot");
-            helper.assertTrue(CarriedItems.isCarried(player, VitalityItems.thermometer()), "A Thermometer in the charm slot counts as carried");
-            helper.assertTrue(player.getInventory().isEmpty(), "without taking an inventory slot");
         } finally {
             MockPlayers.leaveWorld(player);
         }

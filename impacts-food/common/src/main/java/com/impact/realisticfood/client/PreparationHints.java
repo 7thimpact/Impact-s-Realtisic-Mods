@@ -15,8 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What Food can make of vanilla foods and ingredients, behind Lib's "[Hold SHIFT]": cutting, grinding, soups, boiling,
- * frying and the three cooking styles. Each hint shows only while its feature is on.
+ * Where to go next with vanilla foods and ingredients, one short line each behind Lib's "[Hold SHIFT]": cutting,
+ * grinding, soups, boiling, frying and the three cooking styles. Each hint shows only while its feature is on.
  */
 public final class PreparationHints {
     private static final Map<Item, List<Hint>> HINTS = Map.ofEntries(

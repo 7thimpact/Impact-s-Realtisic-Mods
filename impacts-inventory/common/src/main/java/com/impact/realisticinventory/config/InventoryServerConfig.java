@@ -20,6 +20,7 @@ public final class InventoryServerConfig {
     public final PickupSettings pickup;
     public final PackSettings packs;
     public final EncumbranceSettings encumbrance;
+    public final CartSettings carts;
     public final PackEnchantmentSettings packEnchantments;
     public final FirstJoinSettings firstJoin;
     public final ConfigFile file;
@@ -43,6 +44,9 @@ public final class InventoryServerConfig {
         builder.popSection();
         builder.pushSection("packEnchantments", "The pack enchantments: Floating Bag, Pull Ups and Feathering.");
         packEnchantments = new PackEnchantmentSettings(builder);
+        builder.popSection();
+        builder.pushSection("carts", "Wheelbarrows and wagons.");
+        carts = new CartSettings(builder);
         builder.popSection();
         builder.pushSection("firstJoin", "Joining a world with items in now-locked slots.");
         firstJoin = new FirstJoinSettings(builder);
@@ -154,6 +158,7 @@ public final class InventoryServerConfig {
         public final ConfigValue<Double> capacity;
         public final ConfigValue<Double> strengthBonus;
         public final ConfigValue<Boolean> isArmorCounted;
+        public final ConfigValue<Double> packContentsReduction;
         public final List<LevelSettings> levels;
 
         private EncumbranceSettings(ConfigSpecBuilder builder) {
@@ -161,6 +166,8 @@ public final class InventoryServerConfig {
             capacity = builder.defineDouble("capacity", 25.0, 0.1, 100000.0, "Weight you carry without any Heavy Load.");
             strengthBonus = builder.defineDouble("strengthBonus", 5.0, 0.0, 100000.0, "Capacity each level of Strength adds.");
             isArmorCounted = builder.defineBoolean("armorCounts", false, "Worn armor counts toward the carried weight.");
+            packContentsReduction = builder.defineDouble("packContentsReduction", 0.05, 0.0, 1.0,
+                    "A pack carries its contents better: they weigh this much less (0.05 = 5%). Enchantments lighten them further.");
             List<LevelSettings> configured = new ArrayList<>();
             for (int level = 0; level < LEVEL_AT.length; level++) {
                 builder.pushSection("level" + (level + 1), "Heavy Load level " + (level + 1) + ".");
@@ -228,4 +235,23 @@ public final class InventoryServerConfig {
 
     /** Where overflow items go on first join and when leaving creative mode. */
     public enum OverflowTarget { CHEST, DROP }
+
+    public static final class CartSettings {
+        private static final int MAXIMUM_ROWS = 6;
+
+        public final ConfigValue<Integer> woodenWheelbarrowRows;
+        public final ConfigValue<Integer> metalWheelbarrowRows;
+        public final ConfigValue<Integer> wagonRows;
+        public final ConfigValue<Integer> playerPullSlowness;
+        public final ConfigValue<Double> letGoDistance;
+
+        private CartSettings(ConfigSpecBuilder builder) {
+            woodenWheelbarrowRows = builder.defineInteger("woodenWheelbarrowRows", 1, 1, MAXIMUM_ROWS, "Rows of 9 slots in a Wooden Wheelbarrow.");
+            metalWheelbarrowRows = builder.defineInteger("metalWheelbarrowRows", 2, 1, MAXIMUM_ROWS, "Rows of 9 slots in a Metal Wheelbarrow.");
+            wagonRows = builder.defineInteger("wagonRows", 3, 1, MAXIMUM_ROWS, "Rows of 9 slots in a Wagon.");
+            playerPullSlowness = builder.defineInteger("playerPullSlowness", 2, 0, 10,
+                    "Levels of Slowness a player pulling a Wagon by hand gets (a horse in a Harness pulls it at full speed).");
+            letGoDistance = builder.defineDouble("letGoDistance", 8.0, 2.0, 64.0, "A cart further than this from whoever pulls it is let go.");
+        }
+    }
 }

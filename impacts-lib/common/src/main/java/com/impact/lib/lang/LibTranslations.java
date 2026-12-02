@@ -57,6 +57,7 @@ public final class LibTranslations {
     public static final String SPLINTER_DEATH = "death.attack.impactslib.splinter";
     public static final String HAND_THORNS_DEATH = "death.attack.impactslib.hand_thorns";
     public static final String HAND_BURN_DEATH = "death.attack.impactslib.hand_burn";
+    public static final String SHATTERED_BOWL_DEATH = "death.attack.impactslib.shattered_bowl";
     public static final String GLOVES_TOOLTIP = "tooltip.impactslib.gloves";
     public static final String HOLD_SHIFT_HINT = "tooltip.impactslib.hold_shift";
     public static final String BOWL_HOW_TO_TITLE = "tooltip.impactslib.bowl_how_to.title";
@@ -84,14 +85,15 @@ public final class LibTranslations {
         english.put(SPLINTER_DEATH, "%1$s got one splinter too many");
         english.put(HAND_THORNS_DEATH, "%1$s grabbed one thorn too many");
         english.put(HAND_BURN_DEATH, "%1$s held on to something too hot");
-        english.put(GLOVES_TOOLTIP, "Worn in the hands slot: protects from splinters, thorns and hot things");
+        english.put(SHATTERED_BOWL_DEATH, "%1$s found out why glass is glass");
+        english.put(GLOVES_TOOLTIP, "Fewer splinters and thorns, and a little Haste");
         english.put(HOLD_SHIFT_HINT, "[Hold SHIFT to show how to use]");
         english.put(BOWL_HOW_TO_TITLE, "Loading:");
-        english.put(BOWL_HOW_TO, "Hold the bowl in your off hand and right-click with something to grind, or right-click it onto the bowl in your inventory.");
+        english.put(BOWL_HOW_TO, "Off hand: right-click with something to grind. Or drop it onto the bowl in your inventory.");
         english.put(BOWL_EMPTYING_TITLE, "Emptying:");
-        english.put(BOWL_EMPTYING, "Sneak and right-click with an empty main hand, or right-click the bowl with an empty cursor.");
+        english.put(BOWL_EMPTYING, "Sneak-use with an empty hand, or click it with an empty cursor.");
         english.put(STICK_HOW_TO_TITLE, "Grinding:");
-        english.put(STICK_HOW_TO, "Hold the stick in your main hand and a loaded grinder bowl in your off hand, then hold right-click. Each turn grinds one item.");
+        english.put(STICK_HOW_TO, "Main hand, with a loaded grinder bowl in the off hand: hold right-click.");
         english.put(THERMOMETER_ATTACHED, "Thermometer attached: look at the container for its temperature");
         english.put(THERMOMETER_ALREADY_ATTACHED, "A Thermometer is already attached here");
         english.put(TemperatureWord.FREEZING.translationKey(), "Freezing");

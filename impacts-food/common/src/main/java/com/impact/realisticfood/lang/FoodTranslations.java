@@ -116,8 +116,8 @@ public final class FoodTranslations {
     private static void addTooltipsAndSubtitles(Map<String, String> translations) {
         translations.put(KNIFE_TOOLTIP, "Cuts raw food in any crafting grid");
         translations.put(SPIT_TOOLTIP, "Use on a lit campfire");
-        translations.put(HotPebbleItem.TOOLTIP_KEY, "Hot enough to boil water, for now: it cools as it sits, faster in snow or water");
-        translations.put(PIECE_TOOLTIP, "Cooks in half the time");
+        translations.put(HotPebbleItem.TOOLTIP_KEY, "Hot enough to boil water");
+        translations.put(PIECE_TOOLTIP, "Cooks faster");
         translations.put(SPOILS_IN_TOOLTIP, "Spoils in %s days, %s hours");
         Arrays.stream(Freshness.values()).forEach(freshness -> translations.put(freshness.translationKey(), FRESHNESS_NAMES.get(freshness)));
         translations.put(subtitle(FoodSounds.POT_SIMMER), "Pot simmers");
@@ -180,6 +180,7 @@ public final class FoodTranslations {
         addAdvancement(translations, FoodAdvancements.USE_YOUR_LOAF, "Use Your Loaf", "Bake bread from Loaf Dough");
         addAdvancement(translations, FoodAdvancements.DOUGH_RE_MI, "Dough Re Mi", "Make a Dough Bun, a Flatbread and a Dumpling");
         addAdvancement(translations, FoodAdvancements.RISE_AND_GRIND, "Rise and Grind", "Grind wheat into Flour");
+        addAdvancement(translations, FoodAdvancements.ROCK_GO_GLASS, "Rock go Glass, Glass go Kaboom", "Grind against a glass bowl");
         addAdvancement(translations, FoodAdvancements.WELL_FED, "Well Fed", "Earn every other Realistic Food achievement");
     }
 
@@ -200,24 +201,24 @@ public final class FoodTranslations {
         translations.put(itemKey("glass_bowl_of_water"), "Glass Bowl of Water");
         translations.put(itemKey("bowl_of_ice_cubes"), "Bowl of Ice Cubes");
         translations.put(itemKey("glass_bowl_of_ice_cubes"), "Glass Bowl of Ice Cubes");
-        translations.put(HINT_TITLE, "What Food can make of it:");
-        translations.put(HINT_WHEAT, "Grind it into Flour in a grinder bowl. Flour and a water bottle make Dough, which bakes into bread, buns or flatbread.");
-        translations.put(HINT_POTATO, "Cut it into slices with a knife and fry them, or bake it whole.");
-        translations.put(HINT_SLICES, "Cut it into slices with a knife.");
-        translations.put(HINT_BEETROOT, "Three boil into Beetroot Soup in a pot of boiling water.");
-        translations.put(HINT_MEAT_CUTS, "Cut it into cuts with a knife: they cook faster and go into Hearty Stew.");
-        translations.put(HINT_MEAT_PIECES, "Cut it into pieces with a knife: they cook faster.");
-        translations.put(HINT_RABBIT, "Cut it into pieces with a knife: a piece goes into Rabbit Stew.");
-        translations.put(HINT_FISH, "Cut it into fillets with a knife: they cook faster and go into Fish Soup.");
-        translations.put(HINT_EGG, "Fry it on a campfire, or boil it in a pot of boiling water.");
-        translations.put(HINT_BONE, "Three boil into Bone Broth in a pot of boiling water.");
-        translations.put(HINT_MUSHROOM, "A brown and a red mushroom boil into Mushroom Stew in a pot of boiling water.");
-        translations.put(HINT_BOWL_SOUP, "Use it on a pot of finished soup to fill it.");
-        translations.put(HINT_STYLES, "Once cooked, a furnace or smoker dries it, a campfire toasts it, and a pot of boiling water boils it.");
-        translations.put(WATER_BOWL_TOOLTIP, "Freezes into ice cubes where it's Freezing: out in the cold, or in a chest with ice or snow");
+        translations.put(HINT_TITLE, "Next:");
+        translations.put(HINT_WHEAT, "Grind it into flour");
+        translations.put(HINT_POTATO, "Slice it with a knife, or bake it");
+        translations.put(HINT_SLICES, "Slice it with a knife");
+        translations.put(HINT_BEETROOT, "Boil three into soup");
+        translations.put(HINT_MEAT_CUTS, "Cut it with a knife");
+        translations.put(HINT_MEAT_PIECES, "Cut it with a knife");
+        translations.put(HINT_RABBIT, "Cut it with a knife");
+        translations.put(HINT_FISH, "Fillet it with a knife");
+        translations.put(HINT_EGG, "Fry it, or boil it");
+        translations.put(HINT_BONE, "Boil three into broth");
+        translations.put(HINT_MUSHROOM, "Boil with the other mushroom into stew");
+        translations.put(HINT_BOWL_SOUP, "Fill it from a pot of soup");
+        translations.put(HINT_STYLES, "Dry, toast or boil it once cooked");
+        translations.put(WATER_BOWL_TOOLTIP, "Freezes into ice cubes in the cold");
         translations.put(ICE_BOWL_TOOLTIP, "Use it to tip out the ice cubes");
-        translations.put(ICE_CUBES_TOOLTIP, "Keeps a container cold while it melts. In a crafting grid, one chills up to 8 of a food");
-        translations.put(EMPTY_BOWL_TOOLTIP, "Dip it in water, or fill it with a water bottle in a crafting grid, to freeze ice cubes");
+        translations.put(ICE_CUBES_TOOLTIP, "Keeps a container cold. Chills food in a crafting grid");
+        translations.put(EMPTY_BOWL_TOOLTIP, "Fill it with water to freeze ice cubes");
         translations.put(itemKey("spit"), "Spit");
         translations.put(ADVANCEMENT_TAB, "Realistic Food");
         addJei(translations);

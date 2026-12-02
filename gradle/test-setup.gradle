@@ -27,7 +27,10 @@ def isUsingSrf = (findProperty('setup_srf') ?: 'false').toBoolean() || isRequire
 def isUsingPlayerAnimator = isRequiredBySetupMods('player_animator')
 def isUsingCurios = isRequiredBySetupMods('curios')
 def srfJar = rootProject.file("libs/realisticforgingores-${srf_version}.jar")
-def extraModCoordinates = (findProperty('setup_extra_mods') ?: '').split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+def requiredModrinthMods = setupModProjects.collectMany { modProject ->
+    (modProject.findProperty('mod_requires_modrinth') ?: '').split(',').collect { it.trim() }.findAll { !it.isEmpty() }.collect { "maven.modrinth:${it}" }
+}
+def extraModCoordinates = ((findProperty('setup_extra_mods') ?: '').split(',').collect { it.trim() }.findAll { !it.isEmpty() } + requiredModrinthMods).unique()
 def gameTestNamespaces = findProperty('setup_gametest_namespaces') ?: setupModIds.join(',')
 def expectedLogLines = (findProperty('setup_expected_log_lines') ?: '').split(';').collect { it.trim() }.findAll { !it.isEmpty() }
 

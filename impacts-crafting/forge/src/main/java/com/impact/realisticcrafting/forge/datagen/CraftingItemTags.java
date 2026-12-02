@@ -1,12 +1,13 @@
 package com.impact.realisticcrafting.forge.datagen;
 
 import com.impact.lib.ResourceIds;
+import com.impact.lib.gloves.Gloves;
 import com.impact.realisticcrafting.CraftingMod;
+import com.impact.realisticcrafting.item.BucketMold;
 import com.impact.realisticcrafting.item.CraftingPart;
 import com.impact.realisticcrafting.item.CraftingTool;
 import com.impact.realisticcrafting.registry.CraftingItems;
 import com.impact.realisticcrafting.registry.CraftingTags;
-import java.util.Arrays;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.Items;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.data.ExistingFileHelper;
 
+import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -39,6 +41,8 @@ final class CraftingItemTags extends ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider lookup) {
+        // A mold full of molten iron burns the hand that holds it without tongs.
+        tag(Gloves.HOT_ITEMS).add(CraftingItems.bucketMold(BucketMold.MOLTEN));
         tag(CraftingTags.TIER_STONE).add(CraftingItems.tool(CraftingTool.IRON_SAW), CraftingItems.tool(CraftingTool.IRON_HAMMER),
                 CraftingItems.tool(CraftingTool.IRON_TWEEZERS), CraftingItems.tool(CraftingTool.IRON_CHISEL), CraftingItems.part(CraftingPart.IRON_PLATE),
                 CraftingItems.part(CraftingPart.IRON_ROD), CraftingItems.part(CraftingPart.IRON_RIVETS), CraftingItems.part(CraftingPart.IRON_HINGE),

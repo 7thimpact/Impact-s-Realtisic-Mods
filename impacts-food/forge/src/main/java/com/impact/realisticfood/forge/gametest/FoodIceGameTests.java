@@ -11,6 +11,7 @@ import com.impact.realisticfood.ice.IceBowl;
 import com.impact.realisticfood.ice.IceMelting;
 import com.impact.realisticfood.ice.WaterBowls;
 import com.impact.realisticfood.registry.FoodItems;
+import com.impact.realisticfood.spoiling.Spoiling;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -33,6 +34,8 @@ import java.util.Optional;
 @GameTestHolder(FoodMod.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class FoodIceGameTests {
+    private static final double COLD_CHEST_FAHRENHEIT = 13.0;
+    private static final double HOT_CHEST_FAHRENHEIT = 90.0;
     private static final String LIB_NAMESPACE = FoodSkeletonGameTests.LIB_NAMESPACE;
     private static final String EMPTY_TEMPLATE = FoodSkeletonGameTests.EMPTY_TEMPLATE;
     private static final double FREEZING = 10.0;
@@ -117,6 +120,22 @@ public final class FoodIceGameTests {
         long waitTicks = meltRate > 0.0 ? (long) (FoodServerConfig.get().ice.meltTicks.get() * 2 / meltRate) : 24000L * 10;
         temperatures.catchUpTo(helper.getLevel(), absolute, chest, now + 20 + waitTicks);
         helper.assertTrue(chest.getItem(0).isEmpty() == (meltRate > 0.0), "They melt away in air above freezing and last in freezing air");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
+    public static void foodSpoilsSlowerInAColdChestThanAHotOne(GameTestHelper helper) {
+        helper.assertTrue(Spoiling.rateAt(COLD_CHEST_FAHRENHEIT) < Spoiling.rateAt(HOT_CHEST_FAHRENHEIT), "13 °F slows spoiling against 90 °F");
+        Spoiling spoiling = new Spoiling();
+        long start = helper.getLevel().getGameTime();
+        ItemStack coldBread = spoiling.aged(new ItemStack(Items.BREAD), COLD_CHEST_FAHRENHEIT, 1L, start, 0.0);
+        ItemStack hotBread = spoiling.aged(new ItemStack(Items.BREAD), HOT_CHEST_FAHRENHEIT, 1L, start, 0.0);
+        long day = 24000L;
+        coldBread = spoiling.aged(coldBread, COLD_CHEST_FAHRENHEIT, day, start + day, 0.0);
+        hotBread = spoiling.aged(hotBread, HOT_CHEST_FAHRENHEIT, day, start + day, 0.0);
+        long coldExpiry = Spoiling.expiresAt(coldBread).orElse(Long.MAX_VALUE);
+        long hotExpiry = Spoiling.expiresAt(hotBread).orElse(start);
+        helper.assertTrue(coldExpiry > hotExpiry, "After a day, bread in the cold chest keeps longer: " + coldExpiry + " against " + hotExpiry);
         helper.succeed();
     }
 

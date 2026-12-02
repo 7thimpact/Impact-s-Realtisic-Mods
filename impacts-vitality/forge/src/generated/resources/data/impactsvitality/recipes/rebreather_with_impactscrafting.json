@@ -12,13 +12,13 @@
   ],
   "key": {
     "B": {
-      "item": "impactsvitality:air_bladder"
+      "item": "thinair:air_bladder"
     },
     "G": {
       "item": "minecraft:gold_ingot"
     },
     "R": {
-      "item": "impactsvitality:respirator"
+      "item": "thinair:respirator"
     },
     "V": {
       "item": "impactscrafting:iron_rivets"

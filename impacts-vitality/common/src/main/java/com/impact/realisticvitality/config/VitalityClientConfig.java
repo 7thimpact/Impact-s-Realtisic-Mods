@@ -7,7 +7,7 @@ import com.impact.lib.config.ConfigValue;
 import com.impact.lib.config.ImpactsConfig;
 import com.impact.realisticvitality.VitalityMod;
 
-/** Vitality's CLIENT file: units and the HUD. */
+/** Vitality's CLIENT file: the HUD. */
 public final class VitalityClientConfig {
     private static volatile VitalityClientConfig registered;
 
@@ -34,15 +34,11 @@ public final class VitalityClientConfig {
     }
 
     public static final class DisplaySettings {
-        public final ConfigValue<Boolean> isDropletShakeOn;
-        public final ConfigValue<Boolean> areNeedSoundsOn;
-        public final ConfigValue<Boolean> isThirstTooltipShown;
+        public final ConfigValue<Boolean> isPressureGaugeShown;
 
         private DisplaySettings(ConfigSpecBuilder builder) {
-            isDropletShakeOn = builder.defineBoolean("dropletShake", true, "Thirst droplets shake when thirst is low.");
-            areNeedSoundsOn = builder.defineBoolean("needSounds", true, "Hear yourself pant when thirsty, shiver when cold and cough in smoke.");
-            isThirstTooltipShown = builder.defineBoolean("thirstTooltip", false,
-                    "Show what each food and drink does to thirst as text on its tooltip (off for immersion; with AppleSkin, water drops show it instead).");
+            isPressureGaugeShown = builder.defineBoolean("pressureGauge", true,
+                    "Show a carried Pressure Gauge's dial (the fullest tank's PSI) beside the hotbar.");
         }
     }
 }

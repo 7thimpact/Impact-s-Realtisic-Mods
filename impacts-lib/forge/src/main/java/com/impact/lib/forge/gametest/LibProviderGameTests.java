@@ -9,6 +9,7 @@ import com.impact.lib.hud.HudBounds;
 import com.impact.lib.hud.HudLayout;
 import com.impact.lib.item.ImpactsItems;
 import com.impact.lib.network.LibNetwork;
+import com.impact.lib.platform.LoaderPlatform;
 import io.netty.buffer.Unpooled;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -109,7 +110,11 @@ public final class LibProviderGameTests {
 
     @GameTest(template = EMPTY_TEMPLATE)
     public static void libChannelUsesMinorVersionAndRoundTripsConfig(GameTestHelper helper) {
-        helper.assertTrue(LibNetwork.protocolVersion().equals("1.0"), "Lib's channel version should be its minor version, got " + LibNetwork.protocolVersion());
+        String libVersion = LoaderPlatform.current().modVersion(ImpactsLib.MOD_ID).orElseThrow();
+        String[] versionParts = libVersion.split("\\.");
+        String minorVersion = versionParts[0] + "." + versionParts[1];
+        helper.assertTrue(LibNetwork.protocolVersion().equals(minorVersion),
+                "Lib's channel version should be its minor version " + minorVersion + ", got " + LibNetwork.protocolVersion());
         byte[] contents = "[grinder]\nwoodenDurability = 80\n".getBytes(StandardCharsets.UTF_8);
         FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         ServerConfigResync.CODEC.encode(new ServerConfigResync.ConfigFileContents("impactslib/impactslib-server.toml", contents), buffer);

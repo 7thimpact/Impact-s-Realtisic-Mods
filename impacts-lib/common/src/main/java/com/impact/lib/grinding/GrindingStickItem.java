@@ -38,6 +38,10 @@ public final class GrindingStickItem extends Item implements ConfiguredDurabilit
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (BowlShattering.wouldShatter(player, hand)) {
+            BowlShattering.shatter(level, player, hand);
+            return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
+        }
         return HoldToUse.start(level, player, hand);
     }
 

@@ -267,3 +267,15 @@ Changes made during implementation, following the handoff rule "follow the API a
 - **JEI recipe credit (second playtest, Dec 2026):**
   - Lib now has a Forge-module mixin config, `impactslib.forge.mixins.json` (not required, client only), with one `@Pseudo` mixin into JEI's `OutputSlotTooltipCallback.addRecipeBy`. It leaves out "Recipe by ..." for recipes in an Impact namespace (`ImpactsLib.isImpactNamespace`). Without JEI, or if JEI changes the class, it's skipped.
   - The timed craft's faded output now fades only above a line that sweeps up as the craft runs.
+
+- **Third playtest (Lib 2.1.a, Dec 2026):**
+  - **Hot items:** a Hot item burns the hand that holds it, in either hand, unless the other hand holds tongs (`#impactslib:tongs`, which lists Salty's Realistic Forging's Blacksmith's Tongs as optional). Gloves no longer protect from heat.
+    - `#impactslib:hot_items` are always Hot (Crafting's molten bucket mold).
+    - `#impactslib:cool_handled` items have a cool side the main hand holds them by (Food's Hot Pebble).
+  - **Gloves:** worn gloves give Haste I (`gloves.gloveHaste`). A splinter or thorn still hurts through them half the time (`gloves.glovedHurtChance`, 0.5), and they lose a use each time.
+  - **Open containers** catch their contents up every 5 seconds while a player has them open, so a cold chest's food visibly keeps longer than a warm one's. Before, they only caught up when opened and closed.
+  - **Weights:** the default `weights.overrides` set iron, gold and copper ingots and their raw ores (gold 0.216, iron and copper 0.108). Nuggets come out at a ninth of an ingot and blocks at nine ingots. Ingots are set rather than nuggets because the lightest-recipe rule would otherwise give an ingot the weight of the ore block it smelts from.
+  - **Glass bowls:** a grinding stick used with a `#impactslib:fragile_bowls` item in the other hand shatters it.
+    - It deals `grinder.shatterDamage` (3) with the damage type `impactslib:shattered_bowl` ("%1$s found out why glass is glass").
+    - It fires the trigger `impactslib:bowl_shattered`.
+  - The channel-version GameTest reads Lib's real version instead of expecting 1.0.

@@ -1,11 +1,12 @@
 package com.impact.realisticvitality.forge.datagen;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.impact.lib.ResourceIds;
 import com.impact.lib.forge.datagen.ConditionalRecipes;
+import com.impact.lib.forge.datagen.ForeignRecipeBuilder;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.config.VitalityGear;
-import com.impact.realisticvitality.config.VitalityNeed;
 import com.impact.realisticvitality.forge.condition.FeatureEnabledCondition;
 import com.impact.realisticvitality.registry.VitalityBlocks;
 import com.impact.realisticvitality.registry.VitalityItems;
@@ -24,6 +25,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraftforge.common.crafting.PartialNBTIngredient;
@@ -32,10 +34,13 @@ import net.minecraftforge.common.crafting.conditions.ICondition;
 import java.util.function.Consumer;
 
 /**
- * The drink containers', water blocks' and Charcoal Filter's recipes without Crafting installed (the versions made from
- * Crafting's parts are in {@link VitalityCraftingRecipes}), the Wooden Cup purifying on a campfire, and filling containers from bottles in a grid.
+ * The drink containers', the Rain Barrel's and the Straw Hat's recipes without Crafting installed (the versions made from
+ * Crafting's parts are in {@link VitalityCraftingRecipes}), the Wooden Cup purifying on a campfire, and filling containers
+ * from bottles in a grid. Thirst Was Taken 2's items are written by ID.
  */
 final class VitalityContainerRecipes {
+    static final String THIRST_WATERSKIN = "thirstwastaken2:waterskin";
+    static final String THIRST_COPPER_CANTEEN = "thirstwastaken2:copper_canteen";
     private static final float CUP_PURIFYING_EXPERIENCE = 0.1F;
     private static final int CUP_PURIFYING_TICKS = 300;
 
@@ -44,10 +49,9 @@ final class VitalityContainerRecipes {
 
     static void build(Consumer<FinishedRecipe> output) {
         gearRecipes(output);
-        Consumer<FinishedRecipe> thirstOutput = conditional(output, FeatureEnabledCondition.of(VitalityNeed.THIRST.configKey));
-        cupPurifying(thirstOutput, WaterPurity.UNCLEAN);
-        cupPurifying(thirstOutput, WaterPurity.SALT);
-        SpecialRecipeBuilder.special(VitalityRecipeSerializers.containerFilling()).save(thirstOutput, VitalityMod.MOD_ID + ":container_filling");
+        cupPurifying(output, WaterPurity.UNCLEAN);
+        cupPurifying(output, WaterPurity.SALT);
+        SpecialRecipeBuilder.special(VitalityRecipeSerializers.containerFilling()).save(output, VitalityMod.MOD_ID + ":container_filling");
     }
 
     private static void gearRecipes(Consumer<FinishedRecipe> output) {
@@ -56,60 +60,30 @@ final class VitalityContainerRecipes {
                 .requires(Items.STICK)
                 .unlockedBy("has_bowl", has(Items.BOWL))
                 .save(gearOutput(output, WaterContainer.WOODEN_CUP));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, container(WaterContainer.WATERSKIN))
-                .pattern(" S ")
-                .pattern("L L")
-                .pattern(" L ")
-                .define('S', Items.STRING)
-                .define('L', Items.LEATHER)
-                .unlockedBy("has_leather", has(Items.LEATHER))
-                .save(gearOutput(output, WaterContainer.WATERSKIN));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, container(WaterContainer.CANTEEN))
-                .pattern(" L ")
-                .pattern("I I")
-                .pattern(" I ")
-                .define('L', Items.LEATHER)
-                .define('I', Items.IRON_INGOT)
-                .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
-                .save(gearOutput(output, WaterContainer.CANTEEN));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, container(WaterContainer.INSULATED_FLASK))
-                .pattern(" G ")
-                .pattern("WCW")
-                .pattern(" G ")
-                .define('G', Items.GOLD_INGOT)
-                .define('W', ItemTags.WOOL)
-                .define('C', container(WaterContainer.CANTEEN))
-                .unlockedBy("has_canteen", has(container(WaterContainer.CANTEEN)))
-                .save(gearOutput(output, WaterContainer.INSULATED_FLASK));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, container(WaterContainer.TIDEBOUND_CANTEEN))
+        // Thirst Was Taken 2's Copper Canteen inside the prismarine; the same with or without Crafting.
+        ForeignRecipeBuilder.of(RecipeSerializer.SHAPED_RECIPE)
                 .pattern("PHP")
                 .pattern("PCP")
-                .define('P', Items.PRISMARINE_SHARD)
-                .define('H', Items.HEART_OF_THE_SEA)
-                .define('C', container(WaterContainer.CANTEEN))
-                .unlockedBy("has_heart_of_the_sea", has(Items.HEART_OF_THE_SEA))
-                .save(gearOutput(output, WaterContainer.TIDEBOUND_CANTEEN));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, container(WaterContainer.HYDRATION_PACK))
+                .key('P', itemIngredient(Items.PRISMARINE_SHARD))
+                .key('H', itemIngredient(Items.HEART_OF_THE_SEA))
+                .key('C', ForeignRecipeBuilder.item(THIRST_COPPER_CANTEEN))
+                .result(itemId(container(WaterContainer.TIDEBOUND_CANTEEN)), 1)
+                .save(conditional(output, FeatureEnabledCondition.of(VitalityGear.TIDEBOUND_CANTEEN.itemPath)),
+                        ResourceIds.of(VitalityMod.MOD_ID, WaterContainer.TIDEBOUND_CANTEEN.itemPath));
+        // Thirst Was Taken 2's Waterskin as the bladder, in a leather harness.
+        ForeignRecipeBuilder.of(RecipeSerializer.SHAPED_RECIPE)
                 .pattern("LLL")
-                .pattern("DCD")
+                .pattern("DWD")
                 .pattern("L L")
-                .define('L', Items.LEATHER)
-                .define('D', Items.DIAMOND)
-                .define('C', container(WaterContainer.CANTEEN))
-                .unlockedBy("has_canteen", has(container(WaterContainer.CANTEEN)))
-                .save(gearOutput(output, WaterContainer.HYDRATION_PACK));
+                .key('L', itemIngredient(Items.LEATHER))
+                .key('D', itemIngredient(Items.DIAMOND))
+                .key('W', ForeignRecipeBuilder.item(THIRST_WATERSKIN))
+                .result(itemId(container(WaterContainer.HYDRATION_PACK)), 1)
+                .save(gearOutput(output, VitalityGear.HYDRATION_PACK), ResourceIds.of(VitalityMod.MOD_ID, WaterContainer.HYDRATION_PACK.itemPath));
         waterBlockRecipes(output);
     }
 
     private static void waterBlockRecipes(Consumer<FinishedRecipe> output) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, VitalityItems.charcoalFilter())
-                .pattern("SWS")
-                .pattern(" C ")
-                .define('S', Items.STRING)
-                .define('W', ItemTags.WOOL)
-                .define('C', Items.CHARCOAL)
-                .unlockedBy("has_charcoal", has(Items.CHARCOAL))
-                .save(gearOutput(output, VitalityGear.CHARCOAL_FILTER));
         // The barrel with a funnel of planks on top.
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, VitalityBlocks.rainBarrel())
                 .pattern("P P")
@@ -119,47 +93,15 @@ final class VitalityContainerRecipes {
                 .define('B', Items.BARREL)
                 .unlockedBy("has_barrel", has(Items.BARREL))
                 .save(gearOutput(output, VitalityGear.RAIN_BARREL));
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, VitalityBlocks.waterFilter())
-                .pattern("F")
-                .pattern("B")
-                .pattern("I")
-                .define('F', VitalityItems.charcoalFilter())
-                .define('B', Items.BARREL)
-                .define('I', Items.IRON_BARS)
-                .unlockedBy("has_charcoal_filter", has(VitalityItems.charcoalFilter()))
-                .save(gearOutput(output, VitalityGear.WATER_FILTER));
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, VitalityItems.strawHat())
                 .pattern("WWW")
                 .pattern("W W")
                 .define('W', Items.WHEAT)
                 .unlockedBy("has_wheat", has(Items.WHEAT))
                 .save(gearOutput(output, VitalityGear.STRAW_HAT));
-        // A glass tube with a redstone bulb, on an iron backing.
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, VitalityItems.thermometer())
-                .pattern("G")
-                .pattern("I")
-                .pattern("R")
-                .define('G', Items.GLASS)
-                .define('I', Items.IRON_INGOT)
-                .define('R', Items.REDSTONE)
-                .unlockedBy("has_redstone", has(Items.REDSTONE))
-                .save(gearOutput(output, VitalityGear.THERMOMETER));
-        // The same with or without Crafting: it needs no Crafting parts.
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, VitalityBlocks.copperStill())
-                .pattern("CGC")
-                .pattern("CUC")
-                .define('C', Items.COPPER_INGOT)
-                .define('G', Items.GLASS)
-                .define('U', Items.CAULDRON)
-                .unlockedBy("has_copper_ingot", has(Items.COPPER_INGOT))
-                .save(conditional(output, FeatureEnabledCondition.of(VitalityGear.COPPER_STILL.itemPath)));
     }
 
-    // The Tidebound Canteen needs no Crafting parts, so its recipe stays the same with Crafting installed.
     private static Consumer<FinishedRecipe> gearOutput(Consumer<FinishedRecipe> output, WaterContainer container) {
-        if (container == WaterContainer.TIDEBOUND_CANTEEN) {
-            return conditional(output, FeatureEnabledCondition.of(container.gear.itemPath));
-        }
         return gearOutput(output, container.gear);
     }
 
@@ -183,6 +125,14 @@ final class VitalityContainerRecipes {
 
     private static Item container(WaterContainer container) {
         return VitalityItems.container(container);
+    }
+
+    private static JsonElement itemIngredient(ItemLike item) {
+        return ForeignRecipeBuilder.ingredient(Ingredient.of(item));
+    }
+
+    private static String itemId(ItemLike item) {
+        return ResourceIds.itemId(item.asItem()).toString();
     }
 
     private static InventoryChangeTrigger.TriggerInstance has(ItemLike item) {

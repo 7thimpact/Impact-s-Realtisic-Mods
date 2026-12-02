@@ -34,9 +34,9 @@ Made with AI: written in large part by Claude Code (Anthropic). Forks must discl
 
 [[dependencies.${mod_id}]]
     modId="impactscrafting"
-    mandatory=false
+    mandatory=true
     versionRange="${impact_mod_version_range}"
-    ordering="NONE"
+    ordering="AFTER"
     side="BOTH"
 
 [[dependencies.${mod_id}]]

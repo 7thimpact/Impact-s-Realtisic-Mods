@@ -16,9 +16,7 @@ import java.util.Map;
 public final class InventoryTranslations {
     public static final String POCKETS_FULL = "message.impactsinventory.pockets_full";
     public static final String OPEN_PACK_KEY = "key.impactsinventory.open_pack";
-    public static final String OPEN_PACK_BUTTON = "button.impactsinventory.open_pack";
     public static final String OPEN_CHEST_PACK_KEY = "key.impactsinventory.open_chest_pack";
-    public static final String OPEN_CHEST_PACK_BUTTON = "button.impactsinventory.open_chest_pack";
     public static final String SORT_PACK_BUTTON = "button.impactsinventory.sort_pack";
     public static final String WORN_PACKS_TITLE = "container.impactsinventory.worn_packs";
     public static final String TOO_BIG_FOR_CHEST = "message.impactsinventory.too_big_for_chest";
@@ -58,6 +56,9 @@ public final class InventoryTranslations {
     public static final String JEI_NETHERITE_PACK_INFO = "jei.impactsinventory.info.netherite_pack";
     public static final String JEI_FRAME_PACK_INFO = "jei.impactsinventory.info.frame_pack";
 
+    public static final String CART_TOOLTIP = "tooltip.impactsinventory.cart";
+    public static final String HARNESS_TOOLTIP = "tooltip.impactsinventory.harness";
+
     public static final Map<String, String> ENGLISH = englishText();
 
     private InventoryTranslations() {
@@ -71,13 +72,20 @@ public final class InventoryTranslations {
         Map<String, String> english = new LinkedHashMap<>();
         english.put(POCKETS_FULL, "Pockets full");
         english.put(OPEN_PACK_KEY, "Open Back Pack");
-        english.put(OPEN_PACK_BUTTON, "Open back pack (%s)");
         english.put(OPEN_CHEST_PACK_KEY, "Open Chest Pack");
-        english.put(OPEN_CHEST_PACK_BUTTON, "Open chest pack (%s)");
         english.put(WORN_PACKS_TITLE, "Packs");
         english.put(TOO_BIG_FOR_CHEST, "Only a Satchel or a Backpack fits on your chest");
         english.put(SORT_PACK_BUTTON, "Sort the pack");
         english.put(CREATIVE_TAB, "Impact's Realistic Inventory");
+        english.put("item." + InventoryMod.MOD_ID + ".wooden_wheelbarrow", "Wooden Wheelbarrow");
+        english.put("item." + InventoryMod.MOD_ID + ".metal_wheelbarrow", "Metal Wheelbarrow");
+        english.put("item." + InventoryMod.MOD_ID + ".wagon", "Wagon");
+        english.put("item." + InventoryMod.MOD_ID + ".harness", "Harness");
+        english.put("entity." + InventoryMod.MOD_ID + ".wooden_wheelbarrow", "Wooden Wheelbarrow");
+        english.put("entity." + InventoryMod.MOD_ID + ".metal_wheelbarrow", "Metal Wheelbarrow");
+        english.put("entity." + InventoryMod.MOD_ID + ".wagon", "Wagon");
+        english.put(CART_TOOLTIP, "Sneak-use with an empty hand to take hold of it");
+        english.put(HARNESS_TOOLTIP, "Put it on a tamed horse to pull a Wagon");
         english.put(SATCHEL, "Satchel");
         english.put(BACKPACK, "Backpack");
         english.put(FRAME_PACK, "Frame Pack");

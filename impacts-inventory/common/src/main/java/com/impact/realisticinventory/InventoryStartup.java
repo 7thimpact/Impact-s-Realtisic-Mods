@@ -6,6 +6,7 @@ import com.impact.lib.attachment.PlayerAttachments;
 import com.impact.lib.backslot.BackSlot;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticinventory.advancement.InventoryTriggers;
+import com.impact.realisticinventory.cart.Carts;
 import com.impact.realisticinventory.config.InventoryClientConfig;
 import com.impact.realisticinventory.config.InventoryCommonConfig;
 import com.impact.realisticinventory.config.InventoryServerConfig;
@@ -39,6 +40,7 @@ public final class InventoryStartup {
         PlayerAttachments.register(HandSwitch.HOTBAR);
         PlayerAttachments.register(LockedSlotOverflow.MIGRATION);
         InventoryItems.register();
+        Carts.register();
         PackMenus.register();
         PlacedPacks.register();
         PackRecipes.register();

@@ -4,10 +4,12 @@ import com.impact.lib.platform.LoaderPlatform;
 import com.impact.lib.registry.CreativeTabs;
 import com.impact.lib.registry.ModRegistrar;
 import com.impact.realisticinventory.InventoryMod;
+import com.impact.realisticinventory.cart.Carts;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
@@ -27,7 +29,7 @@ public final class InventoryItems {
         for (PackKind kind : PackKind.values()) {
             PACKS.put(kind, registrar.register(Registries.ITEM, kind.itemPath(), () -> new PackItem(kind)));
         }
-        CreativeTabs.register(InventoryMod.MOD_ID, () -> new ItemStack(backpack()), InventoryItems::packs);
+        CreativeTabs.register(InventoryMod.MOD_ID, () -> new ItemStack(backpack()), InventoryItems::creativeTabItems);
     }
 
     public static PackItem satchel() {
@@ -44,6 +46,13 @@ public final class InventoryItems {
 
     public static PackItem pack(PackKind kind) {
         return PACKS.get(kind).get();
+    }
+
+    /** The packs, then the carts and the Harness. */
+    public static List<Item> creativeTabItems() {
+        List<Item> items = new ArrayList<>(packs());
+        items.addAll(Carts.items());
+        return items;
     }
 
     public static List<Item> packs() {

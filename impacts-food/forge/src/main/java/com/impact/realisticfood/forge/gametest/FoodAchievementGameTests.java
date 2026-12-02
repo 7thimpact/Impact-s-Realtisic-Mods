@@ -3,6 +3,8 @@ package com.impact.realisticfood.forge.gametest;
 import com.impact.lib.ImpactsLib;
 import com.impact.lib.gametest.ConfigOverrides;
 import com.impact.lib.gametest.MockPlayers;
+import com.impact.lib.grinding.BowlShattering;
+import com.impact.lib.grinding.Grinding;
 import com.impact.realisticfood.FoodMod;
 import com.impact.realisticfood.advancement.FoodAchievements;
 import com.impact.realisticfood.advancement.FoodAdvancements;
@@ -20,17 +22,19 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** Food milestone 12: the 26 achievements load, and the world events behind them grant them. */
+/** Food milestone 12: the 27 achievements load, and the world events behind them grant them. */
 @GameTestHolder(FoodMod.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class FoodAchievementGameTests {
-    private static final int SPEC_ACHIEVEMENTS = 26;
+    private static final int SPEC_ACHIEVEMENTS = 27;
     private static final String RECIPE_UNLOCKS_FOLDER = "recipes/";
 
     private FoodAchievementGameTests() {
@@ -44,7 +48,7 @@ public final class FoodAchievementGameTests {
                 .count();
         boolean hasCrafting = ImpactsLib.isLoaded(FoodMod.CRAFTING_MOD_ID);
         long expected = hasCrafting ? SPEC_ACHIEVEMENTS : SPEC_ACHIEVEMENTS - FoodAdvancements.NEEDS_CRAFTING.size();
-        helper.assertTrue(FoodAdvancements.all().size() == SPEC_ACHIEVEMENTS, "Food defines 26 achievements");
+        helper.assertTrue(FoodAdvancements.all().size() == SPEC_ACHIEVEMENTS, "Food defines 27 achievements");
         helper.assertTrue(loaded == expected, "All of them load (Stone Soup only with Crafting): expected " + expected + ", found " + loaded);
         helper.succeed();
     }
@@ -111,5 +115,25 @@ public final class FoodAchievementGameTests {
     private static boolean isDone(GameTestHelper helper, ServerPlayer player, ResourceLocation advancementId) {
         Advancement advancement = helper.getLevel().getServer().getAdvancements().getAdvancement(advancementId);
         return advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone();
+    }
+
+    @GameTest(templateNamespace = FoodSkeletonGameTests.LIB_NAMESPACE, template = FoodSkeletonGameTests.EMPTY_TEMPLATE)
+    public static void grindingAgainstAGlassBowlShattersIt(GameTestHelper helper) {
+        ServerPlayer player = MockPlayers.joinWorld(helper.getLevel());
+        player.setGameMode(GameType.SURVIVAL);
+        MockPlayers.endSpawnProtection(player);
+        try {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Grinding.woodenStick()));
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(FoodItems.glassBowl()));
+            float healthBefore = player.getHealth();
+            player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(player.getOffhandItem().isEmpty(), "The glass bowl shatters");
+            helper.assertTrue(player.getHealth() < healthBefore, "and cuts");
+            helper.assertTrue(player.getLastDamageSource() != null && player.getLastDamageSource().is(BowlShattering.SHATTERED_BOWL),
+                    "with the glass's own death message");
+        } finally {
+            MockPlayers.leaveWorld(player);
+        }
+        helper.succeed();
     }
 }

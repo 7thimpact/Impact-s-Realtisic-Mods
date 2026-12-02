@@ -1,5 +1,5 @@
 {
-  "parent": "impactsvitality:dry_spell",
+  "parent": "impactsvitality:stay_hydrated",
   "criteria": {
     "straw_hat_at_noon": {
       "conditions": {

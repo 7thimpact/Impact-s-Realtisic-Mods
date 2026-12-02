@@ -6,6 +6,7 @@
   "refmap": "impactsinventory.refmap.json",
   "mixins": [
     "AbstractContainerMenuLocksMixin",
+    "ContainerMenuOffHandMixin",
     "InventoryLocksMixin",
     "InventorySelectedSlotMixin",
     "ItemEntityPackFloatMixin",

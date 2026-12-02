@@ -47,6 +47,19 @@ public final class LibWeightGameTests {
     }
 
     @GameTest(template = EMPTY_TEMPLATE)
+    public static void metalsWeighFromTheirSmallestFormUp(GameTestHelper helper) {
+        double goldNugget = weightOf(Items.GOLD_NUGGET);
+        helper.assertTrue(Math.abs(weightOf(Items.GOLD_INGOT) - 9 * goldNugget) < CLOSE, "A gold ingot is 9 nuggets");
+        helper.assertTrue(Math.abs(weightOf(Items.GOLD_BLOCK) - 81 * goldNugget) < CLOSE, "A gold block is 81 nuggets: " + weightOf(Items.GOLD_BLOCK));
+        helper.assertTrue(weightOf(Items.GOLD_BLOCK) > weightOf(Items.IRON_BLOCK), "Gold is heavier than iron");
+        double dirt = weightOf(Items.DIRT);
+        for (Item metalBlock : List.of(Items.IRON_BLOCK, Items.GOLD_BLOCK, Items.COPPER_BLOCK)) {
+            helper.assertTrue(weightOf(metalBlock) > 10 * dirt, metalBlock + " is far heavier than dirt: " + weightOf(metalBlock));
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_TEMPLATE)
     public static void overridesFlowIntoWhatsMadeFromThem(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         try {

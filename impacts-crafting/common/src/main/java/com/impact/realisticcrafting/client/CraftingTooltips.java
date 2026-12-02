@@ -38,7 +38,6 @@ public final class CraftingTooltips {
         }
         hintNameOf(stack.getItem()).ifPresent(hintName -> ExpandableTooltip.create()
                 .section(Component.translatable(CraftingHints.NEXT_TITLE_KEY), Component.translatable(CraftingHints.nextKey(hintName)))
-                .section(Component.translatable(CraftingHints.MADE_FROM_TITLE_KEY), Component.translatable(CraftingHints.madeFromKey(hintName)))
                 .appendTo(tooltip));
     }
 

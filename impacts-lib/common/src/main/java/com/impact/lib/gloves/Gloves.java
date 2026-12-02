@@ -17,6 +17,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -34,20 +36,27 @@ import java.util.function.Supplier;
 /**
  * Gloves, and what working without them costs once another Impact mod is installed (Lib alone adds no gameplay):
  * every few wood blocks broken with an empty hand leave a splinter, rough tools (stone and wooden hammers, grinding
- * sticks) can splinter the hands on a blow, breaking or picking from thorny blocks pricks, and a Hot item in the off hand
- * burns. Worn gloves take each of
- * these instead, losing one use.
+ * sticks) can splinter the hands on a blow, and breaking or picking from thorny blocks pricks. Worn gloves make each of
+ * these less likely ({@code gloves.glovedHurtChance}), losing a use each time, and give a little Haste.
+ * <p>
+ * A Hot item burns the hand that holds it, gloves or not, unless the other hand holds tongs ({@code #impactslib:tongs},
+ * such as Salty's Realistic Forging's). Items in {@code #impactslib:hot_items} (a molten mold) are always Hot; items in
+ * {@code #impactslib:cool_handled} (a Hot Pebble) have a cool side the main hand holds them by.
  */
 public final class Gloves {
     public static final TagKey<Item> GLOVES = TagKey.create(Registries.ITEM, ResourceIds.of(ImpactsLib.MOD_ID, "gloves"));
     public static final TagKey<Item> ROUGH_TOOLS = TagKey.create(Registries.ITEM, ResourceIds.of(ImpactsLib.MOD_ID, "rough_tools"));
     public static final TagKey<Block> SPLINTERING_BLOCKS = TagKey.create(Registries.BLOCK, ResourceIds.of(ImpactsLib.MOD_ID, "splintering_blocks"));
+    public static final TagKey<Item> TONGS = TagKey.create(Registries.ITEM, ResourceIds.of(ImpactsLib.MOD_ID, "tongs"));
+    public static final TagKey<Item> HOT_ITEMS = TagKey.create(Registries.ITEM, ResourceIds.of(ImpactsLib.MOD_ID, "hot_items"));
+    public static final TagKey<Item> COOL_HANDLED = TagKey.create(Registries.ITEM, ResourceIds.of(ImpactsLib.MOD_ID, "cool_handled"));
     public static final TagKey<Block> THORNY_BLOCKS = TagKey.create(Registries.BLOCK, ResourceIds.of(ImpactsLib.MOD_ID, "thorny_blocks"));
     public static final ResourceKey<DamageType> SPLINTER = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceIds.of(ImpactsLib.MOD_ID, "splinter"));
     public static final ResourceKey<DamageType> THORNS = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceIds.of(ImpactsLib.MOD_ID, "hand_thorns"));
     public static final ResourceKey<DamageType> BURN = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceIds.of(ImpactsLib.MOD_ID, "hand_burn"));
     private static final ImpactsLog LOG = ImpactsLog.of(ImpactsLib.MOD_ID);
     private static final int REGISTERED_DURABILITY = 1;
+    private static final int HASTE_REFRESH_TICKS = 40;
     private static final Map<UUID, Integer> WOOD_BROKEN_BAREHANDED = new ConcurrentHashMap<>();
     private static volatile GloveSlotBackend backend = player -> ItemStack.EMPTY;
     private static Supplier<GloveItem> leatherGloves;
@@ -124,16 +133,29 @@ public final class Gloves {
         }
     }
 
-    /** Every tick: an item that reads Hot (a Hot Pebble) in the off hand burns a bare hand every so often. */
+    /** Every tick: worn gloves keep up their Haste, and a Hot item held without tongs burns every so often. */
     public static void onPlayerTick(ServerPlayer player) {
         LibServerConfig.GloveSettings settings = LibServerConfig.get().gloves;
+        if (player.tickCount % HASTE_REFRESH_TICKS == 0 && isHurtingHands(player) && !wornGloves(player).isEmpty() && settings.isGloveHasteOn.get()) {
+            player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, HASTE_REFRESH_TICKS * 2, 0, true, false, true));
+        }
         if (player.tickCount % settings.hotItemBurnIntervalTicks.get() != 0 || !isHurtingHands(player)) {
             return;
         }
-        OptionalInt offHandFahrenheit = ItemTemperatures.get(player.getOffhandItem());
-        if (offHandFahrenheit.isPresent() && TemperatureWord.of(offHandFahrenheit.getAsInt()) == TemperatureWord.HOT) {
-            hurtOrWearGloves(player, BURN, settings.hotItemBurnDamage.get(), "hot item");
+        boolean burnsMainHand = burns(player.getMainHandItem(), true) && !player.getOffhandItem().is(TONGS);
+        boolean burnsOffHand = burns(player.getOffhandItem(), false) && !player.getMainHandItem().is(TONGS);
+        if (burnsMainHand || burnsOffHand) {
+            burn(player, settings.hotItemBurnDamage.get());
         }
+    }
+
+    /** Whether a held item burns its hand: Hot by its temperature or by its tag, unless the main hand holds it by its cool side. */
+    public static boolean burns(ItemStack held, boolean isMainHand) {
+        if (held.isEmpty() || isMainHand && held.is(COOL_HANDLED)) {
+            return false;
+        }
+        OptionalInt fahrenheit = ItemTemperatures.get(held);
+        return held.is(HOT_ITEMS) || fahrenheit.isPresent() && TemperatureWord.of(fahrenheit.getAsInt()) == TemperatureWord.HOT;
     }
 
     /** Forgets a player who left. */
@@ -146,14 +168,28 @@ public final class Gloves {
         return hasOtherImpactMod && LibServerConfig.get().gloves.isEnabled.get() && !player.getAbilities().instabuild && !player.isSpectator();
     }
 
+    // Gloves wear a use and make the hurt less likely; bare hands always take it.
     private static void hurtOrWearGloves(ServerPlayer player, ResourceKey<DamageType> damageType, double damage, String cause) {
         ItemStack gloves = wornGloves(player);
         String playerName = player.getGameProfile().getName();
         if (!gloves.isEmpty()) {
             gloves.hurtAndBreak(1, player, wearer -> wearer.broadcastBreakEvent(EquipmentSlot.MAINHAND));
-            LOG.debug(LibLogCategories.GLOVES, "gloves took it", "player", playerName, "cause", cause, "gloves", ResourceIds.itemId(gloves.getItem()));
-            return;
+            boolean isSpared = player.getRandom().nextDouble() >= LibServerConfig.get().gloves.glovedHurtChance.get();
+            LOG.debug(LibLogCategories.GLOVES, "gloves worn", "player", playerName, "cause", cause, "gloves", ResourceIds.itemId(gloves.getItem()),
+                    "spared", isSpared);
+            if (isSpared) {
+                return;
+            }
         }
+        hurtHands(player, damageType, damage, cause);
+    }
+
+    private static void burn(ServerPlayer player, double damage) {
+        hurtHands(player, BURN, damage, "hot item");
+    }
+
+    private static void hurtHands(ServerPlayer player, ResourceKey<DamageType> damageType, double damage, String cause) {
+        String playerName = player.getGameProfile().getName();
         DamageSource source = new DamageSource(player.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(damageType));
         player.hurt(source, (float) damage);
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_HURT_SWEET_BERRY_BUSH, SoundSource.PLAYERS, 0.6F, 1.2F);

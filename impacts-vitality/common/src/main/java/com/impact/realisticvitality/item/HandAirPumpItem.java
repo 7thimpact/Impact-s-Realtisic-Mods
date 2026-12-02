@@ -18,8 +18,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * The Hand Air Pump, a wooden bellows for the early game: hold right-click with it in the main hand and an Air Bladder
- * in the off hand, in good air, and each stroke pumps the bladder one use fuller ({@link HandAirPumping}).
+ * The Hand Air Pump, a wooden bellows for the early game: hold right-click with it in the main hand and an Air Tank in
+ * the off hand, in good air, and each stroke pumps the tank a little fuller, up to its rating ({@link HandAirPumping}).
  */
 public final class HandAirPumpItem extends Item {
     public HandAirPumpItem() {

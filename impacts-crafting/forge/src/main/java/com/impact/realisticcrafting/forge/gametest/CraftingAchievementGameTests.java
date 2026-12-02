@@ -156,8 +156,7 @@ public final class CraftingAchievementGameTests {
     }
 
     private static boolean hasHintText(String hintName) {
-        return CraftingTranslations.ENGLISH.containsKey(CraftingHints.nextKey(hintName))
-                && CraftingTranslations.ENGLISH.containsKey(CraftingHints.madeFromKey(hintName));
+        return CraftingTranslations.ENGLISH.containsKey(CraftingHints.nextKey(hintName));
     }
 
     static void holdUse(ServerPlayer player) {

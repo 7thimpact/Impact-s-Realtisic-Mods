@@ -827,3 +827,9 @@ Changes made during implementation, following the handoff rule "follow the API a
     - JEI credits a recipe to its mod when the recipe's namespace differs from both its category's and its output's. That was every Crafting recipe for a vanilla item.
     - Lib's client-only mixin into JEI (`JeiRecipeCreditMixin`, `@Pseudo`, in the non-required `impactslib.forge.mixins.json`) leaves the line out for Impact recipes. Checked in a client: the Tool Crafting category's stick recipes show no credit.
     - The plan's other route, moving Crafting's replacement recipes to vanilla IDs, was dropped. Crafting's achievement counting, per-mod craft-time multipliers, `timing.recipeOverrides` keys and Lib's per-namespace tool-crafting overrides (the saw's doubled yields) all key on `impactscrafting:` recipe IDs.
+
+- **Third playtest (3.0.a, Dec 2026):**
+  - **Hints:** the "Made from:" lines are gone; only "Next step" stays.
+  - **Bucket mold:** using the fired mold with 3 iron ingots (`#forge:ingots/iron`) in the other hand fills it, so no table is needed. The grid recipe stays.
+  - **Molten bucket mold:** it's in `#impactslib:hot_items`. It burns the hand that holds it unless the other hand holds SRF's Blacksmith's Tongs.
+  - Food now requires Crafting.

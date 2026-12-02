@@ -2,6 +2,10 @@ package com.impact.realisticinventory.forge.client;
 
 import com.impact.lib.hud.HudLayout;
 import com.impact.realisticinventory.InventoryMod;
+import com.impact.realisticinventory.cart.CartKind;
+import com.impact.realisticinventory.cart.Carts;
+import com.impact.realisticinventory.client.CartModels;
+import com.impact.realisticinventory.client.CartRenderer;
 import com.impact.realisticinventory.client.ContainerPocketsLayout;
 import com.impact.realisticinventory.client.HandsHotbarRenderer;
 import com.impact.realisticinventory.client.InventoryKeys;
@@ -79,11 +83,16 @@ public final class InventoryForgeClient {
         for (PackKind kind : PackKind.values()) {
             event.registerLayerDefinition(WornPackModels.layerFor(kind), () -> WornPackModels.definitionFor(kind));
         }
+        for (CartKind kind : CartKind.values()) {
+            event.registerLayerDefinition(CartModels.layerFor(kind), () -> CartModels.definitionFor(kind));
+        }
     }
-
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(PlacedPacks.blockEntityType(), PlacedPackRenderer::new);
+        for (CartKind kind : CartKind.values()) {
+            event.registerEntityRenderer(Carts.entityType(kind), context -> new CartRenderer(context, kind));
+        }
     }
 
     /** Replaces vanilla's hotbar (and its separate off-hand slot) with the hands while the locks apply. */

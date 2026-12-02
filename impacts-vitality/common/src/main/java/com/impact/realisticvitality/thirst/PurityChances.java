@@ -2,7 +2,7 @@ package com.impact.realisticvitality.thirst;
 
 import java.util.List;
 
-/** Reads purity=number lists from the config ({@code purity.parchedChanceFactors}, {@code purity.vomitChances}). */
+/** Reads purity=number lists from the config ({@code purity.sicknessChances}, {@code purity.vomitChances}). */
 public final class PurityChances {
     private static final String SEPARATOR = "=";
 

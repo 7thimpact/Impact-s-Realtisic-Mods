@@ -6,7 +6,6 @@ import com.impact.lib.forge.datagen.ConditionalRecipes;
 import com.impact.lib.forge.datagen.GrindingRecipeBuilder;
 import com.impact.lib.forge.datagen.ToolCraftingRecipeBuilder;
 import com.impact.lib.grinding.GrinderTier;
-import com.impact.lib.grinding.Grinding;
 import com.impact.realisticfood.FoodMod;
 import com.impact.realisticfood.config.FoodFeature;
 import com.impact.realisticfood.cooking.CookingMethod;
@@ -22,7 +21,6 @@ import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -68,7 +66,6 @@ final class FoodBakingRecipes {
         flourRecipes(bakingOutput, flour);
         porridge(output, flour);
         vanillaGridBakingWithoutBaking(output);
-        grinders(output);
     }
 
     // A dough bakes in a furnace or smoker, goes flat on a campfire, and boils into dumplings.
@@ -137,22 +134,6 @@ final class FoodBakingRecipes {
                 .save(withoutBaking, ResourceIds.itemId(Items.PUMPKIN_PIE));
     }
 
-    // Lib's grinders from vanilla materials, without Crafting (its parts make them otherwise). None is a two-item stick
-    // and planks shape, which Salty's Realistic Forging's wood pestle takes.
-    private static void grinders(Consumer<FinishedRecipe> output) {
-        Consumer<FinishedRecipe> aloneOutput = conditional(output, ConditionalRecipes.modNotLoaded(FoodMod.CRAFTING_MOD_ID));
-        // A bowl set on a plank: planks alone in a bowl shape are vanilla's boat.
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Grinding.woodenBowl()).pattern("B").pattern("P").define('B', Items.BOWL).define('P', ItemTags.PLANKS)
-                .unlockedBy("has_bowl", InventoryChangeTrigger.TriggerInstance.hasItems(Items.BOWL)).save(aloneOutput, bakingId("wooden_grinder_bowl"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Grinding.stoneBowl()).pattern("C C").pattern("CCC").define('C', ItemTags.STONE_TOOL_MATERIALS)
-                .unlockedBy("has_cobblestone", InventoryChangeTrigger.TriggerInstance.hasItems(Items.COBBLESTONE)).save(aloneOutput, bakingId("stone_grinder_bowl"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Grinding.woodenStick()).pattern("S").pattern("S").pattern("P")
-                .define('S', Items.STICK).define('P', ItemTags.PLANKS)
-                .unlockedBy("has_stick", InventoryChangeTrigger.TriggerInstance.hasItems(Items.STICK)).save(aloneOutput, bakingId("wooden_grinding_stick"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Grinding.stoneStick()).pattern("S").pattern("S").pattern("C")
-                .define('S', Items.STICK).define('C', ItemTags.STONE_TOOL_MATERIALS)
-                .unlockedBy("has_cobblestone", InventoryChangeTrigger.TriggerInstance.hasItems(Items.COBBLESTONE)).save(aloneOutput, bakingId("stone_grinding_stick"));
-    }
 
     private static ResourceLocation bakingId(String name) {
         return ResourceIds.of(FoodMod.MOD_ID, BAKING_FOLDER + name);

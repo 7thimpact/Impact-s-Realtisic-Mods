@@ -511,3 +511,10 @@ Changes made during implementation, following the handoff rule "follow the API a
   - Vanilla foods and ingredients show what Food can make of them, behind Lib's "[Hold SHIFT]" (`client/PreparationHints`): wheat, potatoes, carrots, beetroot, raw meats and fish, eggs, bones, mushrooms and bowls. Each hint shows only while its feature (cutting, baking, soups, boiling, ice cubes) is on. Vanilla foods that dry, toast and boil also explain the three styles.
   - Boiling pots draw a small copy of each item inside (up to 8), lying flat on the water, bobbing and turning slowly. The pot state message carries them (channel protocol 2), and they're drawn after translucent blocks. The CLIENT setting `boiling.floatingItems` turns them off.
   - The grinder bowls look filled with what they hold. That's done in Lib; see Lib's SPEC.
+
+- **Third playtest (3.0.a, Dec 2026):**
+  - **Requires Crafting** (decided by the user). `mods.toml` makes `impactscrafting` mandatory, and the recipes for playing without Crafting are gone: the vanilla-material knives, spit and grinders.
+  - **Hints:** the preparation hints are one short line each under "Next:" ("Grind it into flour", "Cut it with a knife"). Long tooltips are trimmed ("Cooks faster", "Hot enough to boil water").
+  - **Achievement:** the hidden "Rock go Glass, Glass go Kaboom" is for grinding against a glass bowl, which shatters it (Lib's `#impactslib:fragile_bowls` lists the glass bowls, full or empty). It isn't needed for "Well Fed".
+  - **Hot Pebble:** it's in `#impactslib:cool_handled`, so the main hand still holds it safely; the off hand needs tongs.
+  - **Spoiling:** a GameTest checks that bread spoils slower at 13 °F than at 90 °F. Lib now catches up open containers every few seconds.

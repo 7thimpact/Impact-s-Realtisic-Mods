@@ -13,8 +13,9 @@ public final class InventoryLogCategories {
     public static final String MIGRATION = "migration";
     public static final String PACKS = "packs";
     public static final String SCREEN = "screen";
+    public static final String CARTS = "carts";
 
-    public static final List<String> ALL = List.of(STARTUP, HOTBAR, PICKUP, LOCKS, MIGRATION, PACKS, SCREEN);
+    public static final List<String> ALL = List.of(STARTUP, HOTBAR, PICKUP, LOCKS, MIGRATION, PACKS, SCREEN, CARTS);
 
     private InventoryLogCategories() {
     }
