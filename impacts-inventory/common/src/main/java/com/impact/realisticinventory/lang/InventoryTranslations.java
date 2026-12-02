@@ -56,6 +56,9 @@ public final class InventoryTranslations {
     public static final String JEI_NETHERITE_PACK_INFO = "jei.impactsinventory.info.netherite_pack";
     public static final String JEI_FRAME_PACK_INFO = "jei.impactsinventory.info.frame_pack";
 
+    public static final String CART_TOOLTIP = "tooltip.impactsinventory.cart";
+    public static final String HARNESS_TOOLTIP = "tooltip.impactsinventory.harness";
+
     public static final Map<String, String> ENGLISH = englishText();
 
     private InventoryTranslations() {
@@ -74,6 +77,15 @@ public final class InventoryTranslations {
         english.put(TOO_BIG_FOR_CHEST, "Only a Satchel or a Backpack fits on your chest");
         english.put(SORT_PACK_BUTTON, "Sort the pack");
         english.put(CREATIVE_TAB, "Impact's Realistic Inventory");
+        english.put("item." + InventoryMod.MOD_ID + ".wooden_wheelbarrow", "Wooden Wheelbarrow");
+        english.put("item." + InventoryMod.MOD_ID + ".metal_wheelbarrow", "Metal Wheelbarrow");
+        english.put("item." + InventoryMod.MOD_ID + ".wagon", "Wagon");
+        english.put("item." + InventoryMod.MOD_ID + ".harness", "Harness");
+        english.put("entity." + InventoryMod.MOD_ID + ".wooden_wheelbarrow", "Wooden Wheelbarrow");
+        english.put("entity." + InventoryMod.MOD_ID + ".metal_wheelbarrow", "Metal Wheelbarrow");
+        english.put("entity." + InventoryMod.MOD_ID + ".wagon", "Wagon");
+        english.put(CART_TOOLTIP, "Sneak-use with an empty hand to take hold of it");
+        english.put(HARNESS_TOOLTIP, "Put it on a tamed horse to pull a Wagon");
         english.put(SATCHEL, "Satchel");
         english.put(BACKPACK, "Backpack");
         english.put(FRAME_PACK, "Frame Pack");

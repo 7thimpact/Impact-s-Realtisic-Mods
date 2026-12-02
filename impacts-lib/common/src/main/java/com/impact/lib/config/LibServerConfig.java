@@ -82,6 +82,7 @@ public final class LibServerConfig {
         public final ConfigValue<Integer> woodenStickGrindTicks;
         public final ConfigValue<Integer> stoneStickGrindTicks;
         public final ConfigValue<Integer> bowlCapacity;
+        public final ConfigValue<Double> shatterDamage;
 
         private GrinderSettings(ConfigSpecBuilder builder) {
             woodenDurability = builder.defineInteger("woodenDurability", DEFAULT_WOODEN_DURABILITY,
@@ -94,6 +95,8 @@ public final class LibServerConfig {
                     MINIMUM_GRIND_TICKS, MAXIMUM_GRIND_TICKS, "Ticks to grind one item with a stone grinding stick.");
             bowlCapacity = builder.defineInteger("bowlCapacity", DEFAULT_BOWL_CAPACITY, MINIMUM_BOWL_CAPACITY, MAXIMUM_BOWL_CAPACITY,
                     "Items a grinder bowl holds in all (up to 2 kinds, for mixing dyes).");
+            shatterDamage = builder.defineDouble("shatterDamage", 3.0, 0.0, 100.0,
+                    "Damage of grinding against a glass bowl (#impactslib:fragile_bowls) in the off hand, which shatters it.");
         }
     }
 
@@ -147,6 +150,15 @@ public final class LibServerConfig {
 
     public static final class WeightSettings {
         private static final double MAXIMUM_WEIGHT = 10000.0;
+        /**
+         * Metal ingots and the raw ore they smelt from (gold is about twice as dense as iron or copper). Nuggets weigh a
+         * ninth of the ingot and blocks nine ingots by their recipes. Ingots are set rather than nuggets because smelting
+         * an ore block would otherwise give a lighter ingot.
+         */
+        private static final List<String> BASE_FORM_WEIGHTS = List.of(
+                "minecraft:iron_ingot=0.108", "minecraft:raw_iron=0.108",
+                "minecraft:gold_ingot=0.216", "minecraft:raw_gold=0.216",
+                "minecraft:copper_ingot=0.108", "minecraft:raw_copper=0.108");
 
         public final ConfigValue<Double> blockStackWeight;
         public final ConfigValue<Double> itemStackWeight;
@@ -157,8 +169,10 @@ public final class LibServerConfig {
                     "What a full stack of a raw block (one no recipe makes: dirt, logs, stone) weighs. One block weighs this divided by its stack size.");
             itemStackWeight = builder.defineDouble("itemStackWeight", 1.0, 0.0, MAXIMUM_WEIGHT,
                     "What a full stack of a raw item (raw ores, mob drops, crops) weighs. An item that stacks to 1 weighs all of it.");
-            overrides = builder.defineStringList("overrides", List.of(),
-                    "Weights of single items, as item=weight. Example: [\"minecraft:iron_ingot=0.1\"]. Everything crafted from an overridden item follows it.");
+            overrides = builder.defineStringList("overrides", BASE_FORM_WEIGHTS,
+                    "Weights of single items, as item=weight. Everything crafted from an overridden item follows it.",
+                    "The defaults weigh metal ingots, and raw ore as much as the ingot it smelts into: a nugget is a ninth of an",
+                    "ingot and a block nine ingots.");
         }
     }
 

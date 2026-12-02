@@ -57,6 +57,7 @@ public final class LibTranslations {
     public static final String SPLINTER_DEATH = "death.attack.impactslib.splinter";
     public static final String HAND_THORNS_DEATH = "death.attack.impactslib.hand_thorns";
     public static final String HAND_BURN_DEATH = "death.attack.impactslib.hand_burn";
+    public static final String SHATTERED_BOWL_DEATH = "death.attack.impactslib.shattered_bowl";
     public static final String GLOVES_TOOLTIP = "tooltip.impactslib.gloves";
     public static final String HOLD_SHIFT_HINT = "tooltip.impactslib.hold_shift";
     public static final String BOWL_HOW_TO_TITLE = "tooltip.impactslib.bowl_how_to.title";
@@ -84,6 +85,7 @@ public final class LibTranslations {
         english.put(SPLINTER_DEATH, "%1$s got one splinter too many");
         english.put(HAND_THORNS_DEATH, "%1$s grabbed one thorn too many");
         english.put(HAND_BURN_DEATH, "%1$s held on to something too hot");
+        english.put(SHATTERED_BOWL_DEATH, "%1$s found out why glass is glass");
         english.put(GLOVES_TOOLTIP, "Fewer splinters and thorns, and a little Haste");
         english.put(HOLD_SHIFT_HINT, "[Hold SHIFT to show how to use]");
         english.put(BOWL_HOW_TO_TITLE, "Loading:");

@@ -1,0 +1,30 @@
+{
+  "parent": "impactsfood:rise_and_grind",
+  "criteria": {
+    "shattered_a_bowl": {
+      "conditions": {},
+      "trigger": "impactslib:bowl_shattered"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsfood.rock_go_glass.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "impactsfood:glass_bowl"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsfood.rock_go_glass.title"
+    }
+  },
+  "requirements": [
+    [
+      "shattered_a_bowl"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

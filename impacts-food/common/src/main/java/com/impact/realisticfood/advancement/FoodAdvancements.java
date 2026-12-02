@@ -2,6 +2,7 @@ package com.impact.realisticfood.advancement;
 
 import com.impact.lib.ResourceIds;
 import com.impact.lib.advancement.ImpactsAdvancementBuilder;
+import com.impact.lib.advancement.LibTriggers;
 import com.impact.lib.advancement.ToolCraftedTrigger;
 import com.impact.realisticfood.FoodMod;
 import com.impact.realisticfood.food.BakingIngredient;
@@ -57,6 +58,8 @@ public final class FoodAdvancements {
     public static final ResourceLocation DOUGH_RE_MI = id("dough_re_mi");
     public static final ResourceLocation RISE_AND_GRIND = id("rise_and_grind");
     public static final ResourceLocation WELL_FED = id("well_fed");
+    /** Hidden, and not needed for "Well Fed": grinding against a glass bowl. */
+    public static final ResourceLocation ROCK_GO_GLASS = id("rock_go_glass");
     /** Only exists with Impact's Realistic Crafting installed. */
     public static final List<ResourceLocation> NEEDS_CRAFTING = List.of(STONE_SOUP);
     /** The soups "Master Chef" asks for: every soup with a recipe (Watery Soup has none). */
@@ -156,13 +159,16 @@ public final class FoodAdvancements {
                         .criterion("dumpling", hasItems(fixed(FixedFood.DUMPLING))),
                 ImpactsAdvancementBuilder.of(RISE_AND_GRIND, FoodItems.bakingIngredient(BakingIngredient.FLOUR)).parent(USE_YOUR_LOAF)
                         .criterion("has_flour", hasItems(FoodItems.bakingIngredient(BakingIngredient.FLOUR))),
+                ImpactsAdvancementBuilder.of(ROCK_GO_GLASS, FoodItems.glassBowl()).parent(RISE_AND_GRIND).hidden()
+                        .criterion("shattered_a_bowl", LibTriggers.BOWL_SHATTERED.anyPlayer()),
                 ImpactsAdvancementBuilder.of(WELL_FED, Items.CAKE).parent(DAY_IN_AND_DAY_OUT).challenge()
                         .criterion("earned_everything", FoodTriggers.WELL_FED.anyPlayer()));
     }
 
     /** Every Realistic Food achievement but "Well Fed" itself, for its check. */
     public static List<ResourceLocation> wellFedRequirements() {
-        return all().stream().map(ImpactsAdvancementBuilder::id).filter(advancementId -> !advancementId.equals(WELL_FED)).toList();
+        return all().stream().map(ImpactsAdvancementBuilder::id)
+                .filter(advancementId -> !advancementId.equals(WELL_FED) && !advancementId.equals(ROCK_GO_GLASS)).toList();
     }
 
     private static List<Item> masterChefSoups() {

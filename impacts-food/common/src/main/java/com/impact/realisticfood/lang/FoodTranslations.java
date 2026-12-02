@@ -180,6 +180,7 @@ public final class FoodTranslations {
         addAdvancement(translations, FoodAdvancements.USE_YOUR_LOAF, "Use Your Loaf", "Bake bread from Loaf Dough");
         addAdvancement(translations, FoodAdvancements.DOUGH_RE_MI, "Dough Re Mi", "Make a Dough Bun, a Flatbread and a Dumpling");
         addAdvancement(translations, FoodAdvancements.RISE_AND_GRIND, "Rise and Grind", "Grind wheat into Flour");
+        addAdvancement(translations, FoodAdvancements.ROCK_GO_GLASS, "Rock go Glass, Glass go Kaboom", "Grind against a glass bowl");
         addAdvancement(translations, FoodAdvancements.WELL_FED, "Well Fed", "Earn every other Realistic Food achievement");
     }
 

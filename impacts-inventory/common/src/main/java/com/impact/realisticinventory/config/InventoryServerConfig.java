@@ -20,6 +20,7 @@ public final class InventoryServerConfig {
     public final PickupSettings pickup;
     public final PackSettings packs;
     public final EncumbranceSettings encumbrance;
+    public final CartSettings carts;
     public final PackEnchantmentSettings packEnchantments;
     public final FirstJoinSettings firstJoin;
     public final ConfigFile file;
@@ -43,6 +44,9 @@ public final class InventoryServerConfig {
         builder.popSection();
         builder.pushSection("packEnchantments", "The pack enchantments: Floating Bag, Pull Ups and Feathering.");
         packEnchantments = new PackEnchantmentSettings(builder);
+        builder.popSection();
+        builder.pushSection("carts", "Wheelbarrows and wagons.");
+        carts = new CartSettings(builder);
         builder.popSection();
         builder.pushSection("firstJoin", "Joining a world with items in now-locked slots.");
         firstJoin = new FirstJoinSettings(builder);
@@ -231,4 +235,23 @@ public final class InventoryServerConfig {
 
     /** Where overflow items go on first join and when leaving creative mode. */
     public enum OverflowTarget { CHEST, DROP }
+
+    public static final class CartSettings {
+        private static final int MAXIMUM_ROWS = 6;
+
+        public final ConfigValue<Integer> woodenWheelbarrowRows;
+        public final ConfigValue<Integer> metalWheelbarrowRows;
+        public final ConfigValue<Integer> wagonRows;
+        public final ConfigValue<Integer> playerPullSlowness;
+        public final ConfigValue<Double> letGoDistance;
+
+        private CartSettings(ConfigSpecBuilder builder) {
+            woodenWheelbarrowRows = builder.defineInteger("woodenWheelbarrowRows", 1, 1, MAXIMUM_ROWS, "Rows of 9 slots in a Wooden Wheelbarrow.");
+            metalWheelbarrowRows = builder.defineInteger("metalWheelbarrowRows", 2, 1, MAXIMUM_ROWS, "Rows of 9 slots in a Metal Wheelbarrow.");
+            wagonRows = builder.defineInteger("wagonRows", 3, 1, MAXIMUM_ROWS, "Rows of 9 slots in a Wagon.");
+            playerPullSlowness = builder.defineInteger("playerPullSlowness", 2, 0, 10,
+                    "Levels of Slowness a player pulling a Wagon by hand gets (a horse in a Harness pulls it at full speed).");
+            letGoDistance = builder.defineDouble("letGoDistance", 8.0, 2.0, 64.0, "A cart further than this from whoever pulls it is let go.");
+        }
+    }
 }

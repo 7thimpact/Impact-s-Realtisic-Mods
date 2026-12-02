@@ -7,6 +7,8 @@ import com.impact.lib.crafting.ToolCrafting;
 import com.impact.lib.forge.datagen.ConditionalRecipes;
 import com.impact.lib.forge.datagen.ForeignRecipeBuilder;
 import com.impact.realisticinventory.InventoryMod;
+import com.impact.realisticinventory.cart.CartKind;
+import com.impact.realisticinventory.cart.Carts;
 import com.impact.realisticinventory.forge.condition.PacksEnabledCondition;
 import com.impact.realisticinventory.pack.InventoryItems;
 import com.impact.realisticinventory.pack.PackItem;
@@ -19,6 +21,7 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.SmithingTransformRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -53,6 +56,27 @@ final class InventoryRecipes extends RecipeProvider {
     protected void buildRecipes(Consumer<FinishedRecipe> output) {
         buildRecipesAlone(output);
         buildRecipesWithCrafting(output);
+        buildCartRecipes(output);
+    }
+
+    // The same with or without Crafting: wood or iron trays on a wheel, a chest on a wheeled bed, and a leather Harness.
+    private void buildCartRecipes(Consumer<FinishedRecipe> output) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.item(CartKind.WOODEN_WHEELBARROW))
+                .pattern("P P").pattern("PPP").pattern("SLS")
+                .define('P', ItemTags.PLANKS).define('S', Items.STICK).define('L', ItemTags.LOGS)
+                .unlockedBy("has_planks", has(ItemTags.PLANKS)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.item(CartKind.METAL_WHEELBARROW))
+                .pattern("I I").pattern("III").pattern("SLS")
+                .define('I', Items.IRON_INGOT).define('S', Items.STICK).define('L', ItemTags.LOGS)
+                .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.item(CartKind.WAGON))
+                .pattern("PCP").pattern("PPP").pattern("L L")
+                .define('P', ItemTags.PLANKS).define('C', Items.CHEST).define('L', ItemTags.LOGS)
+                .unlockedBy("has_chest", has(Items.CHEST)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.harness())
+                .pattern("L L").pattern("LIL").pattern(" D ")
+                .define('L', Items.LEATHER).define('I', Items.IRON_INGOT).define('D', Items.LEAD)
+                .unlockedBy("has_leather", has(Items.LEATHER)).save(output);
     }
 
     private void buildRecipesAlone(Consumer<FinishedRecipe> output) {
