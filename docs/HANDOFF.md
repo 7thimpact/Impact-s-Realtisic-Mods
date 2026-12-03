@@ -19,6 +19,9 @@ This file is for each AI session that picks up a piece of this project. Read it 
 - **What changed in 3.0.a and 4.0.a:** each mod's `SPEC.md`, under "Implementation changes" (the last entries,
   "Third playtest" and "Mods.md overhaul").
 
+- **Fourth playtest (Dec 2026):** the user's changes and bugs are split by mod in `docs/plans/playtest-4.md`, with
+  their answers so far. Each area's session takes its own section.
+
 ## Setting up a session
 
 1. **JDK 17.** If it's missing: `apt-get install -y openjdk-17-jdk-headless`. Gradle can also download one itself.
