@@ -186,6 +186,7 @@ public final class LibServerConfig {
         public final ConfigValue<Integer> workGlovesDurability;
         public final ConfigValue<Double> hotItemBurnDamage;
         public final ConfigValue<Integer> hotItemBurnIntervalTicks;
+        public final ConfigValue<Boolean> isOffHandRefusingHotItems;
         public final ConfigValue<Double> glovedHurtChance;
         public final ConfigValue<Boolean> isGloveHasteOn;
 
@@ -202,10 +203,13 @@ public final class LibServerConfig {
             workGlovesDurability = builder.defineInteger("workGlovesDurability", 500, 1, 100000, "Uses Work Gloves last.");
             hotItemBurnDamage = builder.defineDouble("hotItemBurnDamage", 1.0, 0.0, 100.0,
                     "Damage of holding a Hot item without tongs (#impactslib:tongs) in the other hand. Gloves don't help.");
-            hotItemBurnIntervalTicks = builder.defineInteger("hotItemBurnIntervalTicks", 40, 1, 72000, "Ticks between burns from a Hot item.");
+            hotItemBurnIntervalTicks = builder.defineInteger("hotItemBurnIntervalTicks", 10, 1, 72000,
+                    "Ticks between burns from a Hot item. 10 is the pace of standing in fire.");
+            isOffHandRefusingHotItems = builder.defineBoolean("offHandRefusesHotItems", true,
+                    "The off hand can't hold a Hot item, even with tongs: it goes into the inventory (or drops when that's full).");
             glovedHurtChance = builder.defineDouble("glovedHurtChance", 0.5, 0.0, 1.0,
                     "Chance a splinter or thorn still hurts through worn gloves (0.5 = half as often as bare-handed).");
-            isGloveHasteOn = builder.defineBoolean("gloveHaste", true, "Worn gloves give Haste I.");
+            isGloveHasteOn = builder.defineBoolean("gloveHaste", true, "Worn Work Gloves give Haste I (Leather Gloves don't).");
         }
     }
 }

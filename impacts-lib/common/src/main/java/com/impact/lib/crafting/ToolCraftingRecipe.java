@@ -32,8 +32,13 @@ import java.util.Set;
  * recipe doesn't list never matches. Optional fields: {@code byproducts} (given through Give or drop),
  * {@code remainders} (what an ingredient leaves behind), {@code craft_ticks} (Crafting's timer) and
  * {@code copy_nbt_from} (an ingredient whose NBT the result takes).
+ * <p>
+ * The vanilla recipe book shows these recipes with their tools ({@link ToolCraftingBookLayout}) and fills the grid
+ * from them, worn tools included. {@link #getIngredients()} stays the shape's alone, for mods that read a recipe's
+ * materials; the book reads {@link #bookIngredients()}. Lib's Forge module makes the recipes through
+ * {@link ToolCrafting#useRecipeFactory}, so the book places them by their layout's width and height.
  */
-public final class ToolCraftingRecipe implements CraftingRecipe {
+public class ToolCraftingRecipe implements CraftingRecipe {
     public static final int NO_CRAFT_TICKS = -1;
 
     private final CraftingRecipe shape;
@@ -43,6 +48,7 @@ public final class ToolCraftingRecipe implements CraftingRecipe {
     private final List<CraftRemainder> remainders;
     private final int craftTicks;
     private final Optional<Ingredient> nbtSource;
+    private final Optional<ToolCraftingBookLayout> bookLayout;
 
     public ToolCraftingRecipe(CraftingRecipe shape, List<Ingredient> tools, int toolDamage, List<Byproduct> byproducts,
                               List<CraftRemainder> remainders, int craftTicks, Optional<Ingredient> nbtSource) {
@@ -53,6 +59,25 @@ public final class ToolCraftingRecipe implements CraftingRecipe {
         this.remainders = List.copyOf(remainders);
         this.craftTicks = craftTicks;
         this.nbtSource = nbtSource;
+        this.bookLayout = ToolCraftingBookLayout.of(shape, this.tools);
+        ToolCrafting.rememberBookTools(shape.getId(), this.tools);
+    }
+
+    /** Makes a recipe from its parts: {@link ToolCraftingRecipe}'s constructor, or a loader's subclass of it. */
+    @FunctionalInterface
+    public interface Factory {
+        ToolCraftingRecipe create(CraftingRecipe shape, List<Ingredient> tools, int toolDamage, List<Byproduct> byproducts,
+                                  List<CraftRemainder> remainders, int craftTicks, Optional<Ingredient> nbtSource);
+    }
+
+    /** How the recipe book shows the recipe, tools included; nothing when it can't (the recipe stays out of the book). */
+    public Optional<ToolCraftingBookLayout> bookLayout() {
+        return bookLayout;
+    }
+
+    /** The recipe book's ingredients: the layout's cells, tools included, or the shape's when there's no layout. */
+    public NonNullList<Ingredient> bookIngredients() {
+        return bookLayout.map(ToolCraftingBookLayout::ingredients).orElseGet(shape::getIngredients);
     }
 
     /** The vanilla shaped or shapeless recipe the non-tool items must match. */
@@ -115,9 +140,10 @@ public final class ToolCraftingRecipe implements CraftingRecipe {
         return remaining;
     }
 
+    // The tools need their own cells, so the shape alone fitting isn't enough.
     @Override
     public boolean canCraftInDimensions(int width, int height) {
-        return shape.canCraftInDimensions(width, height);
+        return bookLayout.map(layout -> layout.fits(width, height)).orElseGet(() -> shape.canCraftInDimensions(width, height));
     }
 
     @Override
@@ -145,10 +171,16 @@ public final class ToolCraftingRecipe implements CraftingRecipe {
         return shape.category();
     }
 
-    // The recipe book can't place tools, so these stay out of it; JEI shows them in Lib's own category.
+    // Only a recipe whose shape and tools don't fit a 3×3 grid together stays out of the recipe book.
     @Override
     public boolean isSpecial() {
-        return true;
+        return bookLayout.isEmpty();
+    }
+
+    // An ingredient whose tag holds nothing (another mod's item, not installed) hides the recipe from the book.
+    @Override
+    public boolean isIncomplete() {
+        return shape.isIncomplete() || tools.stream().anyMatch(tool -> tool.getItems().length == 0);
     }
 
     @Override
@@ -242,7 +274,7 @@ public final class ToolCraftingRecipe implements CraftingRecipe {
             List<CraftRemainder> remainders = new ArrayList<>();
             GsonHelper.getAsJsonArray(json, REMAINDERS_FIELD, new JsonArray()).forEach(entry -> remainders.add(CraftRemainder.fromJson(entry.getAsJsonObject())));
             Optional<Ingredient> nbtSource = json.has(COPY_NBT_FROM_FIELD) ? Optional.of(Ingredient.fromJson(json.get(COPY_NBT_FROM_FIELD))) : Optional.empty();
-            return new ToolCraftingRecipe(shape, tools, GsonHelper.getAsInt(json, TOOL_DAMAGE_FIELD, DEFAULT_TOOL_DAMAGE), byproducts, remainders,
+            return ToolCrafting.newRecipe(shape, tools, GsonHelper.getAsInt(json, TOOL_DAMAGE_FIELD, DEFAULT_TOOL_DAMAGE), byproducts, remainders,
                     GsonHelper.getAsInt(json, CRAFT_TICKS_FIELD, NO_CRAFT_TICKS), nbtSource);
         }
 
@@ -258,7 +290,7 @@ public final class ToolCraftingRecipe implements CraftingRecipe {
             List<CraftRemainder> remainders = buffer.readList(CraftRemainder::fromNetwork);
             int craftTicks = buffer.readInt();
             Optional<Ingredient> nbtSource = buffer.readOptional(Ingredient::fromNetwork);
-            return new ToolCraftingRecipe(shape, tools, toolDamage, byproducts, remainders, craftTicks, nbtSource);
+            return ToolCrafting.newRecipe(shape, tools, toolDamage, byproducts, remainders, craftTicks, nbtSource);
         }
 
         @Override

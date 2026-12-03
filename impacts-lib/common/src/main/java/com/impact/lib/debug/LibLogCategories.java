@@ -21,9 +21,12 @@ public final class LibLogCategories {
     public static final String TEMPERATURE = "temperature";
     public static final String WEIGHT = "weight";
     public static final String GLOVES = "gloves";
+    public static final String MERGING = "merging";
+    public static final String RECIPE_BOOK = "recipebook";
 
     public static final List<String> ALL = List.of(STARTUP, REGISTRY, TOOL_CRAFTING, GRINDER, HOLD_TO_USE, USES,
-            GIVE_OR_DROP, COUNTERS, LAYOUT, PROVIDERS, CONFLICTS, AUDIT, TEMPERATURE, WEIGHT, GLOVES);
+            GIVE_OR_DROP, COUNTERS, LAYOUT, PROVIDERS, CONFLICTS, AUDIT, TEMPERATURE, WEIGHT, GLOVES,
+            MERGING, RECIPE_BOOK);
 
     private LibLogCategories() {
     }

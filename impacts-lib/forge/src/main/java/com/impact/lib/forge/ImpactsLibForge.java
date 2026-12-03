@@ -6,10 +6,12 @@ import com.impact.lib.StartupSummary;
 import com.impact.lib.advancement.LoneLibAchievement;
 import com.impact.lib.audit.RecipeChecks;
 import com.impact.lib.command.ImpactsCommands;
+import com.impact.lib.crafting.ToolCrafting;
 import com.impact.lib.forge.client.LibForgeClient;
 import com.impact.lib.forge.compat.curios.LibCurios;
 import com.impact.lib.forge.condition.NoImpactModsCondition;
 import com.impact.lib.forge.config.ServerConfigResync;
+import com.impact.lib.forge.crafting.BookPlacedToolCraftingRecipe;
 import com.impact.lib.forge.crafting.WaterBottleIngredient;
 import com.impact.lib.forge.datagen.LibDataGenerators;
 import com.impact.lib.forge.event.ImpactsModsReadyEvent;
@@ -43,6 +45,7 @@ import net.minecraftforge.registries.RegisterEvent;
 @Mod(ImpactsLib.MOD_ID)
 public final class ImpactsLibForge {
     public ImpactsLibForge(FMLJavaModLoadingContext context) {
+        ToolCrafting.useRecipeFactory(BookPlacedToolCraftingRecipe::new);
         ForgeModConstruction.run(context, LibStartup::onModConstruction);
         ServerConfigResync.register(LibNetwork.channel());
         IEventBus modEventBus = context.getModEventBus();

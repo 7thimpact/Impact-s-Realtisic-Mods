@@ -90,6 +90,26 @@ public final class LibGloveGameTests {
         });
     }
 
+    @GameTest(template = EMPTY_TEMPLATE)
+    public static void aHotItemBurnsAtFiresPace(GameTestHelper helper) {
+        helper.assertTrue(LibServerConfig.get().gloves.hotItemBurnIntervalTicks.get() == 10, "Hot items burn every 10 ticks, like fire");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_TEMPLATE)
+    public static void theOffHandLetsGoOfAHotItem(GameTestHelper helper) {
+        ItemStack hot = new ItemStack(Items.STONE);
+        ItemTemperatures.set(hot, HOT_FAHRENHEIT);
+        withPlayer(helper, player -> {
+            player.setItemInHand(InteractionHand.OFF_HAND, hot.copy());
+            Gloves.onPlayerTick(player);
+            boolean isHurting = !ImpactsLib.registeredImpactMods().isEmpty();
+            helper.assertTrue(player.getOffhandItem().isEmpty() == isHurting,
+                    isHurting ? "A hot item leaves the off hand" : "Lib alone adds no gameplay");
+            boolean isKept = player.getInventory().items.stream().anyMatch(stack -> stack.is(Items.STONE)) || !isHurting;
+            helper.assertTrue(isKept, "and goes into the inventory");
+        });
+    }
 
     private static void breakLogs(ServerPlayer player, int count) {
         for (int log = 0; log < count; log++) {

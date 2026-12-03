@@ -1,5 +1,6 @@
 package com.impact.lib.forge.datagen;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.impact.lib.ResourceIds;
 import net.minecraft.data.recipes.FinishedRecipe;
@@ -18,6 +19,7 @@ import java.util.function.Consumer;
  * one gated by {@code forge:mod_loaded <mod>}, one by {@code forge:not} of it (Lib's spec, "Integration API").
  */
 public final class ConditionalRecipes {
+    private static final Gson GSON = new Gson();
     private static final String CONDITIONS_KEY = "conditions";
     private static final String WITH_MOD_SEPARATOR = "_with_";
 
@@ -75,10 +77,19 @@ public final class ConditionalRecipes {
         @Override
         public JsonObject serializeAdvancement() {
             JsonObject advancement = delegate.serializeAdvancement();
-            if (advancement != null) {
-                advancement.add(CONDITIONS_KEY, CraftingHelper.serialize(conditions.toArray(ICondition[]::new)));
+            if (advancement == null) {
+                return null;
             }
-            return advancement;
+            JsonObject renamed = withRecipeIdRenamed(advancement);
+            renamed.add(CONDITIONS_KEY, CraftingHelper.serialize(conditions.toArray(ICondition[]::new)));
+            return renamed;
+        }
+
+        // A pair's "_with_<mod>" recipe is unlocked and rewarded under its own ID, not the delegate's.
+        private JsonObject withRecipeIdRenamed(JsonObject advancement) {
+            String delegateId = GSON.toJson(delegate.getId().toString());
+            String ownId = GSON.toJson(id.toString());
+            return GSON.fromJson(GSON.toJson(advancement).replace(delegateId, ownId), JsonObject.class);
         }
 
         @Override
