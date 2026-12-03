@@ -119,6 +119,11 @@ public final class FoodAchievements {
                 FoodTriggers.SLAB_EXPLOSIONS_CAUGHT_OFTEN);
     }
 
+    /** A campfire burnt the food on a plain slab: everyone close enough to see it earns "Cutting Corners". */
+    public static void onPlainSlabFoodBurnt(ServerLevel level, BlockPos position) {
+        playersNear(level, position).forEach(FoodTriggers.PLAIN_SLAB_FOOD_BURNT::trigger);
+    }
+
     private static boolean isCountedMade(ItemStack made) {
         return made.is(FoodItems.fixedFood(FixedFood.BURNT_FOOD)) || made.is(FoodItems.fixedFood(FixedFood.MUSH));
     }

@@ -76,6 +76,8 @@ public final class FoodAdvancements {
             PERFECTIONIST_GONE_IMPERFECT);
     /** Hidden, and not needed for "Well Fed": grinding against a glass bowl. */
     public static final ResourceLocation ROCK_GO_GLASS = id("rock_go_glass");
+    /** Hidden, and not needed for "Well Fed": a campfire under food on a plain slab. */
+    public static final ResourceLocation CUTTING_CORNERS = id("cutting_corners");
     /** Only exists with Impact's Realistic Crafting installed. */
     public static final List<ResourceLocation> NEEDS_CRAFTING = List.of(STONE_SOUP);
     /** The soups "Master Chef" asks for: every soup with a recipe (Watery Soup has none). */
@@ -205,6 +207,8 @@ public final class FoodAdvancements {
                         .criterion("burnt_many_foods", FoodTriggers.BURNT_FOODS_MADE_OFTEN.anyPlayer()),
                 ImpactsAdvancementBuilder.of(INTERESTING_DIET, fixed(FixedFood.MUSH)).parent(MUSH_ADO_ABOUT_NOTHING).challenge()
                         .criterion("made_many_globs", FoodTriggers.MUSHY_GLOBS_MADE_OFTEN.anyPlayer()),
+                ImpactsAdvancementBuilder.of(CUTTING_CORNERS, Items.CAMPFIRE).parent(GRILL_NIGHT).hidden()
+                        .criterion("burnt_slab_food", FoodTriggers.PLAIN_SLAB_FOOD_BURNT.anyPlayer()),
                 ImpactsAdvancementBuilder.of(THINK_FAST, Items.TNT).parent(GRILL_NIGHT).challenge().hidden()
                         .criterion("caught_in_explosion", FoodTriggers.CAUGHT_IN_SLAB_EXPLOSION.anyPlayer()),
                 ImpactsAdvancementBuilder.of(HELLS_KITCHEN, Items.FIRE_CHARGE).parent(THINK_FAST).challenge().hidden()
@@ -213,10 +217,11 @@ public final class FoodAdvancements {
                         .criterion("caught_in_iron_explosion", FoodTriggers.CAUGHT_IN_IRON_SLAB_EXPLOSION.anyPlayer()));
     }
 
-    /** Every Realistic Food achievement but "Well Fed" itself, the glass bowl joke and the Mythic ones, for its check. */
+    /** Every Realistic Food achievement but "Well Fed" itself, the glass bowl and plain slab jokes and the Mythic ones, for its check. */
     public static List<ResourceLocation> wellFedRequirements() {
         return all().stream().map(ImpactsAdvancementBuilder::id)
                 .filter(advancementId -> !advancementId.equals(WELL_FED) && !advancementId.equals(ROCK_GO_GLASS))
+                .filter(advancementId -> !advancementId.equals(CUTTING_CORNERS))
                 .filter(advancementId -> !MYTHIC.contains(advancementId)).toList();
     }
 

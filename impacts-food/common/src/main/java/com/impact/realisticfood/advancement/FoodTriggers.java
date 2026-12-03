@@ -43,6 +43,8 @@ public final class FoodTriggers {
     public static final EventTrigger CAUGHT_IN_IRON_SLAB_EXPLOSION = event("caught_in_iron_slab_explosion");
     /** Caught in {@code counters.slabExplosionsCaught} Cooking Slab explosions ("Hell's Kitchen"). */
     public static final EventTrigger SLAB_EXPLOSIONS_CAUGHT_OFTEN = event("slab_explosions_caught_often");
+    /** Food on a plain slab burnt by a campfire under it ("Cutting Corners"). */
+    public static final EventTrigger PLAIN_SLAB_FOOD_BURNT = event("plain_slab_food_burnt");
     /** Every other Realistic Food achievement earned ("Well Fed"). */
     public static final EventTrigger WELL_FED = event("well_fed");
     /** Lib counter of every styled food eaten, per item ("Taste Tester"). */
@@ -66,7 +68,8 @@ public final class FoodTriggers {
     public static void registerAll() {
         List.of(CAULDRON_BOILED, SOUP_LADLED, RAW_FOOD_SICKNESS, CAMPFIRE_BUCKET_BOILED, STONE_BOILED, SPIT_MOUNTED, BREAD_BAKED,
                         DAY_IN_AND_DAY_OUT, TASTE_TESTER, SPIT_TURNED_OFTEN, ATE_DANGEROUSLY_RAW, ATE_ALWAYS_UNSAFE, BURNT_FOODS_MADE_OFTEN,
-                        MUSHY_GLOBS_MADE_OFTEN, CAUGHT_IN_SLAB_EXPLOSION, CAUGHT_IN_IRON_SLAB_EXPLOSION, SLAB_EXPLOSIONS_CAUGHT_OFTEN, WELL_FED)
+                        MUSHY_GLOBS_MADE_OFTEN, CAUGHT_IN_SLAB_EXPLOSION, CAUGHT_IN_IRON_SLAB_EXPLOSION, SLAB_EXPLOSIONS_CAUGHT_OFTEN, PLAIN_SLAB_FOOD_BURNT,
+                        WELL_FED)
                 .forEach(trigger -> LoaderPlatform.current().registerCriterionTrigger(trigger));
     }
 
