@@ -5,6 +5,8 @@ import com.impact.lib.client.TemperatureReadingsClient;
 import com.impact.lib.forge.client.animation.PlayerAnimatorHoldMotions;
 import com.impact.lib.grinding.BowlLook;
 import com.impact.lib.grinding.Grinding;
+import com.impact.lib.merging.StackMerging;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.world.item.Item;
@@ -42,6 +44,10 @@ public final class LibForgeClient {
     private static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
             TemperatureReadingsClient.tick();
+            Minecraft client = Minecraft.getInstance();
+            if (client.level != null) {
+                StackMerging.updateGameTime(client.level.getGameTime());
+            }
         }
     }
 

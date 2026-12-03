@@ -1,6 +1,7 @@
 package com.impact.lib.forge;
 
 import com.impact.lib.gloves.Gloves;
+import com.impact.lib.merging.StackMerging;
 import com.impact.lib.temperature.CarriedItemTemperatures;
 import com.impact.lib.temperature.ContainerTemperatureHooks;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +20,7 @@ final class LibTemperatureEvents {
 
     static void register() {
         MinecraftForge.EVENT_BUS.addListener(LibTemperatureEvents::onPlayerTick);
+        MinecraftForge.EVENT_BUS.addListener(LibTemperatureEvents::onServerTick);
         MinecraftForge.EVENT_BUS.addListener(LibTemperatureEvents::onContainerOpened);
         MinecraftForge.EVENT_BUS.addListener(LibTemperatureEvents::onContainerClosed);
         MinecraftForge.EVENT_BUS.addListener(LibTemperatureEvents::onRightClickBlock);
@@ -30,6 +32,13 @@ final class LibTemperatureEvents {
             CarriedItemTemperatures.tick(player);
             ContainerTemperatureHooks.onPlayerTick(player);
             Gloves.onPlayerTick(player);
+        }
+    }
+
+    // Stack merge rules compare against the time now (Food's freshness labels).
+    private static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase == TickEvent.Phase.START) {
+            StackMerging.updateGameTime(event.getServer().overworld().getGameTime());
         }
     }
 

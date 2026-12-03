@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.impact.lib.ResourceIds;
 import com.impact.lib.crafting.ToolCrafting;
+import net.minecraft.advancements.CriterionTriggerInstance;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -18,8 +19,9 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Writes {@code impactslib:tool_crafting} recipes in data generation, shaped or shapeless. These recipes stay out of
- * the recipe book, so they have no unlock advancement.
+ * Writes {@code impactslib:tool_crafting} recipes in data generation, shaped or shapeless, each with an unlock
+ * advancement for the recipe book under {@code <namespace>:recipes/tool_crafting/<path>}. It unlocks the recipe when
+ * the player first holds any of its ingredients or tools, unless {@link #unlockedBy} names the criteria instead.
  */
 public final class ToolCraftingRecipeBuilder {
     private static final int DEFAULT_TOOL_DAMAGE = 1;
@@ -35,6 +37,7 @@ public final class ToolCraftingRecipeBuilder {
     private int toolDamage = DEFAULT_TOOL_DAMAGE;
     private Integer craftTicks;
     private Ingredient nbtSource;
+    private final Map<String, CriterionTriggerInstance> unlockCriteria = new LinkedHashMap<>();
 
     private ToolCraftingRecipeBuilder(ItemStack result) {
         this.result = result.copy();
@@ -114,8 +117,21 @@ public final class ToolCraftingRecipeBuilder {
         return this;
     }
 
+    /** A criterion that unlocks the recipe; naming any replaces the default (holding an ingredient or tool). */
+    public ToolCraftingRecipeBuilder unlockedBy(String criterionName, CriterionTriggerInstance criterion) {
+        unlockCriteria.put(criterionName, criterion);
+        return this;
+    }
+
     public void save(Consumer<FinishedRecipe> output, ResourceLocation recipeId) {
-        output.accept(new Result(recipeId, toJson()));
+        output.accept(new Result(recipeId, toJson(), ToolCraftingUnlocks.advancementJson(recipeId, unlockCriteria, unlockIngredients())));
+    }
+
+    // The default unlock: holding any ingredient or tool.
+    private List<Ingredient> unlockIngredients() {
+        List<Ingredient> unlockedByHolding = new ArrayList<>(pattern.isEmpty() ? ingredients : key.values());
+        unlockedByHolding.addAll(tools);
+        return unlockedByHolding;
     }
 
     private JsonObject toJson() {
@@ -177,7 +193,7 @@ public final class ToolCraftingRecipeBuilder {
         return itemObject;
     }
 
-    private record Result(ResourceLocation id, JsonObject recipeFields) implements FinishedRecipe {
+    private record Result(ResourceLocation id, JsonObject recipeFields, JsonObject advancement) implements FinishedRecipe {
         @Override
         public void serializeRecipeData(JsonObject json) {
             recipeFields.entrySet().forEach(field -> json.add(field.getKey(), field.getValue()));
@@ -195,12 +211,12 @@ public final class ToolCraftingRecipeBuilder {
 
         @Override
         public JsonObject serializeAdvancement() {
-            return null;
+            return advancement;
         }
 
         @Override
         public ResourceLocation getAdvancementId() {
-            return null;
+            return ToolCraftingUnlocks.advancementId(id);
         }
     }
 }

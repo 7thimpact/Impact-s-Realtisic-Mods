@@ -10,6 +10,7 @@ import com.impact.lib.log.ImpactsLog;
 import com.impact.lib.platform.LoaderPlatform;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -17,6 +18,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.ArrayList;
@@ -45,6 +47,8 @@ public final class ToolCrafting {
     };
     private static final Map<String, ToolCraftingOverrides> OVERRIDES_BY_NAMESPACE = new ConcurrentHashMap<>();
     private static final List<Consumer<CompletedToolCraft>> CRAFTED_LISTENERS = new CopyOnWriteArrayList<>();
+    private static final Map<ResourceLocation, List<Ingredient>> BOOK_TOOLS_BY_RECIPE = new ConcurrentHashMap<>();
+    private static volatile ToolCraftingRecipe.Factory recipeFactory = ToolCraftingRecipe::new;
     private static Supplier<ToolCraftingRecipe.Serializer> serializer;
 
     private ToolCrafting() {
@@ -54,6 +58,40 @@ public final class ToolCrafting {
     public static void register() {
         serializer = LoaderPlatform.current().registrar(ImpactsLib.MOD_ID)
                 .register(Registries.RECIPE_SERIALIZER, "tool_crafting", ToolCraftingRecipe.Serializer::new);
+    }
+
+    /** Lib's Forge module: recipes the recipe book places by their layout's width and height. */
+    public static void useRecipeFactory(ToolCraftingRecipe.Factory factory) {
+        recipeFactory = factory;
+    }
+
+    /** A tool-crafting recipe, made by the loader's factory. */
+    public static ToolCraftingRecipe newRecipe(CraftingRecipe shape, List<Ingredient> tools, int toolDamage, List<Byproduct> byproducts,
+                                               List<CraftRemainder> remainders, int craftTicks, Optional<Ingredient> nbtSource) {
+        return recipeFactory.create(shape, tools, toolDamage, byproducts, remainders, craftTicks, nbtSource);
+    }
+
+    /** Every recipe's tools, kept by recipe ID (a reload replaces them), so the recipe book can count worn tools. */
+    static void rememberBookTools(ResourceLocation recipeId, List<Ingredient> tools) {
+        BOOK_TOOLS_BY_RECIPE.put(recipeId, tools);
+    }
+
+    /**
+     * Whether the recipe book may use this stack as a tool although it's worn, enchanted or named (vanilla's book
+     * skips those): it's a tool of some tool-crafting recipe, and the craft gives it back.
+     */
+    public static boolean isBookTool(ItemStack stack) {
+        if (stack.isEmpty() || !canBeTool(stack)) {
+            return false;
+        }
+        for (List<Ingredient> tools : BOOK_TOOLS_BY_RECIPE.values()) {
+            for (Ingredient tool : tools) {
+                if (tool.test(stack)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public static ToolCraftingRecipe.Serializer serializer() {
