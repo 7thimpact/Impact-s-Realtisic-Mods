@@ -2,6 +2,7 @@ package com.impact.realisticvitality.forge.datagen;
 
 import com.impact.lib.ResourceIds;
 import com.impact.lib.backslot.BackSlot;
+import com.impact.lib.temperature.ContainerTemperatureHooks;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.air.AirTank;
 import com.impact.realisticvitality.air.BreathingMask;
@@ -13,6 +14,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -23,9 +25,11 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Vitality's entries in other mods' item tags: Thin Air's breathing equipment, Curios's slots, Lib's back slot and
- * Forge's helmets.
+ * Thermometers, and Forge's helmets.
  */
 final class VitalityItemTags extends ItemTagsProvider {
+    private static final ResourceLocation COLD_SWEAT_THERMOMETER = ResourceIds.of("cold_sweat", "thermometer");
+
     VitalityItemTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, ExistingFileHelper existingFiles) {
         super(output, lookupProvider, CompletableFuture.completedFuture(TagsProvider.TagLookup.empty()), VitalityMod.MOD_ID, existingFiles);
     }
@@ -45,5 +49,7 @@ final class VitalityItemTags extends ItemTagsProvider {
         // Every headwear piece is a helmet: Forge's shared armor tag lists it with the others, and the wool Cloth Mask muffles vibrations like wool.
         tag(Tags.Items.ARMORS_HELMETS).add(VitalityItems.headwear().toArray(Item[]::new));
         tag(ItemTags.DAMPENS_VIBRATIONS).add(VitalityItems.mask(BreathingMask.CLOTH_MASK));
+        // Cold Sweat's Thermometer reads Lib's item and container temperatures, as Vitality's retired one did.
+        tag(ContainerTemperatureHooks.THERMOMETERS).addOptional(COLD_SWEAT_THERMOMETER);
     }
 }

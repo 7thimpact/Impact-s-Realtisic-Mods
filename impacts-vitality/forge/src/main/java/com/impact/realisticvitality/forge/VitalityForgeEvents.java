@@ -46,6 +46,9 @@ final class VitalityForgeEvents {
 
     private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         TankAir.forget(event.getEntity());
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ConditionMotions.forget(player);
+        }
     }
 
     // Underwater, or where Thin Air's air runs out: a worn hose mask and a tank with air let the player breathe as in good air.

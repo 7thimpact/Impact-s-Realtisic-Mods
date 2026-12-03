@@ -1,5 +1,7 @@
 package com.impact.realisticvitality.forge.gametest;
 
+import com.impact.lib.ResourceIds;
+import com.impact.lib.temperature.ContainerTemperatureHooks;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.air.BreathingMask;
 import com.impact.realisticvitality.registry.VitalityBlocks;
@@ -32,6 +34,13 @@ public final class VitalityTagGameTests {
         BlockState compressor = VitalityBlocks.airCompressor().defaultBlockState();
         helper.assertFalse(new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(compressor), "The Air Compressor drops nothing to a wooden pickaxe");
         helper.assertTrue(new ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(compressor), "It drops to a stone pickaxe");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = VitalitySkeletonGameTests.LIB_NAMESPACE, template = VitalitySkeletonGameTests.EMPTY_TEMPLATE)
+    public static void coldSweatsThermometerReadsLibsTemperatures(GameTestHelper helper) {
+        Item thermometer = ResourceIds.item(ResourceIds.of("cold_sweat", "thermometer")).orElseThrow();
+        helper.assertTrue(new ItemStack(thermometer).is(ContainerTemperatureHooks.THERMOMETERS), "Cold Sweat's Thermometer is in #impactslib:thermometers");
         helper.succeed();
     }
 

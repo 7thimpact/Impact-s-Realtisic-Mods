@@ -21,6 +21,7 @@ public final class VitalityTranslations {
     private static final String ITEM_KEY_PREFIX = "item." + VitalityMod.MOD_ID + ".";
     private static final String BLOCK_KEY_PREFIX = "block." + VitalityMod.MOD_ID + ".";
     private static final String GRADE_KEY_PREFIX = "water." + VitalityMod.MOD_ID + ".";
+    private static final String GRADE_WORD_KEY_PREFIX = "tooltip." + VitalityMod.MOD_ID + ".grade.";
     public static final String CONTAINER_EMPTY = "tooltip.impactsvitality.container.empty";
     public static final String CONTAINER_DRINKS = "tooltip.impactsvitality.container.drinks";
     public static final String CONTAINER_REFILLS = "tooltip.impactsvitality.container.refills";
@@ -137,6 +138,11 @@ public final class VitalityTranslations {
         return GRADE_KEY_PREFIX + grade.serializedName;
     }
 
+    /** The grade's word alone ("Filthy"), for the quality line on water's tooltip. */
+    public static String gradeWord(WaterPurity grade) {
+        return GRADE_WORD_KEY_PREFIX + grade.serializedName;
+    }
+
     private static Map<String, String> buildEnglish() {
         Map<String, String> english = new LinkedHashMap<>();
         english.put(ADVANCEMENT_TAB, "Realistic Vitality");
@@ -146,6 +152,7 @@ public final class VitalityTranslations {
         });
         english.put(CREATIVE_TAB, "Impact's Realistic Vitality");
         GRADE_NAMES.forEach((grade, name) -> english.put(gradeName(grade), name));
+        GRADE_NAMES.forEach((grade, name) -> english.put(gradeWord(grade), name.replace(" Water", "")));
         CONTAINER_NAMES.forEach((container, name) -> english.put(ITEM_KEY_PREFIX + container.itemPath, name));
         ITEM_NAMES.forEach((path, name) -> english.put(ITEM_KEY_PREFIX + path, name));
         RETIRED_NAMES.forEach((path, name) -> english.put(ITEM_KEY_PREFIX + path, name));

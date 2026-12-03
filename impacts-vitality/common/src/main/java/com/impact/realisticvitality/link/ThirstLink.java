@@ -28,6 +28,9 @@ public interface ThirstLink {
     /** A water bottle of that purity, 0 to 3. */
     ItemStack waterBottle(int purity);
 
+    /** Sets the purity, 0 to 3, of the fresh water a stack holds. */
+    void setPurity(ItemStack stack, int purity);
+
     /** A water bottle of salt water. */
     ItemStack saltWaterBottle();
 

@@ -28,6 +28,7 @@ public final class VitalityServerConfig {
     public final WaterBlockSettings waterBlocks;
     public final BreathingSettings breathing;
     public final CounterSettings counters;
+    public final GestureSettings gestures;
     public final ConfigValue<Boolean> isCreativeExempt;
     public final ConfigFile file;
 
@@ -46,6 +47,9 @@ public final class VitalityServerConfig {
         builder.popSection();
         builder.pushSection("counters", "How long the counting achievements take.");
         counters = new CounterSettings(builder);
+        builder.popSection();
+        builder.pushSection("gestures", "The condition gestures other players see.");
+        gestures = new GestureSettings(builder);
         builder.popSection();
         builder.pushSection("players", "Who Vitality applies to. Spectators are always left alone.");
         isCreativeExempt = builder.defineBoolean("exemptCreative", true, "Creative-mode players get no water-grade effects and show no condition motions.");
@@ -147,6 +151,7 @@ public final class VitalityServerConfig {
         public final ConfigValue<Integer> airTankTicks;
         public final ConfigValue<Integer> shulkerAirTankTicks;
         public final ConfigValue<Integer> tankRefillTicks;
+        public final ConfigValue<Integer> tankRefillDelayTicks;
         public final ConfigValue<Double> rebreatherTankMultiplier;
         public final ConfigValue<Integer> compressorRefillTicks;
         public final ConfigValue<Integer> airTankRatingPsi;
@@ -165,8 +170,10 @@ public final class VitalityServerConfig {
             airTankTicks = builder.defineInteger("airTankTicks", 3600, 1, MAXIMUM_TANK_TICKS,
                     "Ticks an Air Tank at its rating supplies, breathing at a walking pace (3 minutes). Harder work uses it faster.");
             shulkerAirTankTicks = builder.defineInteger("shulkerAirTankTicks", 18000, 1, MAXIMUM_TANK_TICKS, "Ticks a Shulker Air Tank supplies (15 minutes).");
-            tankRefillTicks = builder.defineInteger("tankRefillTicks", 600, 1, MAXIMUM_TICKS,
-                    "Ticks an empty tank takes to refill to its rating in good air (30 seconds). Only a compressor pumps past the rating.");
+            tankRefillTicks = builder.defineInteger("tankRefillTicks", 7200, 1, MAXIMUM_TICKS,
+                    "Ticks an empty tank takes to refill to its rating in good air (6 minutes, slower than it empties). Only a compressor pumps past the rating.");
+            tankRefillDelayTicks = builder.defineInteger("tankRefillDelayTicks", 200, 0, MAXIMUM_TICKS,
+                    "Ticks after the last breath from a tank before good air starts refilling it (10 seconds), so surfacing doesn't top it up at once.");
             rebreatherTankMultiplier = builder.defineDouble("rebreatherTankMultiplier", 2.0, 1.0, 100.0, "Air Tanks last this many times longer with a Rebreather on.");
             compressorRefillTicks = builder.defineInteger("compressorRefillTicks", 100, 1, MAXIMUM_TICKS,
                     "Ticks the Air Compressor takes to fill a tank to its rating (5 seconds). Left in, it keeps pumping past the rating.");
@@ -178,6 +185,15 @@ public final class VitalityServerConfig {
                     "Chance each second that a tank over its rating bursts while it's pumped or breathed from.");
             tankBurstDamage = builder.defineDouble("tankBurstDamage", 6.0, 0.0, 100.0, "Damage of a bursting tank to its wearer. The tank is left empty.");
             handPumpTicks = builder.defineInteger("handPumpTicks", 100, 1, MAXIMUM_TICKS, "Ticks of pumping the Hand Air Pump takes to fill an empty Air Tank in the off hand to its rating (5 seconds).");
+        }
+    }
+
+    public static final class GestureSettings {
+        public final ConfigValue<Integer> wipeBrowCooldownTicks;
+
+        private GestureSettings(ConfigSpecBuilder builder) {
+            wipeBrowCooldownTicks = builder.defineInteger("wipeBrowCooldownTicks", 1200, 0, MAXIMUM_TICKS,
+                    "A player who becomes too hot wipes their brow once; ticks before they can do it again (1 minute).");
         }
     }
 

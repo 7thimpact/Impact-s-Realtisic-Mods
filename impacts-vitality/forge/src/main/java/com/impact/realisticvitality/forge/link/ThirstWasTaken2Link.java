@@ -49,6 +49,11 @@ public final class ThirstWasTaken2Link implements ThirstLink {
     }
 
     @Override
+    public void setPurity(ItemStack stack, int purity) {
+        WaterPurity.setQuality(stack, WaterQuality.fresh(purity));
+    }
+
+    @Override
     public ItemStack saltWaterBottle() {
         return WaterPurity.setQuality(ThirstApi.waterBottle(ThirstApi.minPurity()), WaterQuality.SALT);
     }
