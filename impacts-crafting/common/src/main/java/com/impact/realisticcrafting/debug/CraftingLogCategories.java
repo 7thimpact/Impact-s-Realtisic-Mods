@@ -20,8 +20,10 @@ public final class CraftingLogCategories {
     public static final String BYPRODUCTS = "byproducts";
     public static final String AUDIT = "audit";
     public static final String ACHIEVEMENTS = "achievements";
+    public static final String HAND_BREAKING = "handBreaking";
+    public static final String RECIPE_UNLOCKS = "recipeUnlocks";
 
-    public static final List<String> ALL = List.of(STARTUP, COMPAT, DEPTH, TIMER, TIER, WEAR, HAMMER, PEBBLES, BUCKET, VAT, BEDS, BYPRODUCTS, AUDIT, ACHIEVEMENTS);
+    public static final List<String> ALL = List.of(STARTUP, COMPAT, DEPTH, TIMER, TIER, WEAR, HAMMER, PEBBLES, BUCKET, VAT, BEDS, BYPRODUCTS, AUDIT, ACHIEVEMENTS, HAND_BREAKING, RECIPE_UNLOCKS);
 
     private CraftingLogCategories() {
     }

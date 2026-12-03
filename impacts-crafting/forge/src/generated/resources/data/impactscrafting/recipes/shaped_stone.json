@@ -1,5 +1,6 @@
 {
-  "type": "impactslib:tool_crafting",
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
   "conditions": [
     {
       "type": "impactscrafting:recipe_enabled",
@@ -7,21 +8,20 @@
     }
   ],
   "ingredients": [
-    [
-      {
-        "item": "minecraft:cobblestone"
-      },
-      {
-        "item": "minecraft:cobbled_deepslate"
-      }
-    ]
+    {
+      "tag": "impactscrafting:pebbles"
+    },
+    {
+      "tag": "impactscrafting:pebbles"
+    },
+    {
+      "tag": "impactscrafting:pebbles"
+    },
+    {
+      "tag": "impactscrafting:pebbles"
+    }
   ],
   "result": {
     "item": "impactscrafting:shaped_stone"
-  },
-  "tools": [
-    {
-      "tag": "impactscrafting:trimming_tools"
-    }
-  ]
+  }
 }

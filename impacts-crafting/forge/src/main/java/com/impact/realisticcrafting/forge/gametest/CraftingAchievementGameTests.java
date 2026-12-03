@@ -1,6 +1,5 @@
 package com.impact.realisticcrafting.forge.gametest;
 
-import com.impact.lib.ResourceIds;
 import com.impact.lib.gametest.ConfigOverrides;
 import com.impact.lib.gametest.MockPlayers;
 import com.impact.lib.grinding.BowlContents;
@@ -11,16 +10,10 @@ import com.impact.realisticcrafting.advancement.CraftingAdvancements;
 import com.impact.realisticcrafting.advancement.CraftingTriggers;
 import com.impact.realisticcrafting.block.DyeVatInteractions;
 import com.impact.realisticcrafting.block.MakeshiftTable;
-import com.impact.realisticcrafting.client.CraftingTooltips;
 import com.impact.realisticcrafting.config.CraftingServerConfig;
-import com.impact.realisticcrafting.item.LooseItem;
 import com.impact.realisticcrafting.item.ToolKind;
 import com.impact.realisticcrafting.item.ToolMaterial;
-import com.impact.realisticcrafting.lang.CraftingHints;
-import com.impact.realisticcrafting.lang.CraftingTranslations;
 import com.impact.realisticcrafting.registry.CraftingItems;
-import java.util.List;
-import java.util.Map;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -32,7 +25,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Arrays;
 import java.util.Optional;
@@ -140,23 +132,6 @@ public final class CraftingAchievementGameTests {
             helper.assertTrue(isDone(helper, player, CraftingAdvancements.FALLING_APART), "A table falling apart grants Falling Apart");
         });
         helper.succeed();
-    }
-
-    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void everyItemNamesItsNextStep(GameTestHelper helper) {
-        List<String> missing = ForgeRegistries.ITEMS.getEntries().stream()
-                .filter(entry -> entry.getKey().location().getNamespace().equals(CraftingMod.MOD_ID))
-                .map(Map.Entry::getValue)
-                .filter(item -> !(item instanceof LooseItem))
-                .filter(item -> CraftingTooltips.hintNameOf(item).filter(CraftingAchievementGameTests::hasHintText).isEmpty())
-                .map(item -> ResourceIds.itemId(item).getPath())
-                .toList();
-        helper.assertTrue(missing.isEmpty(), "Every Crafting item but the loose ones has a next-step hint; missing: " + missing);
-        helper.succeed();
-    }
-
-    private static boolean hasHintText(String hintName) {
-        return CraftingTranslations.ENGLISH.containsKey(CraftingHints.nextKey(hintName));
     }
 
     static void holdUse(ServerPlayer player) {

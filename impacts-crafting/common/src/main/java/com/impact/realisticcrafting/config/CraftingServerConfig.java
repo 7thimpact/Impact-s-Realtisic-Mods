@@ -18,6 +18,7 @@ public final class CraftingServerConfig {
     private static volatile CraftingServerConfig registered;
 
     public final PebbleSettings pebbles;
+    public final HandBreakingSettings handBreaking;
     public final DurabilitySettings durability;
     public final TableSettings tables;
     public final TableTierSettings tableTiers;
@@ -35,6 +36,9 @@ public final class CraftingServerConfig {
     private CraftingServerConfig(ConfigSpecBuilder builder) {
         builder.pushSection("pebbles", "Stone Pebbles: the first tool. Loose pebbles, gravel and stone are the only sources.");
         pebbles = new PebbleSettings(builder);
+        builder.popSection();
+        builder.pushSection("handBreaking", "Breaking blocks with a bare hand. A pebble or worn gloves give vanilla's speed and spare the hand.");
+        handBreaking = new HandBreakingSettings(builder);
         builder.popSection();
         builder.pushSection("durability", "Uses of Crafting's tools.");
         durability = new DurabilitySettings(builder);
@@ -82,6 +86,22 @@ public final class CraftingServerConfig {
             throw new IllegalStateException("Crafting's server config is read before it was registered.");
         }
         return registered;
+    }
+
+    public static final class HandBreakingSettings {
+        public final ConfigValue<Double> bareHandSpeed;
+        public final ConfigValue<Double> woodDamage;
+        public final ConfigValue<Integer> woodDamageIntervalTicks;
+        public final ConfigValue<Double> woodDamageFloor;
+
+        private HandBreakingSettings(ConfigSpecBuilder builder) {
+            bareHandSpeed = builder.defineDouble("bareHandSpeed", 0.5, 0.0, 1.0,
+                    "Breaking speed of a bare hand, as a share of vanilla's, on every block a hand can break.");
+            woodDamage = builder.defineDouble("woodDamage", 1.0, 0.0, 20.0, "Damage (2 = 1 heart) wood deals a bare hand breaking it.");
+            woodDamageIntervalTicks = builder.defineInteger("woodDamageIntervalTicks", 60, 1, 72_000,
+                    "Ticks of breaking wood bare-handed between hurts (20 = 1 second).");
+            woodDamageFloor = builder.defineDouble("woodDamageFloor", 2.0, 0.0, 20.0, "Wood never hurts a player below this much health.");
+        }
     }
 
     public static final class PebbleSettings {

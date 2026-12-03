@@ -8,6 +8,7 @@
     "AbstractContainerMenuMixin",
     "CraftingMenuResultMixin",
     "CraftingMenuTimerMixin",
+    "InventoryChangeTriggerMixin",
     "InventoryMenuTimerMixin",
     "RecipeManagerMixin",
     "ResultSlotMixin",
