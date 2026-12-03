@@ -30,7 +30,7 @@ Minecraft 1.20.1 builds and runs on Java 17. Gradle itself can run on a newer Ja
 ./gradlew build
 ```
 
-Every mod's jar is collected in `build/mods/` at the top of the repository (each one is also in `<mod>/forge/build/libs/`). Every mod also needs playerAnimator and Curios API in your mods folder (Impact's Lib requires them), Impact's Realistic Inventory needs Carry On, and Impact's Realistic Crafting needs Salty's Realistic Forging. To build and test Crafting, put SRF's jar in `libs/realisticforgingores-4.1.6.jar` (git-ignored). To run a mod's GameTests on a headless server:
+Every mod's jar is collected in `build/mods/` at the top of the repository (each one is also in `<mod>/forge/build/libs/`). Every mod also needs playerAnimator and Curios API in your mods folder (Impact's Lib requires them), Impact's Realistic Inventory needs Carry On, and Impact's Realistic Crafting needs Salty's Realistic Forging. To build and test Crafting, put SRF's jar in `libs/` (git-ignored), as `realisticforgingores-4.1.6.jar` or under its download name, `realisticforgingores - no tools -4.1.6-forge-1.20.1.jar`. To run a mod's GameTests on a headless server:
 
 ```
 ./gradlew :impacts-lib:forge:runGameTestServer
