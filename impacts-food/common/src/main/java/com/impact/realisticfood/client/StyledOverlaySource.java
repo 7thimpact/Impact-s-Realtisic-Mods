@@ -4,6 +4,7 @@ import com.impact.lib.ResourceIds;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticfood.FoodMod;
 import com.impact.realisticfood.debug.FoodLogCategories;
+import com.impact.realisticfood.food.FixedFood;
 import com.impact.realisticfood.food.FoodBase;
 import com.impact.realisticfood.food.FoodStyle;
 import com.impact.realisticfood.food.StyledTextures;
@@ -51,6 +52,12 @@ public final class StyledOverlaySource implements SpriteSource {
                     ResourceLocation spriteId = StyledTextures.overlaySprite(base, style);
                     output.add(spriteId, () -> trimmedOverlay(resourceManager, spriteId, StyledTextures.baseTexture(base), StyledTextures.styleOverlay(style)));
                 }
+            }
+        }
+        for (FixedFood food : FixedFood.values()) {
+            if (food.defaults.cookedLookOf().isPresent()) {
+                ResourceLocation spriteId = StyledTextures.cookedLookSprite(food);
+                output.add(spriteId, () -> trimmedOverlay(resourceManager, spriteId, StyledTextures.vanillaLookTexture(food), StyledTextures.cookedLookOverlay()));
             }
         }
     }

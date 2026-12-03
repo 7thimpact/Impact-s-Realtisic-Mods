@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "conditions": [
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "cooking_slabs"
+    }
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:smooth_red_sandstone_slab"
+    }
+  },
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "result": {
+    "item": "impactsfood:red_sandstone_cooking_slab"
+  },
+  "show_notification": true
+}

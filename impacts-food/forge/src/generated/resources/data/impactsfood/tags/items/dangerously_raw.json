@@ -1,0 +1,18 @@
+{
+  "values": [
+    "minecraft:beef",
+    "minecraft:chicken",
+    "minecraft:mutton",
+    "minecraft:porkchop",
+    "minecraft:rabbit",
+    "impactsfood:raw_beef_cut",
+    "impactsfood:raw_pork_cut",
+    "impactsfood:raw_mutton_cut",
+    "impactsfood:raw_chicken_piece",
+    "impactsfood:raw_rabbit_piece",
+    "minecraft:pufferfish",
+    "minecraft:poisonous_potato",
+    "minecraft:rotten_flesh",
+    "minecraft:spider_eye"
+  ]
+}

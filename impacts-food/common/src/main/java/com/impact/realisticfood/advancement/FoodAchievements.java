@@ -1,12 +1,15 @@
 package com.impact.realisticfood.advancement;
 
 import com.impact.lib.ResourceIds;
+import com.impact.lib.advancement.EventTrigger;
 import com.impact.lib.counter.ImpactsCounters;
 import com.impact.lib.counter.PlayerCounters;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticfood.FoodMod;
 import com.impact.realisticfood.config.FoodServerConfig;
 import com.impact.realisticfood.debug.FoodLogCategories;
+import com.impact.realisticfood.food.FixedFood;
+import com.impact.realisticfood.registry.FoodItems;
 import com.impact.realisticfood.registry.FoodTags;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
@@ -83,6 +86,48 @@ public final class FoodAchievements {
     public static void onItemSmelted(ServerPlayer player, ItemStack smelted) {
         if (smelted.is(Items.BREAD)) {
             FoodTriggers.BREAD_BAKED.trigger(player);
+        }
+        onFoodMade(player, smelted);
+    }
+
+    /** Burnt Scraps or Mushy Globs came out of a pot, spit or Cooking Slab: they count for everyone close enough to see it. */
+    public static void onFoodMadeNear(ServerLevel level, BlockPos position, ItemStack made) {
+        if (!isCountedMade(made)) {
+            return;
+        }
+        playersNear(level, position).forEach(player -> onFoodMade(player, made));
+    }
+
+    /** Counts Burnt Scraps toward "He could be me! He could be you!" and Mushy Globs toward "Interesting Diet???". */
+    public static void onFoodMade(ServerPlayer player, ItemStack made) {
+        FoodServerConfig.CounterSettings settings = FoodServerConfig.get().counters;
+        if (made.is(FoodItems.fixedFood(FixedFood.BURNT_FOOD))) {
+            countToward(player, FoodTriggers.BURNT_FOOD_MADE_COUNTER, made.getCount(), settings.burntFoodsMade.get(), FoodTriggers.BURNT_FOODS_MADE_OFTEN);
+        }
+        if (made.is(FoodItems.fixedFood(FixedFood.MUSH))) {
+            countToward(player, FoodTriggers.MUSH_MADE_COUNTER, made.getCount(), settings.mushyGlobsMade.get(), FoodTriggers.MUSHY_GLOBS_MADE_OFTEN);
+        }
+    }
+
+    /** A worn-out Cooking Slab's explosion hit a player. */
+    public static void onCaughtInSlabExplosion(ServerPlayer player, boolean isIronSlab) {
+        FoodTriggers.CAUGHT_IN_SLAB_EXPLOSION.trigger(player);
+        if (isIronSlab) {
+            FoodTriggers.CAUGHT_IN_IRON_SLAB_EXPLOSION.trigger(player);
+        }
+        countToward(player, FoodTriggers.SLAB_EXPLOSIONS_CAUGHT_COUNTER, 1, FoodServerConfig.get().counters.slabExplosionsCaught.get(),
+                FoodTriggers.SLAB_EXPLOSIONS_CAUGHT_OFTEN);
+    }
+
+    private static boolean isCountedMade(ItemStack made) {
+        return made.is(FoodItems.fixedFood(FixedFood.BURNT_FOOD)) || made.is(FoodItems.fixedFood(FixedFood.MUSH));
+    }
+
+    private static void countToward(ServerPlayer player, String counter, int amount, int goal, EventTrigger reached) {
+        int total = ImpactsCounters.add(player, counter, null, amount);
+        LOG.debug(FoodLogCategories.COUNTERS, "counted", "player", player.getGameProfile().getName(), "counter", counter, "total", total, "goal", goal);
+        if (total >= goal) {
+            reached.trigger(player);
         }
     }
 

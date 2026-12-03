@@ -7,6 +7,7 @@ import com.impact.lib.forge.datagen.ForeignRecipeBuilder;
 import com.impact.lib.forge.datagen.ToolCraftingRecipeBuilder;
 import com.impact.realisticfood.FoodMod;
 import com.impact.realisticfood.config.FoodFeature;
+import com.impact.realisticfood.config.FoodServerConfig;
 import com.impact.realisticfood.cooking.CookingMethod;
 import com.impact.realisticfood.cooking.PieceCooking;
 import com.impact.realisticfood.cutting.Cut;
@@ -17,11 +18,15 @@ import com.impact.realisticfood.forge.condition.FeatureEnabledCondition;
 import com.impact.realisticfood.item.KnifeMaterial;
 import com.impact.realisticfood.registry.FoodItems;
 import com.impact.realisticfood.registry.FoodTags;
+import com.impact.realisticfood.slab.CookingSlabKind;
+import com.impact.realisticfood.slab.CookingSlabs;
+import com.impact.realisticfood.slab.SearingRecipes;
 import com.impact.realisticfood.spit.Spits;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
@@ -62,6 +67,26 @@ final class FoodRecipes extends RecipeProvider {
         FoodSoupRecipes.build(output);
         FoodBakingRecipes.build(output);
         FoodIceRecipes.build(output);
+        cookingSlabs(output);
+    }
+
+    // Four polished slabs make a stone Cooking Slab; two iron blocks make the Iron Cooking Slab. An egg fries on any of them.
+    private static void cookingSlabs(Consumer<FinishedRecipe> output) {
+        Consumer<FinishedRecipe> slabOutput = conditional(output, new FeatureEnabledCondition(FoodFeature.COOKING_SLABS));
+        for (CookingSlabKind kind : CookingSlabKind.values()) {
+            ShapedRecipeBuilder recipe = ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, CookingSlabs.item(kind))
+                    .define('S', kind.craftedFrom())
+                    .unlockedBy("has_" + ResourceIds.itemId(kind.craftedFrom()).getPath(), has(kind.craftedFrom()));
+            if (kind.isIron()) {
+                recipe.pattern("SS");
+            } else {
+                recipe.pattern("SS").pattern("SS");
+            }
+            recipe.save(slabOutput, ResourceIds.itemId(CookingSlabs.item(kind)));
+        }
+        SearingRecipeBuilder.searing(Ingredient.of(Items.EGG), FoodItems.fixedFood(FixedFood.FRIED_EGG), PIECE_COOKING_EXPERIENCE,
+                        FoodServerConfig.get().cookingSlabs.rawCookTicks.defaultValue())
+                .save(slabOutput, SearingRecipes.recipeId(FixedFood.FRIED_EGG.itemPath, "egg"));
     }
 
     private static void knives(Consumer<FinishedRecipe> output) {

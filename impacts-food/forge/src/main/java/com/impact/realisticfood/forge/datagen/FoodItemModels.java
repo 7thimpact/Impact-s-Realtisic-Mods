@@ -10,9 +10,11 @@ import com.impact.realisticfood.food.StyledTextures;
 import com.impact.realisticfood.ice.IceBowl;
 import com.impact.realisticfood.item.KnifeMaterial;
 import com.impact.realisticfood.registry.FoodItems;
+import com.impact.realisticfood.slab.CookingSlabKind;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.model.generators.ItemModelProvider;
+import net.minecraftforge.client.model.generators.ModelFile;
 import net.minecraftforge.common.data.ExistingFileHelper;
 
 /**
@@ -49,7 +51,11 @@ final class FoodItemModels extends ItemModelProvider {
             flatItem(ingredient.itemPath, GENERATED_ITEM_PARENT);
         }
         for (FixedFood fixedFood : FixedFood.values()) {
-            flatItem(fixedFood.itemPath, GENERATED_ITEM_PARENT);
+            fixedFoodItem(fixedFood);
+        }
+        for (CookingSlabKind kind : CookingSlabKind.values()) {
+            // The block model comes from the block state provider, which may run after this one.
+            getBuilder(kind.path).parent(new ModelFile.UncheckedModelFile(modLoc("block/" + kind.path)));
         }
         for (FoodBase base : FoodBase.values()) {
             for (FoodStyle style : FoodStyle.values()) {
@@ -66,6 +72,18 @@ final class FoodItemModels extends ItemModelProvider {
         existingFileHelper.trackGenerated(overlay, TEXTURE);
         withExistingParent(style.itemPath(base), mcLoc(GENERATED_ITEM_PARENT))
                 .texture("layer0", StyledTextures.baseTexture(base))
+                .texture("layer1", overlay);
+    }
+
+    private void fixedFoodItem(FixedFood food) {
+        if (food.defaults.cookedLookOf().isEmpty()) {
+            flatItem(food.itemPath, GENERATED_ITEM_PARENT);
+            return;
+        }
+        ResourceLocation overlay = StyledTextures.cookedLookSprite(food);
+        existingFileHelper.trackGenerated(overlay, TEXTURE);
+        withExistingParent(food.itemPath, mcLoc(GENERATED_ITEM_PARENT))
+                .texture("layer0", StyledTextures.vanillaLookTexture(food))
                 .texture("layer1", overlay);
     }
 

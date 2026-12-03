@@ -1,0 +1,16 @@
+{
+  "type": "impactsfood:searing",
+  "category": "food",
+  "conditions": [
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "cooking_slabs"
+    }
+  ],
+  "cookingtime": 300,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "minecraft:tropical_fish"
+  },
+  "result": "impactsfood:cooked_tropical_fish"
+}

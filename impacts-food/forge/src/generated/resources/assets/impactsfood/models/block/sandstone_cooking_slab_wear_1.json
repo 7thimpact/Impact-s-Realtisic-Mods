@@ -1,0 +1,10 @@
+{
+  "parent": "impactsfood:block/cooking_slab_template",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "bottom": "minecraft:block/sandstone_top",
+    "cracks": "impactsfood:block/cooking_slab_cracks_1",
+    "side": "minecraft:block/sandstone_top",
+    "top": "minecraft:block/sandstone_top"
+  }
+}

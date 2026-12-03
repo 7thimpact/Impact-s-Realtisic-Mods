@@ -7,7 +7,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraftforge.common.data.LanguageProvider;
 import net.minecraftforge.data.event.GatherDataEvent;
 
-/** Food's generated data: translations, item models, block states, sounds, item tags, recipes and advancements. Run with {@code runData}. */
+/** Food's generated data: translations, item models, block states, sounds, block and item tags, recipes, loot and advancements. Run with {@code runData}. */
 public final class FoodDataGenerators {
     private static final String ENGLISH_LOCALE = "en_us";
 
@@ -29,6 +29,7 @@ public final class FoodDataGenerators {
         generator.addProvider(event.includeServer(), new FoodBlockTags(output, event.getLookupProvider(), event.getExistingFileHelper()));
         generator.addProvider(event.includeServer(), new FoodItemTags(output, event.getLookupProvider(), event.getExistingFileHelper()));
         generator.addProvider(event.includeServer(), new FoodRecipes(output));
+        generator.addProvider(event.includeServer(), FoodLootTables.create(output));
         generator.addProvider(event.includeServer(), new FoodAdvancementProvider(output));
     }
 }

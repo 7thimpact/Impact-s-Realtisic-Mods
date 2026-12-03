@@ -3,12 +3,14 @@ package com.impact.realisticfood.spit;
 import com.impact.lib.ResourceIds;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticfood.FoodMod;
+import com.impact.realisticfood.advancement.FoodAchievements;
 import com.impact.realisticfood.config.FoodServerConfig;
 import com.impact.realisticfood.debug.FoodLogCategories;
 import com.impact.realisticfood.food.StyleLog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
@@ -132,6 +134,9 @@ public final class Spit {
         LOG.debug(FoodLogCategories.SPIT, "finished", "pos", position, "input", ResourceIds.itemId(raw.getItem()),
                 "result", ResourceIds.itemId(cooked.getItem()), "ticks", cookTimes[slot]);
         StyleLog.onCooked("spit", raw, cooked);
+        if (level instanceof ServerLevel serverLevel) {
+            FoodAchievements.onFoodMadeNear(serverLevel, position, cooked);
+        }
         Containers.dropItemStack(level, position.getX(), position.getY(), position.getZ(), cooked);
     }
 

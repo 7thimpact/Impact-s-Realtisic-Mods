@@ -1,0 +1,30 @@
+{
+  "parent": "impactsfood:raw_deal",
+  "criteria": {
+    "ate_unsafe_food": {
+      "conditions": {},
+      "trigger": "impactsfood:ate_always_unsafe"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsfood.medic.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:pufferfish"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsfood.medic.title"
+    }
+  },
+  "requirements": [
+    [
+      "ate_unsafe_food"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

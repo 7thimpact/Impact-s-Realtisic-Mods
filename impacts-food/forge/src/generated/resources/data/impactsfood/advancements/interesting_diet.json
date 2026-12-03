@@ -1,0 +1,33 @@
+{
+  "parent": "impactsfood:mush_ado_about_nothing",
+  "criteria": {
+    "made_many_globs": {
+      "conditions": {},
+      "trigger": "impactsfood:mushy_globs_made_often"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsfood.interesting_diet.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "impactsfood:mush"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsfood.interesting_diet.title"
+    }
+  },
+  "requirements": [
+    [
+      "made_many_globs"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": false
+}

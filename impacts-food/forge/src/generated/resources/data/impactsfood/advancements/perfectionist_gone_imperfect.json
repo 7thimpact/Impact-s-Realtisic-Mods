@@ -1,0 +1,33 @@
+{
+  "parent": "impactsfood:perfectionists_cookware",
+  "criteria": {
+    "caught_in_iron_explosion": {
+      "conditions": {},
+      "trigger": "impactsfood:caught_in_iron_slab_explosion"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsfood.perfectionist_gone_imperfect.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:iron_ingot"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsfood.perfectionist_gone_imperfect.title"
+    }
+  },
+  "requirements": [
+    [
+      "caught_in_iron_explosion"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": false
+}

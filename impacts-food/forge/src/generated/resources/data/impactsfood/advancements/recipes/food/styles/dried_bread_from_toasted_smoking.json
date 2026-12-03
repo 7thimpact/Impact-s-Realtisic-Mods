@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:recipes/root",
+  "conditions": [
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "styles"
+    },
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "dried"
+    }
+  ],
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "impactsfood:styles/dried_bread_from_toasted_smoking"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_toasted_bread": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "impactsfood:toasted_bread"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_toasted_bread",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "impactsfood:styles/dried_bread_from_toasted_smoking"
+    ]
+  },
+  "sends_telemetry_event": false
+}

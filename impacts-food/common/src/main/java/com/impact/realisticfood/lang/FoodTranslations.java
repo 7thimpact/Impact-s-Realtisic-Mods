@@ -13,6 +13,7 @@ import com.impact.realisticfood.food.FoodStyle;
 import com.impact.realisticfood.item.HotPebbleItem;
 import com.impact.realisticfood.item.KnifeMaterial;
 import com.impact.realisticfood.registry.FoodSounds;
+import com.impact.realisticfood.slab.CookingSlabKind;
 import com.impact.realisticfood.spoiling.Freshness;
 import net.minecraft.resources.ResourceLocation;
 
@@ -58,6 +59,10 @@ public final class FoodTranslations {
     public static final String ICE_CUBES_TOOLTIP = "tooltip.impactsfood.ice_cubes";
     public static final String EMPTY_BOWL_TOOLTIP = "tooltip.impactsfood.empty_bowl";
     public static final String SPIT_TOOLTIP = "tooltip.impactsfood.spit";
+    public static final String COOKING_SLAB_TOOLTIP = "tooltip.impactsfood.cooking_slab";
+    public static final String COOKING_SLAB_DURABILITY = "tooltip.impactsfood.cooking_slab_durability";
+    public static final String JEI_SEARING = "jei.impactsfood.searing";
+    public static final String JEI_COOKING_SLAB_INFO = "jei.impactsfood.info.cooking_slab";
     public static final String PIECE_TOOLTIP = "tooltip.impactsfood.piece";
     public static final String SPOILS_IN_TOOLTIP = "tooltip.impactsfood.spoils_in";
     private static final Map<Freshness, String> FRESHNESS_NAMES = new EnumMap<>(Map.of(Freshness.FRESH, "Fresh", Freshness.STALE, "Stale",
@@ -73,18 +78,18 @@ public final class FoodTranslations {
             KnifeMaterial.FLINT, "Flint Knife",
             KnifeMaterial.IRON, "Iron Knife"));
     private static final Map<FoodPiece, String> PIECE_NAMES = new EnumMap<>(Map.ofEntries(
-            Map.entry(FoodPiece.RAW_BEEF_CUT, "Raw Beef Cut"),
-            Map.entry(FoodPiece.RAW_PORK_CUT, "Raw Pork Cut"),
-            Map.entry(FoodPiece.RAW_MUTTON_CUT, "Raw Mutton Cut"),
-            Map.entry(FoodPiece.RAW_CHICKEN_PIECE, "Raw Chicken Piece"),
-            Map.entry(FoodPiece.RAW_RABBIT_PIECE, "Raw Rabbit Piece"),
+            Map.entry(FoodPiece.RAW_BEEF_CUT, "Raw Beef Fillet"),
+            Map.entry(FoodPiece.RAW_PORK_CUT, "Raw Pork Fillet"),
+            Map.entry(FoodPiece.RAW_MUTTON_CUT, "Raw Mutton Fillet"),
+            Map.entry(FoodPiece.RAW_CHICKEN_PIECE, "Raw Chicken Fillet"),
+            Map.entry(FoodPiece.RAW_RABBIT_PIECE, "Raw Rabbit Fillet"),
             Map.entry(FoodPiece.RAW_COD_FILLET, "Raw Cod Fillet"),
             Map.entry(FoodPiece.RAW_SALMON_FILLET, "Raw Salmon Fillet"),
-            Map.entry(FoodPiece.COOKED_BEEF_CUT, "Cooked Beef Cut"),
-            Map.entry(FoodPiece.COOKED_PORK_CUT, "Cooked Pork Cut"),
-            Map.entry(FoodPiece.COOKED_MUTTON_CUT, "Cooked Mutton Cut"),
-            Map.entry(FoodPiece.COOKED_CHICKEN_PIECE, "Cooked Chicken Piece"),
-            Map.entry(FoodPiece.COOKED_RABBIT_PIECE, "Cooked Rabbit Piece"),
+            Map.entry(FoodPiece.COOKED_BEEF_CUT, "Cooked Beef Fillet"),
+            Map.entry(FoodPiece.COOKED_PORK_CUT, "Cooked Pork Fillet"),
+            Map.entry(FoodPiece.COOKED_MUTTON_CUT, "Cooked Mutton Fillet"),
+            Map.entry(FoodPiece.COOKED_CHICKEN_PIECE, "Cooked Chicken Fillet"),
+            Map.entry(FoodPiece.COOKED_RABBIT_PIECE, "Cooked Rabbit Fillet"),
             Map.entry(FoodPiece.COOKED_COD_FILLET, "Cooked Cod Fillet"),
             Map.entry(FoodPiece.COOKED_SALMON_FILLET, "Cooked Salmon Fillet"),
             Map.entry(FoodPiece.POTATO_SLICES, "Potato Slices"),
@@ -116,6 +121,8 @@ public final class FoodTranslations {
     private static void addTooltipsAndSubtitles(Map<String, String> translations) {
         translations.put(KNIFE_TOOLTIP, "Cuts raw food in any crafting grid");
         translations.put(SPIT_TOOLTIP, "Use on a lit campfire");
+        translations.put(COOKING_SLAB_TOOLTIP, "Set it over lava, fire or a lit campfire to sear food");
+        translations.put(COOKING_SLAB_DURABILITY, "Durability: %s / %s");
         translations.put(HotPebbleItem.TOOLTIP_KEY, "Hot enough to boil water");
         translations.put(PIECE_TOOLTIP, "Cooks faster");
         translations.put(SPOILS_IN_TOOLTIP, "Spoils in %s days, %s hours");
@@ -130,6 +137,11 @@ public final class FoodTranslations {
         translations.put(JEI_BOILING, "Boiling");
         translations.put(JEI_SOUP, "Soups");
         translations.put(JEI_SPIT_ROASTING, "Spit Roasting");
+        translations.put(JEI_SEARING, "Cooking Slab");
+        translations.put(JEI_COOKING_SLAB_INFO, "Set a Cooking Slab over lava, fire or a lit campfire and put up to 4 foods on it. Raw food "
+                + "cooks, cooked food sears, and seared or dried food burns, so take it off with an empty hand in time. A hot slab burns "
+                + "anything standing on it. It wears with heat and every cook: repair it with its polished block (iron ingots for the "
+                + "Iron Cooking Slab) before it explodes.");
         translations.put(JEI_SECONDS, "%s s");
         translations.put(JEI_POT_AND_TIME, "%s, %s");
         translations.put(JEI_SOUP_DETAILS, "%s bowls a set, %s");
@@ -137,12 +149,15 @@ public final class FoodTranslations {
         translations.put(jeiVessel(RecipeVessel.CAULDRON), "Cauldron");
         translations.put(jeiVessel(RecipeVessel.BUCKET), "Bucket");
         translations.put(jeiVessel(RecipeVessel.ANY), "Cauldron or bucket");
-        translations.put(JEI_STYLES_INFO, "Food cooks in order: raw, then cooked or boiled, then toasted. Once food is cooked, a campfire "
-                + "toasts it, a furnace dries it, and boiling softens it. Toasted and dried food burns with more dry heat; boiled food "
-                + "can only be boiled again, into Mush.");
-        translations.put(jeiStyleInfo(FoodStyle.DRIED), "Dried food (furnace or smoker) restores the same hunger with less saturation, and is "
-                + "eaten twice as fast.");
-        translations.put(jeiStyleInfo(FoodStyle.TOASTED), "Toasted food (campfire or spit) restores 1 more hunger and more saturation.");
+        translations.put(JEI_STYLES_INFO, "Food cooks in order: raw, then cooked or boiled. Once food is cooked, a campfire roasts it, a "
+                + "smoker bakes it, a Cooking Slab sears it, a furnace dries it, and boiling softens it. More heat dries roasted and baked "
+                + "food, and burns dried and seared food into Burnt Scraps; boiled food can only be boiled again, into a Mushy Glob.");
+        translations.put(jeiStyleInfo(FoodStyle.DRIED), "Dried food (furnace, or more heat on roasted or baked food) restores the same hunger "
+                + "with less saturation, and is eaten twice as fast.");
+        translations.put(jeiStyleInfo(FoodStyle.TOASTED), "Roasted food (campfire or spit) restores 1 more hunger and more saturation.");
+        translations.put(jeiStyleInfo(FoodStyle.BAKED), "Baked food (smoker) restores 1 more hunger and a little more saturation, and is "
+                + "eaten a little faster.");
+        translations.put(jeiStyleInfo(FoodStyle.SEARED), "Seared food (Cooking Slab) restores 1 more hunger and much more saturation.");
         translations.put(jeiStyleInfo(FoodStyle.BOILED), "Boiled food (cauldron or campfire bucket) restores the same hunger with a little "
                 + "less saturation, and its harmful effects are less likely.");
         translations.put(JEI_SPIT_INFO, "Use a spit on a lit campfire to mount it. It holds 6 more items and cooks them faster. Use it with an "
@@ -156,31 +171,42 @@ public final class FoodTranslations {
 
     private static void addAdvancements(Map<String, String> translations) {
         addAdvancement(translations, FoodAdvancements.SHARP_THINKING, "Sharp Thinking", "Craft a knife");
-        addAdvancement(translations, FoodAdvancements.CUT_IT_OUT, "Cut It Out", "Cut raw meat into cuts or pieces");
+        addAdvancement(translations, FoodAdvancements.CUT_IT_OUT, "Cut It Out", "Cut raw meat into fillets");
         addAdvancement(translations, FoodAdvancements.SOMETHING_FISHY, "Something Fishy", "Fillet a fish");
         addAdvancement(translations, FoodAdvancements.BONE_APPETIT, "Bone Appetit", "Get a bone, feather or bone meal from cutting");
-        addAdvancement(translations, FoodAdvancements.RAW_DEAL, "Raw Deal", "Get Hunger from eating raw food");
+        addAdvancement(translations, FoodAdvancements.RAW_DEAL, "It's bloody raw!", "Son installed a realism mod and ate raw food.");
         addAdvancement(translations, FoodAdvancements.HOT_WATER, "Hot Water", "Bring a cauldron to a boil");
         addAdvancement(translations, FoodAdvancements.HARD_BOILED, "Hard Boiled", "Boil an egg");
-        addAdvancement(translations, FoodAdvancements.WHY_WAS_THIS_NECESSARY, "Why was this necessary?", "Get Boiled Bread");
-        addAdvancement(translations, FoodAdvancements.MUSH_ADO_ABOUT_NOTHING, "Mush Ado About Nothing", "Make Mush");
+        addAdvancement(translations, FoodAdvancements.WHY_WAS_THIS_NECESSARY, "Is something wrong with you?", "Boil something that shouldn't be boiled");
+        addAdvancement(translations, FoodAdvancements.MUSH_ADO_ABOUT_NOTHING, "Slop Central over here", "Make a Mushy Glob");
         addAdvancement(translations, FoodAdvancements.CAMP_COOK, "Camp Cook", "Boil something in a bucket on a campfire");
         addAdvancement(translations, FoodAdvancements.STONE_SOUP, "Stone Soup", "Boil water with a Hot Pebble");
         addAdvancement(translations, FoodAdvancements.SOUPER, "Souper", "Ladle a bowl of soup");
         addAdvancement(translations, FoodAdvancements.WATERED_DOWN, "Watered Down", "Make Watery Soup");
         addAdvancement(translations, FoodAdvancements.MASTER_CHEF, "Master Chef", "Make every soup at least once");
-        addAdvancement(translations, FoodAdvancements.TOAST_OF_THE_TOWN, "Toast of the Town", "Toast a cooked food on a campfire");
+        addAdvancement(translations, FoodAdvancements.TOAST_OF_THE_TOWN, "Toast of the Town", "Roast a cooked food on a campfire");
         addAdvancement(translations, FoodAdvancements.JERKY_MOVE, "Jerky Move", "Dry cooked meat into jerky in a furnace");
-        addAdvancement(translations, FoodAdvancements.WELL_DONE, "Well Done", "Make Burnt Food");
-        addAdvancement(translations, FoodAdvancements.THREE_WAYS, "Three Ways", "Own the toasted, dried and boiled versions of the same food");
-        addAdvancement(translations, FoodAdvancements.DAY_IN_AND_DAY_OUT, "Day in and Day out", "Eat the same boiled or toasted food 100 times");
-        addAdvancement(translations, FoodAdvancements.TASTE_TESTER, "Taste Tester", "Eat 25 different toasted, dried or boiled foods");
+        addAdvancement(translations, FoodAdvancements.WELL_DONE, "*Cough* It- It adds flavor...", "Overcook your food");
+        addAdvancement(translations, FoodAdvancements.THREE_WAYS, "Three Ways", "Own the roasted, dried and boiled versions of the same food");
+        addAdvancement(translations, FoodAdvancements.DAY_IN_AND_DAY_OUT, "Day in and Day out", "Eat the same boiled or roasted food 100 times");
+        addAdvancement(translations, FoodAdvancements.TASTE_TESTER, "Taste Tester", "Eat 25 different roasted, baked, seared, dried or boiled foods");
         addAdvancement(translations, FoodAdvancements.SPIT_TAKE, "Spit Take", "Mount a spit on a campfire");
         addAdvancement(translations, FoodAdvancements.ROUND_AND_ROUND, "Round and Round", "Turn a spit 20 times");
         addAdvancement(translations, FoodAdvancements.USE_YOUR_LOAF, "Use Your Loaf", "Bake bread from Loaf Dough");
         addAdvancement(translations, FoodAdvancements.DOUGH_RE_MI, "Dough Re Mi", "Make a Dough Bun, a Flatbread and a Dumpling");
         addAdvancement(translations, FoodAdvancements.RISE_AND_GRIND, "Rise and Grind", "Grind wheat into Flour");
         addAdvancement(translations, FoodAdvancements.ROCK_GO_GLASS, "Rock go Glass, Glass go Kaboom", "Grind against a glass bowl");
+        addAdvancement(translations, FoodAdvancements.WHAT_WAS_HE_COOKING, "What was he cooking?", "Boil your first food");
+        addAdvancement(translations, FoodAdvancements.ORDER_OF_THE_OVENS, "Order of the Ovens", "Bake your first food");
+        addAdvancement(translations, FoodAdvancements.GRILL_NIGHT, "Grill night huh?", "Grill your first food");
+        addAdvancement(translations, FoodAdvancements.MEDIUM_RARE, "This is why you get it medium-rare", "Dry your first food");
+        addAdvancement(translations, FoodAdvancements.MEDIC, "Medic! Help me!", "There's NO WAY you thought that would be safe to eat.");
+        addAdvancement(translations, FoodAdvancements.PERFECTIONISTS_COOKWARE, "Perfectionist's Cookware", "Get an Iron Cooking Slab");
+        addAdvancement(translations, FoodAdvancements.HE_COULD_BE_ME, "He could be me! He could be you!", "Burn 100 foods... you food waster");
+        addAdvancement(translations, FoodAdvancements.INTERESTING_DIET, "Interesting Diet???", "Make 100 Mushy Globs like a psycho.");
+        addAdvancement(translations, FoodAdvancements.THINK_FAST, "THINK FAST CHUCKLE NUTS!", "Have the Cooking Slab explode and get hit by the explosion.");
+        addAdvancement(translations, FoodAdvancements.HELLS_KITCHEN, "Hell's Kitchen", "Have cooking slabs explode 5 times and be caught in all 5.");
+        addAdvancement(translations, FoodAdvancements.PERFECTIONIST_GONE_IMPERFECT, "Perfectionist gone... Imperfect?", "HOW? HOW DID YOU DO THAT?! WHY?!");
         addAdvancement(translations, FoodAdvancements.WELL_FED, "Well Fed", "Earn every other Realistic Food achievement");
     }
 
@@ -214,12 +240,13 @@ public final class FoodTranslations {
         translations.put(HINT_BONE, "Boil three into broth");
         translations.put(HINT_MUSHROOM, "Boil with the other mushroom into stew");
         translations.put(HINT_BOWL_SOUP, "Fill it from a pot of soup");
-        translations.put(HINT_STYLES, "Dry, toast or boil it once cooked");
+        translations.put(HINT_STYLES, "Roast, bake, sear, dry or boil it once cooked");
         translations.put(WATER_BOWL_TOOLTIP, "Freezes into ice cubes in the cold");
         translations.put(ICE_BOWL_TOOLTIP, "Use it to tip out the ice cubes");
         translations.put(ICE_CUBES_TOOLTIP, "Keeps a container cold. Chills food in a crafting grid");
         translations.put(EMPTY_BOWL_TOOLTIP, "Fill it with water to freeze ice cubes");
         translations.put(itemKey("spit"), "Spit");
+        Arrays.stream(CookingSlabKind.values()).forEach(kind -> translations.put("block." + FoodMod.MOD_ID + "." + kind.path, kind.displayName));
         translations.put(ADVANCEMENT_TAB, "Realistic Food");
         addJei(translations);
         addTooltipsAndSubtitles(translations);

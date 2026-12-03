@@ -1,0 +1,32 @@
+{
+  "values": [
+    "minecraft:pufferfish",
+    "minecraft:poisonous_potato",
+    "minecraft:rotten_flesh",
+    "minecraft:spider_eye",
+    "impactsfood:cooked_pufferfish",
+    "impactsfood:dried_cooked_pufferfish",
+    "impactsfood:toasted_cooked_pufferfish",
+    "impactsfood:boiled_cooked_pufferfish",
+    "impactsfood:baked_cooked_pufferfish",
+    "impactsfood:seared_cooked_pufferfish",
+    "impactsfood:baked_poisonous_potato",
+    "impactsfood:dried_baked_poisonous_potato",
+    "impactsfood:toasted_baked_poisonous_potato",
+    "impactsfood:boiled_baked_poisonous_potato",
+    "impactsfood:baked_baked_poisonous_potato",
+    "impactsfood:seared_baked_poisonous_potato",
+    "impactsfood:cooked_rotten_flesh",
+    "impactsfood:dried_cooked_rotten_flesh",
+    "impactsfood:toasted_cooked_rotten_flesh",
+    "impactsfood:boiled_cooked_rotten_flesh",
+    "impactsfood:baked_cooked_rotten_flesh",
+    "impactsfood:seared_cooked_rotten_flesh",
+    "impactsfood:cooked_spider_eye",
+    "impactsfood:dried_cooked_spider_eye",
+    "impactsfood:toasted_cooked_spider_eye",
+    "impactsfood:boiled_cooked_spider_eye",
+    "impactsfood:baked_cooked_spider_eye",
+    "impactsfood:seared_cooked_spider_eye"
+  ]
+}
