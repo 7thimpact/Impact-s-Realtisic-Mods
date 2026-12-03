@@ -15,6 +15,7 @@ import com.impact.realisticinventory.client.PlacedPackRenderer;
 import com.impact.realisticinventory.client.PunchCutterScreen;
 import com.impact.realisticinventory.client.RealisticInventoryScreen;
 import com.impact.realisticinventory.client.WeightReadout;
+import com.impact.realisticinventory.client.WheelwrightScreen;
 import com.impact.realisticinventory.client.WornPackModels;
 import com.impact.realisticinventory.inventory.InventoryLocks;
 import com.impact.realisticinventory.lock.Locks;
@@ -22,6 +23,7 @@ import com.impact.realisticinventory.pack.InventoryItems;
 import com.impact.realisticinventory.pack.PackLook;
 import com.impact.realisticinventory.pack.PackMenus;
 import com.impact.realisticinventory.pack.PlacedPacks;
+import com.impact.realisticinventory.wheelwright.Wheelwright;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
@@ -70,6 +72,7 @@ public final class InventoryForgeClient {
         event.enqueueWork(() -> {
             MenuScreens.register(PackMenus.packMenuType(), PackScreen::new);
             MenuScreens.register(Locks.punchCutterMenuType(), PunchCutterScreen::new);
+            MenuScreens.register(Wheelwright.menuType(), WheelwrightScreen::new);
         });
         PackCurioRenderer packRenderer = new PackCurioRenderer();
         InventoryItems.packs().forEach(pack -> CuriosRendererRegistry.register(pack, () -> packRenderer));

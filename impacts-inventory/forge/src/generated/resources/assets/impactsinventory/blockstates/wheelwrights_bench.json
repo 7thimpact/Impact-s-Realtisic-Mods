@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "impactsinventory:block/wheelwrights_bench",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "impactsinventory:block/wheelwrights_bench"
+    },
+    "facing=south": {
+      "model": "impactsinventory:block/wheelwrights_bench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "impactsinventory:block/wheelwrights_bench",
+      "y": 270
+    }
+  }
+}

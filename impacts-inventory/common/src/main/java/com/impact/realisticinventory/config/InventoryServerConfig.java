@@ -283,6 +283,7 @@ public final class InventoryServerConfig {
         public final ConfigValue<Integer> playerPullSlowness;
         public final ConfigValue<Integer> hitsToBreak;
         public final ConfigValue<Double> letGoDistance;
+        public final ConfigValue<Boolean> isDeckOn;
 
         private CartSettings(ConfigSpecBuilder builder) {
             woodenWheelbarrowRows = builder.defineInteger("woodenWheelbarrowRows", 1, 1, MAXIMUM_ROWS, "Rows of 9 slots in a Wooden Wheelbarrow.");
@@ -304,6 +305,8 @@ public final class InventoryServerConfig {
                     "Levels of Slowness (15% each) a player pulling a Wagon by hand gets on top of its weight; a saddled mob doesn't.");
             hitsToBreak = builder.defineInteger("hitsToBreak", 3, 1, 100, "Sneak-attacks it takes to break a cart back into its item.");
             letGoDistance = builder.defineDouble("letGoDistance", 8.0, 2.0, 64.0, "A cart further than this from whoever pulls it is let go.");
+            isDeckOn = builder.defineBoolean("deckEnabled", true,
+                    "Whether blocks can be put on a Wagon's 4x2 deck. Blocks already on a deck stay and still weigh their share.");
         }
     }
 

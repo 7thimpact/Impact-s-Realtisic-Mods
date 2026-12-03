@@ -524,3 +524,8 @@ Changes made during implementation, following the handoff rule "follow the API a
   - **Cooking tree:** the furnace dries, the smoker bakes (new BAKED style) and the campfire roasts (TOASTED keeps its IDs and is shown as "Roasted"). Roasted and baked foods dry again in the furnace. New Cooked Pufferfish, Baked Poisonous Potato and Cooked Spider Eye. Cuts are named "Fillet". Burnt Food is shown as "Burnt Scraps" and Mush as "Mushy Glob" (IDs unchanged).
   - **Cooking Slabs** (`overhaul.cookingSlabs`): eight kinds (andesite, diorite, granite, blackstone, smooth stone, smooth sandstone, smooth red sandstone, iron). Vanilla has no polished smooth-stone or sandstone, so those kinds use the smooth versions. A slab over `#impactsfood:cooking_slab_heat_sources` sears cooked food (new SEARED style, `impactsfood:searing` recipe type), cooks raw food and burns food left too long. It holds 4 items, burns whatever steps on it, wears with heat and use (4 crack stages), is repaired with its own material, and explodes at 0 durability (no block damage), dropping Burnt Scraps.
   - **Achievements:** 38 in total, with the Mods.md names. The mythic ones aren't needed for "Well Fed". Campfire pops don't count toward the burnt and mush counters.
+
+- **Harder Cooking Slab recipes (4.0.b, Dec 2026):**
+  - A stone Cooking Slab is four of its polished (or smooth) slabs with a hollow chiselled in: Lib's tool crafting, with Crafting's Flint or Iron Chisel staying in the grid.
+  - The Iron Cooking Slab is an iron block under three Crafting iron plates, with two iron rivets.
+  - Both need Crafting, which Food requires.

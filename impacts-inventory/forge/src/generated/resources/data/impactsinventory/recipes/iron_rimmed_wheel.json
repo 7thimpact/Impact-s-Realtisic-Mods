@@ -1,0 +1,31 @@
+{
+  "type": "impactsinventory:wheelwright",
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "impactscrafting"
+      }
+    }
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "W": {
+      "item": "impactsinventory:wooden_wheel"
+    }
+  },
+  "pattern": [
+    "NIN",
+    "IWI",
+    "NIN"
+  ],
+  "result": {
+    "item": "impactsinventory:iron_rimmed_wheel"
+  }
+}

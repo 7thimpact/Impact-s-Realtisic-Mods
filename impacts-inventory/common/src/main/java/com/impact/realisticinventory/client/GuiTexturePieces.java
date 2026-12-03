@@ -7,12 +7,13 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Pieces of vanilla's own GUI textures that Inventory's screens are built from, so resource packs restyle them too:
- * the inventory screen's top half, its top and bottom edges, a blank panel row, a slot frame, and the hotbar's
- * selection frame.
+ * the inventory screen's top half, its top and bottom edges, a blank panel row, a slot frame, the crafting table's
+ * arrow, and the hotbar's selection frame.
  */
 final class GuiTexturePieces {
     static final int SCREEN_WIDTH = 176;
     private static final ResourceLocation INVENTORY_TEXTURE = AbstractContainerScreen.INVENTORY_LOCATION;
+    private static final ResourceLocation CRAFTING_TABLE_TEXTURE = ResourceIds.of("minecraft", "textures/gui/container/crafting_table.png");
     private static final ResourceLocation WIDGETS_TEXTURE = ResourceIds.of("minecraft", "textures/gui/widgets.png");
     private static final int TEXTURE_SIZE = 256;
     // Rows of vanilla's inventory texture.
@@ -24,6 +25,11 @@ final class GuiTexturePieces {
     private static final int SLOT_FRAME_U = 7;
     private static final int SLOT_FRAME_V = 83;
     private static final int SLOT_FRAME_SIZE = 18;
+    // The arrow between a crafting table's grid and its result.
+    private static final int ARROW_U = 90;
+    private static final int ARROW_V = 35;
+    private static final int ARROW_WIDTH = 22;
+    private static final int ARROW_HEIGHT = 15;
     // The hotbar's selection frame in vanilla's widgets texture, 4 pixels wider than a slot on every side.
     private static final int SELECTION_U = 0;
     private static final int SELECTION_V = 22;
@@ -50,6 +56,11 @@ final class GuiTexturePieces {
     /** A slot frame around the slot whose item sits at the given screen position. */
     static void drawSlotFrame(GuiGraphics graphics, int slotLeft, int slotTop) {
         graphics.blit(INVENTORY_TEXTURE, slotLeft - 1, slotTop - 1, SLOT_FRAME_U, SLOT_FRAME_V, SLOT_FRAME_SIZE, SLOT_FRAME_SIZE);
+    }
+
+    /** The crafting table's arrow pointing from a grid to its result. */
+    static void drawCraftingArrow(GuiGraphics graphics, int arrowLeft, int arrowTop) {
+        graphics.blit(CRAFTING_TABLE_TEXTURE, arrowLeft, arrowTop, ARROW_U, ARROW_V, ARROW_WIDTH, ARROW_HEIGHT);
     }
 
     /** The hotbar's highlight around the active hand's slot. */

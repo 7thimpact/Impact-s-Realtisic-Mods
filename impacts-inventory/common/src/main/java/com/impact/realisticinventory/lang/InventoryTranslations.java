@@ -61,6 +61,9 @@ public final class InventoryTranslations {
     public static final String JEI_LARGE_BACKPACK_INFO = "jei.impactsinventory.info.large_backpack";
 
     public static final String CART_TOOLTIP = "tooltip.impactsinventory.cart";
+    public static final String WAGON_DECK_TOOLTIP = "tooltip.impactsinventory.wagon_deck";
+    public static final String DECK_FULL = "message.impactsinventory.deck_full";
+    public static final String DECK_HANDS_FULL = "message.impactsinventory.deck_hands_full";
     public static final String HARNESS_TOOLTIP = "tooltip.impactsinventory.harness";
     public static final String CUTS_TOOLTIP = "tooltip.impactsinventory.cuts";
     public static final String UNCUT_TOOLTIP = "tooltip.impactsinventory.uncut";
@@ -70,6 +73,9 @@ public final class InventoryTranslations {
     public static final String PUNCH_CUTTER_TITLE = "container.impactsinventory.iron_punch_cutter";
     public static final String CUT_KEY_BUTTON = "button.impactsinventory.cut_key";
     public static final String CUT_LOCK_BUTTON = "button.impactsinventory.cut_lock";
+    public static final String WHEELWRIGHT_TITLE = "container.impactsinventory.wheelwrights_bench";
+    public static final String JEI_WHEELWRIGHT = "jei.impactsinventory.wheelwright";
+    public static final String JEI_WHEELWRIGHT_INFO = "jei.impactsinventory.info.wheelwrights_bench";
 
     public static final Map<String, String> ENGLISH = englishText();
 
@@ -103,6 +109,9 @@ public final class InventoryTranslations {
         english.put("entity." + InventoryMod.MOD_ID + ".metal_wheelbarrow", "Iron Wheelbarrow");
         english.put("entity." + InventoryMod.MOD_ID + ".wagon", "Wooden Wagon");
         english.put(CART_TOOLTIP, "Right-click to walk with it, sneak-right-click to open it, sneak-attack a few times to break it");
+        english.put(WAGON_DECK_TOOLTIP, "Its deck holds 8 blocks: carry one to it with Carry On and right-click to set it down; attack it with empty hands to lift one off");
+        english.put(DECK_FULL, "The wagon's deck is full");
+        english.put(DECK_HANDS_FULL, "Empty both hands to lift a block off the deck");
         english.put(HARNESS_TOOLTIP, "No longer needed: Wagons hitch to any saddled mob");
         english.put("block." + InventoryMod.MOD_ID + ".keyed_chest", "Keyed Chest");
         english.put("block." + InventoryMod.MOD_ID + ".netherite_keyed_chest", "Netherite Keyed Chest");
@@ -118,6 +127,13 @@ public final class InventoryTranslations {
         english.put(PUNCH_CUTTER_TITLE, "Iron Punch Cutter");
         english.put(CUT_KEY_BUTTON, "Key");
         english.put(CUT_LOCK_BUTTON, "Lock");
+        english.put("block." + InventoryMod.MOD_ID + ".wheelwrights_bench", "Wheelwright's Bench");
+        english.put(WHEELWRIGHT_TITLE, "Wheelwright's Bench");
+        english.put("item." + InventoryMod.MOD_ID + ".wooden_wheel", "Wooden Cart Wheel");
+        english.put("item." + InventoryMod.MOD_ID + ".copper_rimmed_wheel", "Copper-Rimmed Cart Wheel");
+        english.put("item." + InventoryMod.MOD_ID + ".iron_rimmed_wheel", "Iron-Rimmed Cart Wheel");
+        english.put(JEI_WHEELWRIGHT, "Wheelwright's Bench");
+        english.put(JEI_WHEELWRIGHT_INFO, "Cart wheels, wheelbarrows and the Wagon are built here, on a 3x3 grid like a crafting table's.");
         english.put(packName(PackKind.SLING_BAG), "Leather Sling Bag");
         english.put(packName(PackKind.LEATHER_BACKPACK), "Leather Backpack");
         english.put(packName(PackKind.WOOL_BACKPACK), "Wool Backpack");

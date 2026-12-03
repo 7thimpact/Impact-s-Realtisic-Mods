@@ -7,6 +7,7 @@ import com.impact.realisticinventory.hotbar.HandRefill;
 import com.impact.realisticinventory.hotbar.HandSwitch;
 import com.impact.realisticinventory.inventory.InventoryLocks;
 import com.impact.realisticinventory.inventory.LockedSlotOverflow;
+import com.impact.realisticinventory.lock.KeyedChestBlock;
 import com.impact.realisticinventory.pack.PackEffects;
 import com.impact.realisticinventory.pack.PlacedPacks;
 import com.impact.realisticinventory.pack.RetiredPacks;
@@ -27,6 +28,7 @@ import net.minecraftforge.event.entity.living.LivingSwapItemsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.PlayerSleepInBedEvent;
+import net.minecraftforge.event.level.BlockEvent;
 
 /** Connects Inventory's game logic to Forge's game events. */
 final class InventoryForgeEvents {
@@ -45,6 +47,14 @@ final class InventoryForgeEvents {
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onLoggedOut);
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onLivingDamage);
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onSleepInBed);
+        MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onBreakBlock);
+    }
+
+    /** A locked Keyed Chest can't be broken, or taken by mods that ask first (Carry On), without its key. */
+    private static void onBreakBlock(BlockEvent.BreakEvent event) {
+        if (KeyedChestBlock.isGuardedFrom(event.getPlayer(), event.getLevel(), event.getPos())) {
+            event.setCanceled(true);
+        }
     }
 
     /** Both sides: Heavy Loads and Pull Ups change how the player moves, so the client predicts it too. */

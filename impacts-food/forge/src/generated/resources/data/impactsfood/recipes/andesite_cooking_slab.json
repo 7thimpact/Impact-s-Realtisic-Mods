@@ -1,23 +1,40 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
+  "type": "impactslib:tool_crafting",
   "conditions": [
     {
       "type": "impactsfood:feature_enabled",
       "feature": "cooking_slabs"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "impactscrafting"
     }
   ],
-  "key": {
-    "S": {
+  "ingredients": [
+    {
+      "item": "minecraft:polished_andesite_slab"
+    },
+    {
+      "item": "minecraft:polished_andesite_slab"
+    },
+    {
+      "item": "minecraft:polished_andesite_slab"
+    },
+    {
       "item": "minecraft:polished_andesite_slab"
     }
-  },
-  "pattern": [
-    "SS",
-    "SS"
   ],
   "result": {
     "item": "impactsfood:andesite_cooking_slab"
   },
-  "show_notification": true
+  "tools": [
+    [
+      {
+        "item": "impactscrafting:flint_chisel"
+      },
+      {
+        "item": "impactscrafting:iron_chisel"
+      }
+    ]
+  ]
 }

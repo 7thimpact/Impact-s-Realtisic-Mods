@@ -159,14 +159,14 @@ public final class InventoryCartGameTests {
         helper.succeed();
     }
 
-    private static ServerPlayer joinInSurvival(GameTestHelper helper) {
+    static ServerPlayer joinInSurvival(GameTestHelper helper) {
         ServerPlayer player = MockPlayers.joinWorld(helper.getLevel());
         player.setGameMode(GameType.SURVIVAL);
         player.moveTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 1, 2))));
         return player;
     }
 
-    private static CartEntity placeCart(GameTestHelper helper, CartKind kind) {
+    static CartEntity placeCart(GameTestHelper helper, CartKind kind) {
         ServerLevel level = helper.getLevel();
         CartEntity cart = new CartEntity(Carts.entityType(kind), level);
         cart.moveTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 1, 2))));

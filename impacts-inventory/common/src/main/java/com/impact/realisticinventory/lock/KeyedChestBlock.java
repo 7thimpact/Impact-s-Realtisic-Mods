@@ -135,9 +135,16 @@ public final class KeyedChestBlock extends BaseEntityBlock {
     @SuppressWarnings("deprecation")
     @Override
     public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos position) {
-        boolean isGuarded = level.getBlockEntity(position) instanceof KeyedChestBlockEntity chest && chest.isLocked()
+        return isGuardedFrom(player, level, position) ? CANT_BREAK : super.getDestroyProgress(state, player, level, position);
+    }
+
+    /**
+     * A locked chest here, and the player has no key for it (creative players aside). Other mods that take blocks
+     * away (Carry On picks them up) ask through Forge's break event, which Inventory refuses for these.
+     */
+    public static boolean isGuardedFrom(Player player, BlockGetter level, BlockPos position) {
+        return level.getBlockEntity(position) instanceof KeyedChestBlockEntity chest && chest.isLocked()
                 && !Locks.holdsMatchingKey(player, chest) && !player.getAbilities().instabuild;
-        return isGuarded ? CANT_BREAK : super.getDestroyProgress(state, player, level, position);
     }
 
     /** Broken (with its key) or blown up: the contents spill out, and the lock with them. */

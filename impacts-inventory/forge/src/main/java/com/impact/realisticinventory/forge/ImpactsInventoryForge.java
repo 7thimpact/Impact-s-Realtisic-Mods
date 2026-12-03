@@ -3,6 +3,8 @@ package com.impact.realisticinventory.forge;
 import com.impact.lib.forge.ForgeModConstruction;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.InventoryStartup;
+import com.impact.realisticinventory.carry.CarriedBlocks;
+import com.impact.realisticinventory.forge.carryon.CarryOnCarriedBlocks;
 import com.impact.realisticinventory.forge.client.InventoryForgeClient;
 import com.impact.realisticinventory.forge.condition.BackSlotEnabledCondition;
 import com.impact.realisticinventory.forge.condition.ChestSlotEnabledCondition;
@@ -26,6 +28,7 @@ public final class ImpactsInventoryForge {
         InventoryEnchantments.register();
         InventoryCurios.register(context.getModEventBus());
         InventoryForgeEvents.register();
+        CarriedBlocks.useBackend(new CarryOnCarriedBlocks());
         SlotLocks.registerLockedSlotRule(ForgeSlotLocks::isLockedItemHandlerSlot);
         context.getModEventBus().addListener(InventoryDataGenerators::onGatherData);
         context.getModEventBus().addListener(ImpactsInventoryForge::onRegister);

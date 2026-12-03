@@ -48,5 +48,8 @@ public final class CartItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable(InventoryTranslations.CART_TOOLTIP).withStyle(ChatFormatting.GRAY));
+        if (kind.hasDeck()) {
+            tooltip.add(Component.translatable(InventoryTranslations.WAGON_DECK_TOOLTIP).withStyle(ChatFormatting.GRAY));
+        }
     }
 }
