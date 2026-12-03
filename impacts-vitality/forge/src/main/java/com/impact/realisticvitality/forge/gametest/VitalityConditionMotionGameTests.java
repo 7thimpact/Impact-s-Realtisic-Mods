@@ -5,6 +5,7 @@ import com.impact.lib.gametest.MockPlayers;
 import com.impact.lib.hold.HoldMotion;
 import com.impact.lib.hold.WorkMotions;
 import com.impact.realisticvitality.VitalityMod;
+import com.impact.realisticvitality.config.VitalityServerConfig;
 import com.impact.realisticvitality.link.TemperatureLink;
 import com.impact.realisticvitality.player.ConditionMotions;
 import com.impact.realisticvitality.registry.VitalityItems;
@@ -51,6 +52,25 @@ public final class VitalityConditionMotionGameTests {
         withPlayer(helper, player -> {
             report(player, TemperatureLink.BodyStrain.HOT);
             assertShown(helper, player, HoldMotion.WIPE_BROW, "An overheating player wipes their brow");
+        });
+    }
+
+    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
+    public static void browWipeIsOneStrokeWithACooldown(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            long start = 1000;
+            int strokeTicks = HoldMotion.WIPE_BROW.strokeTicks;
+            int cooldownTicks = VitalityServerConfig.get().gestures.wipeBrowCooldownTicks.get();
+            report(player, TemperatureLink.BodyStrain.HOT, start);
+            assertShown(helper, player, HoldMotion.WIPE_BROW, "Becoming hot wipes the brow");
+            report(player, TemperatureLink.BodyStrain.HOT, start + strokeTicks);
+            helper.assertTrue(WorkMotions.shownMotion(player).isEmpty(), "Staying hot doesn't wipe again after the stroke");
+            report(player, TemperatureLink.BodyStrain.NONE, start + strokeTicks + 1);
+            report(player, TemperatureLink.BodyStrain.HOT, start + strokeTicks + 2);
+            helper.assertTrue(WorkMotions.shownMotion(player).isEmpty(), "Becoming hot again within the cooldown doesn't wipe");
+            report(player, TemperatureLink.BodyStrain.NONE, start + cooldownTicks);
+            report(player, TemperatureLink.BodyStrain.HOT, start + cooldownTicks + 1);
+            assertShown(helper, player, HoldMotion.WIPE_BROW, "Becoming hot after the cooldown wipes again");
         });
     }
 
@@ -118,6 +138,10 @@ public final class VitalityConditionMotionGameTests {
 
     private static void report(ServerPlayer player, TemperatureLink.BodyStrain bodyStrain) {
         ConditionMotions.update(player, fixedStrain(bodyStrain));
+    }
+
+    private static void report(ServerPlayer player, TemperatureLink.BodyStrain bodyStrain, long gameTime) {
+        ConditionMotions.update(player, fixedStrain(bodyStrain), gameTime);
     }
 
     private static TemperatureLink fixedStrain(TemperatureLink.BodyStrain bodyStrain) {

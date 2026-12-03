@@ -1,0 +1,8 @@
+{
+  "values": [
+    {
+      "id": "cold_sweat:thermometer",
+      "required": false
+    }
+  ]
+}

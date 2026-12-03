@@ -135,13 +135,23 @@ public final class TankAir {
         });
     }
 
-    /** Once a second while not breathing from a tank: tanks refill in good air and leak down to their rating. */
+    /**
+     * Once a second while not breathing from a tank: tanks refill in good air, once {@code breathing.tankRefillDelayTicks}
+     * have passed since the last breath from one, and leak down to their rating.
+     */
     public static void restSecond(ServerPlayer player) {
         AirLink air = VitalityLinks.air();
-        if (air.qualityAt(player.level(), player.getEyePosition()) == AirLink.Quality.GREEN && !player.isUnderWater()) {
+        boolean isGoodAir = air.qualityAt(player.level(), player.getEyePosition()) == AirLink.Quality.GREEN && !player.isUnderWater();
+        if (isGoodAir && hasRestedSinceLastBreath(player)) {
             refillTanks(player);
         }
         leakOverRatedTanks(player);
+    }
+
+    private static boolean hasRestedSinceLastBreath(Player player) {
+        Long lastBreath = LAST_TANK_BREATH.get(player.getUUID());
+        int delayTicks = VitalityServerConfig.get().breathing.tankRefillDelayTicks.get();
+        return lastBreath == null || player.level().getGameTime() - lastBreath >= delayTicks;
     }
 
     // In good air an unused tank slowly fills back to its rating, never past it: only a compressor pumps past.

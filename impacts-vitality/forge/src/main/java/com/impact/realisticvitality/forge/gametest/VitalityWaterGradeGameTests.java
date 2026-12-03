@@ -7,7 +7,7 @@ import com.impact.realisticvitality.config.VitalityServerConfig;
 import com.impact.realisticvitality.link.ThirstLink;
 import com.impact.realisticvitality.link.VitalityLinks;
 import com.impact.realisticvitality.thirst.Drinking;
-import com.impact.realisticvitality.thirst.FilthyWater;
+import com.impact.realisticvitality.thirst.SootyWater;
 import com.impact.realisticvitality.thirst.WaterGrades;
 import com.impact.realisticvitality.thirst.WaterPurity;
 import com.thirstwastaken2.purity.WaterQuality;
@@ -61,25 +61,33 @@ public final class VitalityWaterGradeGameTests {
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void dirtyWaterBySootIsMarkedFilthy(GameTestHelper helper) {
+    public static void waterTakenAmongSootIsDirtyOrFilthy(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos water = helper.absolutePos(new BlockPos(1, 1, 1));
-        for (Direction side : List.of(Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)) {
-            level.setBlockAndUpdate(water.relative(side), Blocks.DIRT.defaultBlockState());
-        }
-        level.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
-        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(water), Direction.UP, water, false);
-        FilthyWater.rememberSource(level, hit);
-        ItemStack sooty = WaterGrades.bottle(WaterPurity.DIRTY);
-        FilthyWater.markIfFilthy(sooty);
-        helper.assertTrue(WaterGrades.of(sooty).equals(Optional.of(WaterPurity.FILTHY)), "Dirty water taken among dirt is Filthy");
-        ItemStack unmarked = WaterGrades.bottle(WaterPurity.DIRTY);
-        FilthyWater.markIfFilthy(unmarked);
-        helper.assertTrue(WaterGrades.of(unmarked).equals(Optional.of(WaterPurity.DIRTY)), "Without a sampled source it stays Dirty");
-        FilthyWater.rememberSource(level, hit);
-        ItemStack clean = WaterGrades.bottle(WaterPurity.CLEAN);
-        FilthyWater.markIfFilthy(clean);
-        helper.assertTrue(WaterGrades.of(clean).equals(Optional.of(WaterPurity.CLEAN)), "Only dirty water becomes Filthy");
+        BlockPos filthySource = helper.absolutePos(new BlockPos(1, 1, 1));
+        surroundWithDirt(level, filthySource, List.of(Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST));
+        BlockPos dirtySource = helper.absolutePos(new BlockPos(4, 1, 1));
+        surroundWithDirt(level, dirtySource, List.of(Direction.DOWN));
+        ItemStack filthy = fillFrom(level, filthySource, WaterPurity.UNCLEAN);
+        helper.assertTrue(WaterGrades.of(filthy).equals(Optional.of(WaterPurity.FILTHY)), "Murky water taken among dirt is Filthy, got " + WaterGrades.of(filthy));
+        helper.assertTrue(VitalityLinks.thirst().purity(filthy) == 0, "which is Thirst Was Taken 2's Dirty water");
+        ItemStack dirty = fillFrom(level, dirtySource, WaterPurity.CLEAN);
+        helper.assertTrue(WaterGrades.of(dirty).equals(Optional.of(WaterPurity.DIRTY)), "Clean water taken by a little dirt is Dirty, got " + WaterGrades.of(dirty));
+        helper.assertTrue(VitalityLinks.thirst().purity(dirty) == 1, "which is Thirst Was Taken 2's Murky water, marked");
+        ItemStack unsampled = WaterGrades.bottle(WaterPurity.UNCLEAN);
+        SootyWater.gradeBySource(unsampled);
+        helper.assertTrue(WaterGrades.of(unsampled).equals(Optional.of(WaterPurity.UNCLEAN)), "Without a sampled source it stays Unclean");
+        ItemStack pure = fillFrom(level, filthySource, WaterPurity.PURIFIED);
+        helper.assertTrue(WaterGrades.of(pure).equals(Optional.of(WaterPurity.PURIFIED)), "Pure water is left alone");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
+    public static void gradesMapOntoThirstWasTaken2Qualities(GameTestHelper helper) {
+        helper.assertTrue(WaterGrades.fromThirstPurity(0) == WaterPurity.FILTHY, "Its Dirty is Filthy");
+        helper.assertTrue(WaterGrades.fromThirstPurity(1) == WaterPurity.UNCLEAN, "Its Murky is Unclean");
+        helper.assertTrue(WaterGrades.thirstPurity(WaterPurity.DIRTY) == 1, "Dirty is marked Murky water");
+        helper.assertTrue(WaterGrades.fromThirstPurity(2) == WaterPurity.CLEAN, "Its Clean is Clean");
+        helper.assertTrue(WaterGrades.fromThirstPurity(3) == WaterPurity.PURIFIED, "Its Pure is Pure");
         helper.succeed();
     }
 
@@ -104,6 +112,19 @@ public final class VitalityWaterGradeGameTests {
             Optional<ThirstLink.DrinkPoints> dirty = Drinking.onWaterDrunk(player, WaterGrades.bottle(WaterPurity.DIRTY), BOTTLE_POINTS);
             helper.assertTrue(dirty.isPresent(), "Dirty water's chance is its own (0 here)");
         }));
+    }
+
+    private static void surroundWithDirt(ServerLevel level, BlockPos water, List<Direction> sides) {
+        sides.forEach(side -> level.setBlockAndUpdate(water.relative(side), Blocks.DIRT.defaultBlockState()));
+        level.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+    }
+
+    // As Thirst Was Taken 2 fills a bottle: it samples the block, then stamps the bottle with the quality it found.
+    private static ItemStack fillFrom(ServerLevel level, BlockPos water, WaterPurity stampedGrade) {
+        SootyWater.rememberSource(level, new BlockHitResult(Vec3.atCenterOf(water), Direction.UP, water, false));
+        ItemStack filled = WaterGrades.bottle(stampedGrade);
+        SootyWater.gradeBySource(filled);
+        return filled;
     }
 
     private static void withPlayer(GameTestHelper helper, Consumer<ServerPlayer> test) {

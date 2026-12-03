@@ -73,6 +73,26 @@ public final class VitalityAirGameTests {
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
+    public static void aTankWaitsBeforeRefillingAndRefillsSlowly(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            AirTank kind = AirTank.AIR_TANK;
+            player.getInventory().add(new ItemStack(VitalityItems.tank(kind)));
+            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ResourceIds.item(TankAir.THIN_AIR_RESPIRATOR).orElseThrow()));
+            int halfFull = kind.rating() / 2;
+            kind.setPressure(carriedTank(player), halfFull);
+            helper.assertTrue(TankAir.supplyAir(player), "The player breathes from the tank");
+            TankAir.restSecond(player);
+            helper.assertTrue(kind.pressure(carriedTank(player)) == halfFull, "Right after a breath, good air doesn't refill the tank");
+            TankAir.forget(player);
+            TankAir.restSecond(player);
+            int refilled = kind.pressure(carriedTank(player)) - halfFull;
+            double psiUsedPerSecond = kind.psiPerSecond();
+            helper.assertTrue(refilled > 0 && refilled < psiUsedPerSecond,
+                    "Rested, a second of good air refills less than a second of walking uses: " + refilled + " against " + psiUsedPerSecond);
+        });
+    }
+
+    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
     public static void aRebreatherMakesATankLastLonger(GameTestHelper helper) {
         withPlayer(helper, player -> {
             AirTank kind = AirTank.AIR_TANK;
