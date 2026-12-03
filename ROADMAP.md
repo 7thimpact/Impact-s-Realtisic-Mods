@@ -255,7 +255,7 @@ The user's Mods.md replaces the earlier design where they differ (features it do
 - [x] Lib 2.2.a: displayed as "Impact's Realism"; burden motions for encumbrance (strain, heavy strain, buckle)
 - [x] Inventory 4.0.a: 2x2 pockets; four encumbrance states with Mods.md's effects, the deathly load and folding under pressure; the new bags (old packs convert); wood, copper and iron wheelbarrows and the Wagon on saddled mobs; Keyed Chests, Keys, Locks and the Iron Punch Cutter; Mods.md's achievements; Tool Belt (its weight, the `inventory-with-toolbelt` setup)
 - [x] Food 4.0.a: dangerously raw foods, the cooking tree, Cooking Slabs, Mods.md's achievements
-- [ ] Finish: every family setup passes, release jars
+- [x] Finish: every family setup passes, the multiplayer check, release jars in `releases/1.20.1-forge/` (Lib 2.2.a, Inventory and Food 4.0.a, Vitality 3.1.b, Crafting 3.0.a)
 
 ## Later (noted by the user, Nov 2026)
 
