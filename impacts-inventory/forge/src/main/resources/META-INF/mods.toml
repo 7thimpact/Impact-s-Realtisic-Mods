@@ -74,3 +74,10 @@ Made with AI: written in large part by Claude Code (Anthropic). Forks must discl
     versionRange="[15,)"
     ordering="NONE"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="carryon"
+    mandatory=false
+    versionRange="[2.1,)"
+    ordering="NONE"
+    side="BOTH"

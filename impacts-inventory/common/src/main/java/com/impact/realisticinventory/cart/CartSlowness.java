@@ -1,7 +1,7 @@
 package com.impact.realisticinventory.cart;
 
-import com.impact.lib.weight.ItemWeights;
 import com.impact.realisticinventory.config.InventoryServerConfig;
+import com.impact.realisticinventory.encumbrance.PackWeights;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,9 +27,9 @@ public final class CartSlowness {
     private CartSlowness() {
     }
 
-    /** The weight of everything in a cart's slots. */
+    /** The weight of everything in a cart's slots, with what's packed inside bags and shulker boxes, as if carried. */
     public static double loadOf(Container contents) {
-        return IntStream.range(0, contents.getContainerSize()).mapToDouble(slot -> ItemWeights.of(contents.getItem(slot))).sum();
+        return IntStream.range(0, contents.getContainerSize()).mapToDouble(slot -> PackWeights.weightOf(contents.getItem(slot))).sum();
     }
 
     /** The share of speed a mover loses moving this cart with this load. */

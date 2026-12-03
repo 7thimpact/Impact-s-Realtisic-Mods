@@ -5,7 +5,9 @@ import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.config.InventoryServerConfig;
 import com.impact.realisticinventory.debug.InventoryLogCategories;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -40,10 +42,12 @@ import java.util.Optional;
  * opens it; enough sneak-attacks break it back into its item, dropping what's inside. A wheelbarrow rides in front of
  * the player who holds it; the Wagon rides behind them, or behind the saddled mob they ride. Whoever moves a cart slows
  * with the weight inside ({@link CartSlowness}). The first few stacks inside are synced to clients, so the tray shows them.
+ * The Wagon also carries up to eight blocks on its deck ({@link WagonDeck}, {@link DeckLoading}); they and whatever is
+ * stored in them count toward its load, and the clients get each block's state so they can draw it.
  */
 public final class CartEntity extends Entity {
     public static final int SHOWN_STACKS = 4;
-    private static final String CONTENTS_KEY = "Items";
+    private static final String DECK_KEY = "Deck";
     private static final int NO_PULLER = -1;
     private static final int SLOWNESS_REFRESH_TICKS = 20;
     private static final int HIT_MEMORY_TICKS = 40;
@@ -52,6 +56,7 @@ public final class CartEntity extends Entity {
     private static final double FRICTION = 0.5;
     private static final double MENU_REACH_SQUARED = 64.0;
     private static final EntityDataAccessor<Integer> PULLER = SynchedEntityData.defineId(CartEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<CompoundTag> SHOWN_DECK = SynchedEntityData.defineId(CartEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final List<EntityDataAccessor<ItemStack>> SHOWN = List.of(
             SynchedEntityData.defineId(CartEntity.class, EntityDataSerializers.ITEM_STACK),
             SynchedEntityData.defineId(CartEntity.class, EntityDataSerializers.ITEM_STACK),
@@ -63,6 +68,8 @@ public final class CartEntity extends Entity {
     private int hitsTaken;
     private int lastHitTick;
     private Optional<Entity> slowedMover = Optional.empty();
+    private boolean isLoadChanged;
+    private final WagonDeck deck = new WagonDeck();
     private final SimpleContainer contents = new SimpleContainer(CartKind.MAXIMUM_SLOTS) {
         @Override
         public boolean stillValid(Player player) {
@@ -73,7 +80,10 @@ public final class CartEntity extends Entity {
     public CartEntity(EntityType<? extends CartEntity> type, Level level) {
         super(type, level);
         this.kind = Carts.kindOf(type);
-        contents.addListener(changed -> updateShownStacks());
+        contents.addListener(changed -> {
+            updateShownStacks();
+            isLoadChanged = true;
+        });
     }
 
     public CartKind kind() {
@@ -82,6 +92,42 @@ public final class CartEntity extends Entity {
 
     public Container contents() {
         return contents;
+    }
+
+    /** The blocks on the Wagon's deck. On a client they carry no block entity data, only what's needed to draw them. */
+    public WagonDeck deck() {
+        return deck;
+    }
+
+    public void putOnDeck(int spot, DeckBlock block) {
+        deck.put(spot, block);
+        onDeckChanged();
+    }
+
+    public Optional<DeckBlock> takeFromDeck(int spot) {
+        Optional<DeckBlock> taken = deck.take(spot);
+        onDeckChanged();
+        return taken;
+    }
+
+    /** Everything this cart carries: its slots, and the blocks on its deck with what's stored in them. */
+    public double load() {
+        return CartSlowness.loadOf(contents) + deck.weight();
+    }
+
+    private void onDeckChanged() {
+        isLoadChanged = true;
+        CompoundTag shown = new CompoundTag();
+        shown.put(DECK_KEY, deck.saveForClients());
+        entityData.set(SHOWN_DECK, shown);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> changed) {
+        super.onSyncedDataUpdated(changed);
+        if (changed.equals(SHOWN_DECK) && level().isClientSide) {
+            deck.load(entityData.get(SHOWN_DECK).getList(DECK_KEY, Tag.TAG_COMPOUND), level().holderLookup(Registries.BLOCK));
+        }
     }
 
     /** The stacks the tray shows, first filled slots first. */
@@ -105,6 +151,7 @@ public final class CartEntity extends Entity {
     @Override
     protected void defineSynchedData() {
         entityData.define(PULLER, NO_PULLER);
+        entityData.define(SHOWN_DECK, new CompoundTag());
         SHOWN.forEach(accessor -> entityData.define(accessor, ItemStack.EMPTY));
     }
 
@@ -137,10 +184,11 @@ public final class CartEntity extends Entity {
         setPos(next.x, target.y, next.z);
         setYRot(yaw);
         setDeltaMovement(Vec3.ZERO);
-        boolean isSlownessDue = slowedMover.isEmpty() || tickCount % SLOWNESS_REFRESH_TICKS == 0;
+        boolean isSlownessDue = slowedMover.isEmpty() || isLoadChanged || tickCount % SLOWNESS_REFRESH_TICKS == 0;
         if (isSlownessDue && !level().isClientSide) {
-            CartSlowness.apply(puller, CartSlowness.shareFor(kind, CartSlowness.loadOf(contents), puller));
+            CartSlowness.apply(puller, CartSlowness.shareFor(kind, load(), puller));
             slowedMover = Optional.of(puller);
+            isLoadChanged = false;
         }
     }
 
@@ -151,6 +199,11 @@ public final class CartEntity extends Entity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
+        boolean isLoadingDeck = kind.hasDeck() && hand == InteractionHand.MAIN_HAND && !player.isSecondaryUseActive()
+                && InventoryServerConfig.get().carts.isDeckOn.get();
+        if (isLoadingDeck && DeckLoading.load(this, player)) {
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (!player.isSecondaryUseActive()) {
             return toggleHold(player);
         }
@@ -180,8 +233,11 @@ public final class CartEntity extends Entity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (level().isClientSide || isRemoved() || !(source.getEntity() instanceof Player player) || !player.isShiftKeyDown()) {
+        if (level().isClientSide || isRemoved() || !(source.getEntity() instanceof Player player)) {
             return false;
+        }
+        if (!player.isShiftKeyDown()) {
+            return kind.hasDeck() && DeckLoading.takeOff(this, player);
         }
         boolean isNewRound = tickCount - lastHitTick > HIT_MEMORY_TICKS;
         hitsTaken = isNewRound ? 1 : hitsTaken + 1;
@@ -205,6 +261,7 @@ public final class CartEntity extends Entity {
                 spawnAtLocation(stack);
             }
         }
+        deck.takeAll().forEach(block -> spawnAtLocation(block.asItem()));
         LOG.debug(InventoryLogCategories.CARTS, "cart broken", "cart", kind.path, "by", player.getScoreboardName());
         discard();
     }
@@ -238,6 +295,8 @@ public final class CartEntity extends Entity {
         for (int slot = 0; slot < saved.size(); slot++) {
             contents.setItem(slot, saved.get(slot));
         }
+        deck.load(tag.getList(DECK_KEY, Tag.TAG_COMPOUND), level().holderLookup(Registries.BLOCK));
+        onDeckChanged();
     }
 
     @Override
@@ -247,6 +306,9 @@ public final class CartEntity extends Entity {
             saved.set(slot, contents.getItem(slot));
         }
         ContainerHelper.saveAllItems(tag, saved);
+        if (!deck.isEmpty()) {
+            tag.put(DECK_KEY, deck.save());
+        }
     }
 
     @Override

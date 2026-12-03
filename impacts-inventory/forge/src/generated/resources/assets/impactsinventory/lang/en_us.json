@@ -103,6 +103,7 @@
   "key.impactsinventory.open_chest_pack": "Open Chest Pack",
   "key.impactsinventory.open_pack": "Open Back Pack",
   "message.impactsinventory.chest_locked": "It's locked. You need its key in your hand.",
+  "message.impactsinventory.deck_full": "The wagon's deck is full",
   "message.impactsinventory.first_join": "Impact's Realistic Inventory: you now carry two hands and four pockets. The other inventory slots are locked.",
   "message.impactsinventory.lock_uncut": "Cut this lock at an Iron Punch Cutter first",
   "message.impactsinventory.moved_to_chest": "Items that didn't fit in your pockets or pack went into a chest at %s.",
@@ -125,5 +126,6 @@
   "tooltip.impactsinventory.slots_used": "%s/%s slots used",
   "tooltip.impactsinventory.stack": "%s x%s",
   "tooltip.impactsinventory.uncut": "Not cut yet",
+  "tooltip.impactsinventory.wagon_deck": "Its deck holds 8 blocks: right-click it with a block (or one carried with Carry On), attack it to take one off",
   "tooltip.impactsinventory.weightless_pack": "Weighs nothing"
 }

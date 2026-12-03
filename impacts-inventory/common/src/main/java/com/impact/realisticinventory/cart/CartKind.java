@@ -28,6 +28,11 @@ public enum CartKind {
         this.isPulled = isPulled;
     }
 
+    /** Only the Wagon has a deck for blocks ({@link WagonDeck}). */
+    public boolean hasDeck() {
+        return this == WAGON;
+    }
+
     public int rows() {
         InventoryServerConfig.CartSettings settings = InventoryServerConfig.get().carts;
         return switch (this) {

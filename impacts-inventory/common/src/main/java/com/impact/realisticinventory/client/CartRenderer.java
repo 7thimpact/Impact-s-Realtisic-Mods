@@ -2,11 +2,13 @@ package com.impact.realisticinventory.client;
 
 import com.impact.realisticinventory.cart.CartEntity;
 import com.impact.realisticinventory.cart.CartKind;
+import com.impact.realisticinventory.cart.DeckSpots;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -14,10 +16,11 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** Draws a cart and, in its tray or bed, the first few stacks inside it. */
+/** Draws a cart and, in its tray or bed, the first few stacks inside it; a Wagon with blocks on its deck shows those blocks instead. */
 public final class CartRenderer extends EntityRenderer<CartEntity> {
     private static final float PIXEL = 1.0F / 16.0F;
     private static final float ITEM_SCALE = 0.6F;
@@ -29,12 +32,14 @@ public final class CartRenderer extends EntityRenderer<CartEntity> {
     private final CartKind kind;
     private final ModelPart model;
     private final ItemRenderer itemRenderer;
+    private final BlockRenderDispatcher blockRenderer;
 
     public CartRenderer(EntityRendererProvider.Context context, CartKind kind) {
         super(context);
         this.kind = kind;
         this.model = context.bakeLayer(CartModels.layerFor(kind));
         this.itemRenderer = context.getItemRenderer();
+        this.blockRenderer = context.getBlockRenderDispatcher();
     }
 
     @Override
@@ -45,7 +50,11 @@ public final class CartRenderer extends EntityRenderer<CartEntity> {
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         model.render(poseStack, buffers.getBuffer(RenderType.entityCutout(getTextureLocation(cart))), light, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
-        renderContents(cart, poseStack, buffers, light);
+        if (cart.deck().isEmpty()) {
+            renderContents(cart, poseStack, buffers, light);
+        } else {
+            renderDeck(cart, poseStack, buffers, light);
+        }
         poseStack.popPose();
         super.render(cart, yaw, partialTick, poseStack, buffers, light);
     }
@@ -64,6 +73,23 @@ public final class CartRenderer extends EntityRenderer<CartEntity> {
             itemRenderer.renderStatic(shown.get(index), ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, poseStack, buffers, cart.level(),
                     cart.getId() + index);
             poseStack.popPose();
+        }
+    }
+
+    // Each block at half size on its spot; DeckSpots shares this frame with the entity, so aiming picks the block drawn.
+    // Forge deprecates this renderSingleBlock for its model-data version; vanilla's is the one loader-independent code can call.
+    @SuppressWarnings("deprecation")
+    private void renderDeck(CartEntity cart, PoseStack poseStack, MultiBufferSource buffers, int light) {
+        for (int spot = 0; spot < DeckSpots.SPOT_COUNT; spot++) {
+            int drawnSpot = spot;
+            cart.deck().at(spot).ifPresent(block -> {
+                Vec3 corner = DeckSpots.corner(drawnSpot);
+                poseStack.pushPose();
+                poseStack.translate(corner.x, corner.y, corner.z);
+                poseStack.scale((float) DeckSpots.SPOT_SIZE, (float) DeckSpots.SPOT_SIZE, (float) DeckSpots.SPOT_SIZE);
+                blockRenderer.renderSingleBlock(block.state(), poseStack, buffers, light, OverlayTexture.NO_OVERLAY);
+                poseStack.popPose();
+            });
         }
     }
 
