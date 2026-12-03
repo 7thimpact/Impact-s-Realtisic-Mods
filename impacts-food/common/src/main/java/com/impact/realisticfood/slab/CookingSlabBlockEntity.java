@@ -6,6 +6,7 @@ import com.impact.realisticfood.FoodMod;
 import com.impact.realisticfood.advancement.FoodAchievements;
 import com.impact.realisticfood.config.FoodServerConfig;
 import com.impact.realisticfood.debug.FoodLogCategories;
+import com.impact.realisticfood.spoiling.Spoiling;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -99,6 +101,7 @@ public final class CookingSlabBlockEntity extends BlockEntity {
             if (!food.get(spot).isEmpty()) {
                 ItemStack taken = food.set(spot, ItemStack.EMPTY);
                 cookTicks[spot] = 0;
+                startShelfLife(taken);
                 changed();
                 return taken;
             }
@@ -106,12 +109,21 @@ public final class CookingSlabBlockEntity extends BlockEntity {
         return ItemStack.EMPTY;
     }
 
-    /** Takes every piece of food off the slab, as it's broken or blows up. */
+    /** Takes every piece of food off the slab: a sneaking empty-hand click, or the slab breaking or blowing up. */
     public List<ItemStack> takeAllFood() {
         List<ItemStack> taken = food.stream().filter(stack -> !stack.isEmpty()).toList();
+        taken.forEach(this::startShelfLife);
         food.replaceAll(stack -> ItemStack.EMPTY);
+        Arrays.fill(cookTicks, 0);
         changed();
         return taken;
+    }
+
+    // Food leaving the slab gets the same hourly spoiling time as everything taken off with it, so it stacks.
+    private void startShelfLife(ItemStack taken) {
+        if (level != null) {
+            Spoiling.startShelfLife(taken, level.getGameTime());
+        }
     }
 
     /** Gives back durability; false when the slab is already like new. */
@@ -142,6 +154,7 @@ public final class CookingSlabBlockEntity extends BlockEntity {
     private void finishCooking(ServerLevel level, int spot, SearingRecipe recipe) {
         ItemStack cooking = food.get(spot);
         ItemStack result = recipe.assemble(new SimpleContainer(cooking), level.registryAccess());
+        Spoiling.startShelfLife(result, level.getGameTime());
         food.set(spot, result);
         cookTicks[spot] = 0;
         LOG.debug(FoodLogCategories.COOKING_SLABS, "cooked", "pos", worldPosition, "input", ResourceIds.itemId(cooking.getItem()),

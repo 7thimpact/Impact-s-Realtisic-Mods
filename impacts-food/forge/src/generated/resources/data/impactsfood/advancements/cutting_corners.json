@@ -1,0 +1,30 @@
+{
+  "parent": "impactsfood:grill_night",
+  "criteria": {
+    "burnt_slab_food": {
+      "conditions": {},
+      "trigger": "impactsfood:plain_slab_food_burnt"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsfood.cutting_corners.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:campfire"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsfood.cutting_corners.title"
+    }
+  },
+  "requirements": [
+    [
+      "burnt_slab_food"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

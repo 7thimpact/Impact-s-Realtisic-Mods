@@ -188,6 +188,9 @@ public final class FoodServerConfig {
         public final ConfigValue<Integer> bucketItemSlots;
         public final ConfigValue<Integer> cauldronItemSlots;
         public final ConfigValue<List<String>> boilTickOverrides;
+        public final ConfigValue<Double> insideDamage;
+        public final ConfigValue<Double> touchDamage;
+        public final ConfigValue<Integer> touchIntervalTicks;
 
         private BoilingSettings(ConfigSpecBuilder builder) {
             heatUpTicks = builder.defineInteger("heatUpTicks", 200, 1, MAXIMUM_TICKS, "Ticks a water cauldron over a heat source takes to boil.");
@@ -199,6 +202,9 @@ public final class FoodServerConfig {
             cauldronItemSlots = builder.defineInteger("cauldronItemSlots", 8, 1, 64, "Single items a cauldron boils at once (soup ingredients have their own room).");
             boilTickOverrides = builder.defineStringList("boilTickOverrides", List.of(),
                     "Boil time per input, as input=ticks. Unlisted inputs use their recipe's boil_ticks. Example: [\"minecraft:egg=150\"].");
+            insideDamage = builder.defineDouble("insideDamage", 1.0, 0.0, 100.0, "Burn damage to anything standing inside a boiling cauldron, dealt like fire.");
+            touchDamage = builder.defineDouble("touchDamage", 0.5, 0.0, 100.0, "Damage to anything touching (standing against) a hot cauldron.");
+            touchIntervalTicks = builder.defineInteger("touchIntervalTicks", 20, 1, MAXIMUM_TICKS, "How often touching a hot cauldron hurts.");
         }
     }
 
@@ -359,6 +365,7 @@ public final class FoodServerConfig {
         public final ConfigValue<Integer> ironRepairPerIngot;
         public final ConfigValue<Double> contactDamage;
         public final ConfigValue<Double> explosionPower;
+        public final ConfigValue<Boolean> plainSlabFood;
 
         private CookingSlabSettings(ConfigSpecBuilder builder) {
             durability = builder.defineInteger("durability", 1100, 1, MAXIMUM_DURABILITY,
@@ -376,6 +383,8 @@ public final class FoodServerConfig {
             contactDamage = builder.defineDouble("contactDamage", 1.0, 0.0, 100.0, "Burn damage to anything standing on a hot slab.");
             explosionPower = builder.defineDouble("explosionPower", 2.0, 0.0, 10.0,
                     "How strong a worn-out slab's explosion is. It never breaks blocks (a creeper is 3).");
+            plainSlabFood = builder.defineBoolean("plainSlabFood", true,
+                    "Food can be set on any plain bottom slab, where it doesn't cook; a campfire under it burns the food at once.");
         }
     }
 

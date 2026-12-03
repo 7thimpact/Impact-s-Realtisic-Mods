@@ -90,7 +90,10 @@ public final class CookingSlabs {
         return blockEntityType.get();
     }
 
-    /** Repairs a worn slab with its repair item, takes food off with an empty hand, or puts down food the slab can cook. */
+    /**
+     * Repairs a worn slab with its repair item, takes food off with an empty hand (one piece, or everything while
+     * sneaking), or puts down food the slab can cook.
+     */
     public static InteractionResult use(Level level, BlockPos position, Player player, InteractionHand hand) {
         if (!FoodFeature.COOKING_SLABS.isOn() || !(level.getBlockEntity(position) instanceof CookingSlabBlockEntity slab)) {
             return InteractionResult.PASS;
@@ -128,7 +131,10 @@ public final class CookingSlabs {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
-        ImpactsItems.giveOrDrop(player, slab.takeFood());
+        List<ItemStack> taken = player.isShiftKeyDown() ? slab.takeAllFood() : List.of(slab.takeFood());
+        taken.forEach(food -> ImpactsItems.giveOrDrop(player, food));
+        level.playSound(null, position, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 1.0F);
+        LOG.debug(FoodLogCategories.COOKING_SLABS, "food taken", "pos", position, "count", taken.size(), "all", player.isShiftKeyDown());
         return InteractionResult.CONSUME;
     }
 
