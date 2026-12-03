@@ -1,5 +1,6 @@
 package com.impact.realisticinventory.forge.datagen;
 
+import com.impact.realisticinventory.chest.Chests;
 import com.impact.realisticinventory.lock.Locks;
 import com.impact.realisticinventory.wheelwright.Wheelwright;
 import net.minecraft.data.PackOutput;
@@ -13,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/** Block loot: the Keyed Chests, the Iron Punch Cutter and the Wheelwright's Bench drop themselves (a chest's contents and lock spill out on their own). */
+/** Block loot: the chests, the Leather-Lined Barrel, the Keyed Chests, the Iron Punch Cutter and the Wheelwright's Bench drop themselves (a chest's contents and lock spill out on their own). */
 final class InventoryLootTables {
     private InventoryLootTables() {
     }
@@ -30,12 +31,14 @@ final class InventoryLootTables {
         @Override
         protected void generate() {
             Locks.blocks().forEach(this::dropSelf);
+            Chests.blocks().forEach(this::dropSelf);
             dropSelf(Wheelwright.bench());
         }
 
         @Override
         protected Iterable<Block> getKnownBlocks() {
             List<Block> blocks = new ArrayList<>(Locks.blocks());
+            blocks.addAll(Chests.blocks());
             blocks.add(Wheelwright.bench());
             return blocks;
         }

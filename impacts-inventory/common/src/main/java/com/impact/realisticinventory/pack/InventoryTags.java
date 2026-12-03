@@ -14,6 +14,9 @@ public final class InventoryTags {
     /** What counts as valuable for the encumbrance achievements: diamonds, emeralds, gold, netherite and the like. */
     public static final TagKey<Item> VALUABLES = TagKey.create(Registries.ITEM, ResourceIds.of(InventoryMod.MOD_ID, "valuables"));
 
+    /** What the Leather-Lined Chest and Barrel take besides anything edible: drinks and water containers. Packs may add more. */
+    public static final TagKey<Item> LINED_STORAGE_ACCEPTS = TagKey.create(Registries.ITEM, ResourceIds.of(InventoryMod.MOD_ID, "lined_storage_accepts"));
+
     private InventoryTags() {
     }
     /** Blocks that never ride on a Wagon's deck, on top of the ones that can't (multi-part, unbreakable, operator-only). */

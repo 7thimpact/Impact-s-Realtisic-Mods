@@ -1,19 +1,7 @@
 {
   "variants": {
-    "facing=east": {
-      "model": "impactsinventory:block/netherite_keyed_chest",
-      "y": 90
-    },
-    "facing=north": {
+    "": {
       "model": "impactsinventory:block/netherite_keyed_chest"
-    },
-    "facing=south": {
-      "model": "impactsinventory:block/netherite_keyed_chest",
-      "y": 180
-    },
-    "facing=west": {
-      "model": "impactsinventory:block/netherite_keyed_chest",
-      "y": 270
     }
   }
 }

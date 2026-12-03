@@ -4,6 +4,8 @@ import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.config.InventoryServerConfig;
 import com.impact.realisticinventory.debug.InventoryLogCategories;
+import com.impact.realisticinventory.lang.InventoryTranslations;
+import com.impact.realisticinventory.wheelwright.Wheelwright;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -15,6 +17,8 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
@@ -38,9 +42,12 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A wheelbarrow or wagon: a placed cart with its own inventory. Right-click takes hold of it (or lets go); sneak-right-click
- * opens it; enough sneak-attacks break it back into its item, dropping what's inside. A wheelbarrow rides in front of
- * the player who holds it; the Wagon rides behind them, or behind the saddled mob they ride. Whoever moves a cart slows
+ * A wheelbarrow or wagon: a placed cart with its own inventory. It's built in place: its body is placed, then its wheels
+ * are fitted one by one (right-click with the wheel); until then it holds items but can't be moved. Right-click takes hold
+ * of a finished cart (or lets go); sneak-right-click opens it; a few hits break it, dropping what's inside, as its item
+ * when finished, or as its body and the wheels already fitted. A wheelbarrow rides in front of the player who holds it,
+ * turning smoothly after them; the Wagon trails behind them, or behind the saddled mob they ride, on its tongue, so it can
+ * be turned to and let go. The wheels turn with the distance rolled. Whoever moves a cart slows
  * with the weight inside ({@link CartSlowness}). The first few stacks inside are synced to clients, so the tray shows them.
  * The Wagon also carries up to eight blocks on its deck ({@link WagonDeck}, {@link DeckLoading}); they and whatever is
  * stored in them count toward its load, and the clients get each block's state so they can draw it.
@@ -55,7 +62,13 @@ public final class CartEntity extends Entity {
     private static final double GRAVITY = 0.04;
     private static final double FRICTION = 0.5;
     private static final double MENU_REACH_SQUARED = 64.0;
+    private static final float WHEELBARROW_TURN_DEGREES_PER_TICK = 18.0F;
+    private static final float WAGON_TURN_DEGREES_PER_TICK = 10.0F;
+    private static final double PIXELS_PER_BLOCK = 16.0;
+    private static final double MINIMUM_ROPE_LENGTH = 0.01;
+    private static final String WHEELS_KEY = "Wheels";
     private static final EntityDataAccessor<Integer> PULLER = SynchedEntityData.defineId(CartEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> WHEELS = SynchedEntityData.defineId(CartEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<CompoundTag> SHOWN_DECK = SynchedEntityData.defineId(CartEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final List<EntityDataAccessor<ItemStack>> SHOWN = List.of(
             SynchedEntityData.defineId(CartEntity.class, EntityDataSerializers.ITEM_STACK),
@@ -69,6 +82,8 @@ public final class CartEntity extends Entity {
     private int lastHitTick;
     private Optional<Entity> slowedMover = Optional.empty();
     private boolean isLoadChanged;
+    private float wheelTurnRadians;
+    private float previousWheelTurnRadians;
     private final WagonDeck deck = new WagonDeck();
     private final SimpleContainer contents = new SimpleContainer(CartKind.MAXIMUM_SLOTS) {
         @Override
@@ -92,6 +107,24 @@ public final class CartEntity extends Entity {
 
     public Container contents() {
         return contents;
+    }
+
+    public int wheelsFitted() {
+        return Math.min(kind.wheelCount, entityData.get(WHEELS));
+    }
+
+    public void setWheelsFitted(int wheels) {
+        entityData.set(WHEELS, Math.max(0, Math.min(kind.wheelCount, wheels)));
+    }
+
+    /** All its wheels are on: it can be taken hold of and moved. */
+    public boolean isFinished() {
+        return wheelsFitted() >= kind.wheelCount;
+    }
+
+    /** Client: how far the wheels have turned, in radians, between the last two ticks. */
+    public float wheelTurnRadians(float partialTick) {
+        return previousWheelTurnRadians + (wheelTurnRadians - previousWheelTurnRadians) * partialTick;
     }
 
     /** The blocks on the Wagon's deck. On a client they carry no block entity data, only what's needed to draw them. */
@@ -151,6 +184,7 @@ public final class CartEntity extends Entity {
     @Override
     protected void defineSynchedData() {
         entityData.define(PULLER, NO_PULLER);
+        entityData.define(WHEELS, Integer.MAX_VALUE);
         entityData.define(SHOWN_DECK, new CompoundTag());
         SHOWN.forEach(accessor -> entityData.define(accessor, ItemStack.EMPTY));
     }
@@ -158,6 +192,9 @@ public final class CartEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
+        if (level().isClientSide) {
+            turnWheels();
+        }
         Optional<Entity> puller = puller();
         if (puller.isPresent() && isTooFarFrom(puller.get())) {
             if (!level().isClientSide) {
@@ -174,21 +211,53 @@ public final class CartEntity extends Entity {
         setDeltaMovement(getDeltaMovement().multiply(FRICTION, 1.0, FRICTION));
     }
 
-    // Rides at its place in front of or behind whoever moves it, turned the way they face, slowing them with its load.
+    // A wheelbarrow rides at its reach in front of its pusher, turning after them a little each tick; the Wagon trails
+    // behind on its tongue, facing whoever pulls it. Either way it slows them with its load.
     private void follow(Entity puller) {
         boolean isHorsePulling = !(puller instanceof Player);
-        float yaw = puller.getYRot();
-        Vec3 facing = Vec3.directionFromRotation(0.0F, yaw);
-        Vec3 target = puller.position().add(facing.scale(kind.offset(isHorsePulling)));
+        Vec3 target = kind.isPulled ? trailingSpot(puller, -kind.offset(isHorsePulling)) : pushedSpot(puller);
         Vec3 next = position().add(target.subtract(position()).scale(FOLLOW_SHARE));
         setPos(next.x, target.y, next.z);
-        setYRot(yaw);
         setDeltaMovement(Vec3.ZERO);
         boolean isSlownessDue = slowedMover.isEmpty() || isLoadChanged || tickCount % SLOWNESS_REFRESH_TICKS == 0;
         if (isSlownessDue && !level().isClientSide) {
             CartSlowness.apply(puller, CartSlowness.shareFor(kind, load(), puller));
             slowedMover = Optional.of(puller);
             isLoadChanged = false;
+        }
+    }
+
+    private Vec3 pushedSpot(Entity pusher) {
+        setYRot(Mth.approachDegrees(getYRot(), pusher.getYRot(), WHEELBARROW_TURN_DEGREES_PER_TICK));
+        Vec3 facing = Vec3.directionFromRotation(0.0F, getYRot());
+        return pusher.position().add(facing.scale(kind.offset(false)));
+    }
+
+    // On a rope's length from the puller, on the side the cart already is: it follows their path rather than their gaze.
+    private Vec3 trailingSpot(Entity puller, double gap) {
+        Vec3 fromPuller = position().subtract(puller.position()).multiply(1.0, 0.0, 1.0);
+        if (fromPuller.length() < MINIMUM_ROPE_LENGTH) {
+            fromPuller = Vec3.directionFromRotation(0.0F, puller.getYRot()).scale(-1.0);
+        }
+        Vec3 towardPuller = fromPuller.normalize().scale(-1.0);
+        float facingYaw = (float) (Mth.atan2(towardPuller.z, towardPuller.x) * Mth.RAD_TO_DEG) - 90.0F;
+        setYRot(Mth.approachDegrees(getYRot(), facingYaw, WAGON_TURN_DEGREES_PER_TICK));
+        return puller.position().add(fromPuller.normalize().scale(gap));
+    }
+
+    // The wheels roll with the distance moved along the cart's facing: forward turns them one way, backing up the other.
+    private void turnWheels() {
+        previousWheelTurnRadians = wheelTurnRadians;
+        Vec3 moved = new Vec3(getX() - xo, 0.0, getZ() - zo);
+        double along = moved.dot(Vec3.directionFromRotation(0.0F, getYRot()));
+        wheelTurnRadians += (float) (along * PIXELS_PER_BLOCK / kind.wheelRadiusPixels);
+    }
+
+    /** A cart being moved places itself on clients; the server's position updates would only drag it back a step. */
+    @Override
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean isTeleport) {
+        if (puller().isEmpty()) {
+            super.lerpTo(x, y, z, yaw, pitch, steps, isTeleport);
         }
     }
 
@@ -199,13 +268,16 @@ public final class CartEntity extends Entity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        boolean isLoadingDeck = kind.hasDeck() && hand == InteractionHand.MAIN_HAND && !player.isSecondaryUseActive()
+        if (!isFinished() && player.getItemInHand(hand).is(Wheelwright.wheel(kind.wheel))) {
+            return fitWheel(player, player.getItemInHand(hand));
+        }
+        boolean isLoadingDeck = kind.hasDeck() && isFinished() && hand == InteractionHand.MAIN_HAND && !player.isSecondaryUseActive()
                 && InventoryServerConfig.get().carts.isDeckOn.get();
         if (isLoadingDeck && DeckLoading.load(this, player)) {
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
         if (!player.isSecondaryUseActive()) {
-            return toggleHold(player);
+            return isFinished() ? toggleHold(player) : sayWheelsMissing(player);
         }
         if (level().isClientSide) {
             return InteractionResult.SUCCESS;
@@ -213,6 +285,29 @@ public final class CartEntity extends Entity {
         int rows = kind.rows();
         player.openMenu(new SimpleMenuProvider((containerId, playerInventory, opener) ->
                 new ChestMenu(menuTypeFor(rows), containerId, playerInventory, contents, rows), getDisplayName()));
+        return InteractionResult.CONSUME;
+    }
+
+    private InteractionResult fitWheel(Player player, ItemStack wheel) {
+        if (level().isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        setWheelsFitted(wheelsFitted() + 1);
+        if (!player.getAbilities().instabuild) {
+            wheel.shrink(1);
+        }
+        playSound(SoundEvents.WOOD_PLACE, 1.0F, 1.0F);
+        LOG.debug(InventoryLogCategories.CARTS, "wheel fitted", "cart", kind.path, "wheels", wheelsFitted(), "of", kind.wheelCount,
+                "by", player.getScoreboardName());
+        return InteractionResult.CONSUME;
+    }
+
+    private InteractionResult sayWheelsMissing(Player player) {
+        if (level().isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        Component wheel = Component.translatable(kind.wheel.descriptionId());
+        player.displayClientMessage(Component.translatable(InventoryTranslations.CART_NEEDS_WHEELS, kind.wheelCount - wheelsFitted(), wheel), true);
         return InteractionResult.CONSUME;
     }
 
@@ -231,18 +326,24 @@ public final class CartEntity extends Entity {
         return InteractionResult.CONSUME;
     }
 
+    /**
+     * Hits break it: a few within a couple of seconds (one in creative). Hitting the Wagon without sneaking takes a block
+     * off its deck first, while it carries any.
+     */
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide || isRemoved() || !(source.getEntity() instanceof Player player)) {
             return false;
         }
-        if (!player.isShiftKeyDown()) {
-            return kind.hasDeck() && DeckLoading.takeOff(this, player);
+        boolean isUnloadingDeck = kind.hasDeck() && !player.isShiftKeyDown() && !deck.isEmpty();
+        if (isUnloadingDeck) {
+            return DeckLoading.takeOff(this, player);
         }
         boolean isNewRound = tickCount - lastHitTick > HIT_MEMORY_TICKS;
         hitsTaken = isNewRound ? 1 : hitsTaken + 1;
         lastHitTick = tickCount;
         int hitsToBreak = InventoryServerConfig.get().carts.hitsToBreak.get();
+        playSound(SoundEvents.WOOD_HIT, 1.0F, 1.0F);
         if (hitsTaken < hitsToBreak && !player.getAbilities().instabuild) {
             LOG.debug(InventoryLogCategories.CARTS, "cart hit", "cart", kind.path, "hits", hitsTaken, "of", hitsToBreak);
             return true;
@@ -251,9 +352,10 @@ public final class CartEntity extends Entity {
         return true;
     }
 
+    // A finished cart comes back as its item; an unfinished one as its body and the wheels already on it.
     private void breakApart(Player player) {
         if (!player.getAbilities().instabuild) {
-            spawnAtLocation(new ItemStack(Carts.item(kind)));
+            dropCartItems();
         }
         for (int slot = 0; slot < contents.getContainerSize(); slot++) {
             ItemStack stack = contents.removeItemNoUpdate(slot);
@@ -262,8 +364,24 @@ public final class CartEntity extends Entity {
             }
         }
         deck.takeAll().forEach(block -> spawnAtLocation(block.asItem()));
-        LOG.debug(InventoryLogCategories.CARTS, "cart broken", "cart", kind.path, "by", player.getScoreboardName());
+        LOG.debug(InventoryLogCategories.CARTS, "cart broken", "cart", kind.path, "wheels", wheelsFitted(), "by", player.getScoreboardName());
         discard();
+    }
+
+    private void dropCartItems() {
+        if (isFinished()) {
+            spawnAtLocation(new ItemStack(Carts.item(kind)));
+            return;
+        }
+        spawnAtLocation(new ItemStack(Carts.body(kind)));
+        if (wheelsFitted() > 0) {
+            spawnAtLocation(new ItemStack(Wheelwright.wheel(kind.wheel), wheelsFitted()));
+        }
+    }
+
+    @Override
+    public boolean isAttackable() {
+        return true;
     }
 
     @Override
@@ -297,6 +415,8 @@ public final class CartEntity extends Entity {
         }
         deck.load(tag.getList(DECK_KEY, Tag.TAG_COMPOUND), level().holderLookup(Registries.BLOCK));
         onDeckChanged();
+        // Carts saved before they were built in place have every wheel.
+        setWheelsFitted(tag.contains(WHEELS_KEY, Tag.TAG_INT) ? tag.getInt(WHEELS_KEY) : kind.wheelCount);
     }
 
     @Override
@@ -309,6 +429,7 @@ public final class CartEntity extends Entity {
         if (!deck.isEmpty()) {
             tag.put(DECK_KEY, deck.save());
         }
+        tag.putInt(WHEELS_KEY, wheelsFitted());
     }
 
     @Override

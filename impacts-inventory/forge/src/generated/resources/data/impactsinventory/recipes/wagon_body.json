@@ -1,0 +1,34 @@
+{
+  "type": "impactsinventory:wheelwright",
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "impactscrafting"
+      }
+    }
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    " C ",
+    "PIP",
+    "L L"
+  ],
+  "result": {
+    "item": "impactsinventory:wagon_body"
+  }
+}

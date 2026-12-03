@@ -7,6 +7,7 @@ import com.impact.lib.backslot.BackSlot;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticinventory.advancement.InventoryTriggers;
 import com.impact.realisticinventory.cart.Carts;
+import com.impact.realisticinventory.chest.Chests;
 import com.impact.realisticinventory.config.InventoryClientConfig;
 import com.impact.realisticinventory.config.InventoryCommonConfig;
 import com.impact.realisticinventory.config.InventoryServerConfig;
@@ -45,6 +46,7 @@ public final class InventoryStartup {
         Carts.register();
         PackMenus.register();
         PlacedPacks.register();
+        Chests.register();
         Locks.register();
         Wheelwright.register();
         PackRecipes.register();

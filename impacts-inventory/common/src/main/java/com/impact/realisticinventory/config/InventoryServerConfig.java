@@ -71,15 +71,19 @@ public final class InventoryServerConfig {
 
     public static final class HotbarSettings {
         private static final int MAXIMUM_SWAP_COOLDOWN_TICKS = 200;
+        private static final int MAXIMUM_POCKET_SWAP_TICKS = 19;
 
         public final ConfigValue<Integer> swapCooldownTicks;
         public final ConfigValue<Boolean> isAutoRefillOn;
+        public final ConfigValue<Integer> pocketSwapTicks;
 
         private HotbarSettings(ConfigSpecBuilder builder) {
             swapCooldownTicks = builder.defineInteger("swapCooldownTicks", 0, 0, MAXIMUM_SWAP_COOLDOWN_TICKS,
                     "Ticks after swapping hands before the new main-hand item can attack or be used.");
             isAutoRefillOn = builder.defineBoolean("autoRefill", true,
                     "When a hand's stack runs out (the last block placed, food eaten, a tool broken), the same item from the pockets, then a worn pack, takes its place.");
+            pocketSwapTicks = builder.defineInteger("pocketSwapTicks", 8, 0, MAXIMUM_POCKET_SWAP_TICKS,
+                    "Ticks a number-key swap takes: keys 1 to 4 swap the main hand with that pocket after the hand dips out of sight and back.");
         }
     }
 
@@ -153,6 +157,7 @@ public final class InventoryServerConfig {
         public final ConfigValue<Boolean> isArmorCounted;
         public final ConfigValue<Boolean> isOtherWornCounted;
         public final ConfigValue<Double> packContentsReduction;
+        public final ConfigValue<Double> elytraGravityPerExcessWeight;
         public final StateSettings encumbered;
         public final StateSettings overEncumbered;
         public final StateSettings deathlyEncumbered;
@@ -167,6 +172,8 @@ public final class InventoryServerConfig {
                     "What's worn in other mods' Curios slots (a Tool Belt's belt and its tools, rings, charms) counts toward the carried weight.");
             packContentsReduction = builder.defineDouble("packContentsReduction", 0.05, 0.0, 1.0,
                     "A pack carries its contents better: they weigh this much less (0.05 = 5%). Enchantments lighten them further.");
+            elytraGravityPerExcessWeight = builder.defineDouble("elytraGravityPerExcessWeight", 0.002, 0.0, 1.0,
+                    "Gliding with an elytra past your weight limit, you sink this much faster each tick (blocks per tick) for each unit of weight past it.");
             encumbered = StateSettings.define(builder, "encumbered", "Encumbered: past your weight limit.",
                     new StateDefaults(1.0, 0.15, 1.0, 1.1, 1.2, true, true));
             overEncumbered = StateSettings.define(builder, "overEncumbered", "Over-encumbered: no swimming, low jumps.",
@@ -312,13 +319,22 @@ public final class InventoryServerConfig {
 
     public static final class LockSettings {
         private static final int MAXIMUM_IRON_COST = 64;
+        private static final int MAXIMUM_LEVEL_COST = 100;
 
         public final ConfigValue<Integer> keyIronCost;
         public final ConfigValue<Integer> lockIronCost;
+        public final ConfigValue<Integer> keyLevelCost;
+        public final ConfigValue<Integer> lockLevelCost;
+        public final ConfigValue<Double> breakTimeMultiplier;
 
         private LockSettings(ConfigSpecBuilder builder) {
             keyIronCost = builder.defineInteger("keyIronCost", 1, 1, MAXIMUM_IRON_COST, "Iron ingots the Iron Punch Cutter uses for a Key.");
             lockIronCost = builder.defineInteger("lockIronCost", 4, 1, MAXIMUM_IRON_COST, "Iron ingots the Iron Punch Cutter uses for a Lock (a 2x2 plate).");
+            keyLevelCost = builder.defineInteger("keyLevelCost", 2, 0, MAXIMUM_LEVEL_COST,
+                    "Experience levels the Iron Punch Cutter takes for a Key, like an enchanting table (creative players pay nothing).");
+            lockLevelCost = builder.defineInteger("lockLevelCost", 8, 0, MAXIMUM_LEVEL_COST, "Experience levels the Iron Punch Cutter takes for a Lock.");
+            breakTimeMultiplier = builder.defineDouble("breakTimeMultiplier", 2.5, 1.0, 100.0,
+                    "A Keyed Chest takes this many times as long to break as a plain chest of its material (with its key, when locked).");
         }
     }
 }

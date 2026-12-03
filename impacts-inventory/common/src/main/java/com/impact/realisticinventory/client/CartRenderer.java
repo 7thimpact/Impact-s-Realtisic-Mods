@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** Draws a cart and, in its tray or bed, the first few stacks inside it; a Wagon with blocks on its deck shows those blocks instead. */
+/** Draws a cart (with the wheels fitted so far, turning as it rolls) and, in its tray or bed, the first few stacks inside it; a Wagon with blocks on its deck shows those blocks instead. */
 public final class CartRenderer extends EntityRenderer<CartEntity> {
     private static final float PIXEL = 1.0F / 16.0F;
     private static final float ITEM_SCALE = 0.6F;
@@ -48,6 +48,7 @@ public final class CartRenderer extends EntityRenderer<CartEntity> {
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
         poseStack.pushPose();
         poseStack.scale(-1.0F, -1.0F, 1.0F);
+        poseWheels(cart, partialTick);
         model.render(poseStack, buffers.getBuffer(RenderType.entityCutout(getTextureLocation(cart))), light, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
         if (cart.deck().isEmpty()) {
@@ -57,6 +58,16 @@ public final class CartRenderer extends EntityRenderer<CartEntity> {
         }
         poseStack.popPose();
         super.render(cart, yaw, partialTick, poseStack, buffers, light);
+    }
+
+    // Only the wheels already fitted show, each turned as far as the cart has rolled.
+    private void poseWheels(CartEntity cart, float partialTick) {
+        float turn = cart.wheelTurnRadians(partialTick);
+        for (int wheel = 0; wheel < kind.wheelCount; wheel++) {
+            ModelPart part = model.getChild(CartModels.WHEEL_PARTS.get(wheel));
+            part.visible = wheel < cart.wheelsFitted();
+            part.xRot = turn;
+        }
     }
 
     // Up to four stacks in a 2 by 2 square on the tray floor or the wagon's bed.

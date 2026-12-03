@@ -5,6 +5,7 @@ import com.impact.lib.gametest.MockPlayers;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.config.InventoryServerConfig;
 import com.impact.realisticinventory.hotbar.HandSwitch;
+import com.impact.realisticinventory.hotbar.PocketSwap;
 import com.impact.realisticinventory.inventory.InventoryLayout;
 import com.impact.realisticinventory.inventory.InventoryLocks;
 import net.minecraft.gametest.framework.GameTest;
@@ -105,5 +106,25 @@ public final class InventoryHotbarGameTests {
             MockPlayers.leaveWorld(player);
         }
         helper.succeed();
+    }
+
+    @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
+    public static void aNumberKeySwapsTheMainHandWithItsPocketAfterAMoment(GameTestHelper helper) {
+        ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
+        int thirdPocket = 2;
+        player.getInventory().setItem(InventoryLayout.MAIN_HAND_INDEX, new ItemStack(Items.STICK));
+        player.getInventory().setItem(InventoryLayout.FIRST_POCKET_INDEX + thirdPocket, new ItemStack(Items.APPLE, 3));
+        PocketSwap.request(player, thirdPocket);
+        helper.assertTrue(player.getMainHandItem().is(Items.STICK), "Key 3 doesn't swap at once");
+        int swapTicks = InventoryServerConfig.get().hotbar.pocketSwapTicks.get();
+        helper.assertTrue(swapTicks > 0 && swapTicks < 20, "The swap takes under a second: " + swapTicks);
+        helper.runAfterDelay(swapTicks + 1, () -> {
+            PocketSwap.tick(player);
+            boolean isSwapped = player.getMainHandItem().is(Items.APPLE)
+                    && player.getInventory().getItem(InventoryLayout.FIRST_POCKET_INDEX + thirdPocket).is(Items.STICK);
+            MockPlayers.leaveWorld(player);
+            helper.assertTrue(isSwapped, "A moment later the apples are in the main hand and the stick in the third pocket");
+            helper.succeed();
+        });
     }
 }

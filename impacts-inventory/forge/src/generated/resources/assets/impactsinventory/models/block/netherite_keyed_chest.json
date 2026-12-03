@@ -1,8 +1,5 @@
 {
-  "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "impactsinventory:block/netherite_keyed_chest_front",
-    "side": "minecraft:block/netherite_block",
-    "top": "minecraft:block/netherite_block"
+    "particle": "minecraft:block/netherite_block"
   }
 }

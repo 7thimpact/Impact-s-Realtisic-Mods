@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "impactsinventory:block/stone_keyed_chest"
+    }
+  }
+}

@@ -3,6 +3,7 @@ package com.impact.realisticinventory.forge;
 import com.impact.lib.forge.ForgeModConstruction;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.InventoryStartup;
+import com.impact.realisticinventory.chest.Chests;
 import com.impact.realisticinventory.carry.CarriedBlocks;
 import com.impact.realisticinventory.forge.carryon.CarryOnCarriedBlocks;
 import com.impact.realisticinventory.forge.client.InventoryForgeClient;
@@ -24,6 +25,7 @@ import net.minecraftforge.registries.RegisterEvent;
 @Mod(InventoryMod.MOD_ID)
 public final class ImpactsInventoryForge {
     public ImpactsInventoryForge(FMLJavaModLoadingContext context) {
+        Chests.useChestItemFactory(ForgeChestBlockItem::new);
         ForgeModConstruction.run(context, InventoryStartup::onModConstruction);
         InventoryEnchantments.register();
         InventoryCurios.register(context.getModEventBus());

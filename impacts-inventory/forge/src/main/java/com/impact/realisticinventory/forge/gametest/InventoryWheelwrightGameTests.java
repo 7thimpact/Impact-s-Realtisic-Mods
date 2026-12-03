@@ -43,7 +43,7 @@ public final class InventoryWheelwrightGameTests {
     private static final String WITH_CRAFTING_SUFFIX = "_with_" + InventoryCraftingGameTests.CRAFTING_MOD_ID;
     private static final int WHEELS_TO_MAKE = 2;
     private static final List<String> BENCH_MADE = Stream.concat(Arrays.stream(WheelKind.values()).map(kind -> kind.path),
-            Arrays.stream(CartKind.values()).map(kind -> kind.path)).toList();
+            Arrays.stream(CartKind.values()).map(CartKind::bodyPath)).toList();
 
     private InventoryWheelwrightGameTests() {
     }
@@ -57,9 +57,9 @@ public final class InventoryWheelwrightGameTests {
             helper.assertTrue(recipe.get().getType() == Wheelwright.recipeType(), path + " is made at the Wheelwright's Bench, not a crafting table");
         }
         for (CartKind kind : CartKind.values()) {
-            boolean rollsOnAWheel = loadedRecipe(recipes, kind.path).map(Recipe::getIngredients).orElseThrow().stream()
-                    .anyMatch(InventoryWheelwrightGameTests::isWheel);
-            helper.assertTrue(rollsOnAWheel, "The " + kind.path + " is built on wheels from the bench");
+            boolean bodyHasNoWheel = loadedRecipe(recipes, kind.bodyPath()).map(Recipe::getIngredients).orElseThrow().stream()
+                    .noneMatch(InventoryWheelwrightGameTests::isWheel);
+            helper.assertTrue(bodyHasNoWheel, "The " + kind.path + " body is made without wheels: they go on once it's placed");
         }
         CraftingContainer wheelGrid = TestCraftingGrids.holding(woodenWheelLayout());
         helper.assertTrue(recipes.getRecipeFor(RecipeType.CRAFTING, wheelGrid, helper.getLevel()).isEmpty(), "A crafting table can't make a wheel");

@@ -247,6 +247,36 @@ public final class InventoryEncumbranceGameTests {
         return wasHurt;
     }
 
+    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
+    public static void glidingSinksFasterTheFurtherPastTheLimitAndNobodySleepsEncumbered(GameTestHelper helper) {
+        withPlayer(helper, player -> ConfigOverrides.withValue(InventoryServerConfig.get().encumbrance.capacity, 0.1, () -> {
+            helper.assertFalse(Encumbrance.isTooHeavyToSleep(player), "Carrying nothing, you can sleep");
+            helper.assertTrue(glideSinking(player) < CLOSE, "and gliding sinks no faster");
+            player.getInventory().setItem(InventoryLayout.FIRST_POCKET_INDEX, new ItemStack(Items.COBBLESTONE, 8));
+            helper.assertTrue(Encumbrance.isTooHeavyToSleep(player), "Encumbered, you can't sleep");
+            double lightSinking = glideSinking(player);
+            player.getInventory().setItem(InventoryLayout.FIRST_POCKET_INDEX, new ItemStack(Items.COBBLESTONE, 64));
+            double heavySinking = glideSinking(player);
+            helper.assertTrue(lightSinking > 0.0 && heavySinking > lightSinking,
+                    "Gliding sinks faster past the limit, and faster still further past it: " + lightSinking + " then " + heavySinking);
+            helper.assertTrue(Math.abs(heavySinking / lightSinking - (CarriedWeight.of(player) - 0.1) / (lightWeight(player) - 0.1)) < 1.0E-3,
+                    "in proportion to the weight past the limit, with no steps between states");
+        }));
+    }
+
+    // How much faster than vanilla one tick of gliding sinks with this load.
+    private static double glideSinking(ServerPlayer player) {
+        player.setDeltaMovement(Vec3.ZERO);
+        player.startFallFlying();
+        PackEffects.tickMovement(player);
+        player.stopFallFlying();
+        return -player.getDeltaMovement().y;
+    }
+
+    private static double lightWeight(ServerPlayer player) {
+        return CarriedWeight.of(player) * 8.0 / 64.0;
+    }
+
     private static void withPlayer(GameTestHelper helper, Consumer<ServerPlayer> test) {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {

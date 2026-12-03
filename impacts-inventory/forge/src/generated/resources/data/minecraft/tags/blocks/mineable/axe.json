@@ -1,6 +1,8 @@
 {
   "values": [
-    "impactsinventory:keyed_chest",
-    "impactsinventory:wheelwrights_bench"
+    "impactsinventory:wheelwrights_bench",
+    "impactsinventory:leather_lined_chest",
+    "impactsinventory:leather_lined_barrel",
+    "impactsinventory:keyed_chest"
   ]
 }

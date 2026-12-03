@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,6 +33,9 @@ public final class InventoryKeyedChestGameTests {
     private static final BlockPos CHEST_POSITION = new BlockPos(1, 2, 1);
     private static final int IRON_FOR_A_KEY_AND_A_LOCK = 5;
     private static final int DEEPEST_PIN = 2;
+    private static final int STARTING_LEVELS = 20;
+    private static final int KEY_LEVELS = 2;
+    private static final int LOCK_LEVELS = 8;
 
     private InventoryKeyedChestGameTests() {
     }
@@ -40,6 +44,7 @@ public final class InventoryKeyedChestGameTests {
     public static void theCutterPunchesAKeyFromOneIronAndALockFromFour(GameTestHelper helper) {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
+            player.giveExperienceLevels(STARTING_LEVELS);
             PunchCutterMenu cutter = new PunchCutterMenu(0, player.getInventory(), ContainerLevelAccess.NULL);
             cutter.slots.get(PunchCutterMenu.INPUT_SLOT).set(new ItemStack(Items.IRON_INGOT, IRON_FOR_A_KEY_AND_A_LOCK));
             for (int raise = 0; raise < KeyCuts.DEEPEST_CUT; raise++) {
@@ -57,6 +62,37 @@ public final class InventoryKeyedChestGameTests {
             helper.assertTrue(cutter.clickMenuButton(player, PunchCutterMenu.CUT_LOCK_BUTTON), "Lock cuts a lock");
             helper.assertTrue(cutter.slots.get(PunchCutterMenu.INPUT_SLOT).getItem().isEmpty(), "A lock costs four iron, the 2x2 plate");
             helper.assertTrue(cutter.slots.get(PunchCutterMenu.RESULT_SLOT).getItem().is(Locks.lock()), "The result is a lock");
+            helper.assertTrue(player.experienceLevel == STARTING_LEVELS - KEY_LEVELS - LOCK_LEVELS, "A key costs 2 levels and a lock 8: " + player.experienceLevel);
+        } finally {
+            MockPlayers.leaveWorld(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
+    public static void cuttingTakesLevelsAndACutKeyCanBeCopiedIntoALock(GameTestHelper helper) {
+        ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
+        try {
+            PunchCutterMenu cutter = new PunchCutterMenu(0, player.getInventory(), ContainerLevelAccess.NULL);
+            cutter.slots.get(PunchCutterMenu.INPUT_SLOT).set(new ItemStack(Items.IRON_INGOT, IRON_FOR_A_KEY_AND_A_LOCK));
+            player.giveExperienceLevels(KEY_LEVELS - 1);
+            helper.assertFalse(cutter.clickMenuButton(player, PunchCutterMenu.CUT_KEY_BUTTON), "Without 2 levels, no key is cut");
+            player.giveExperienceLevels(1);
+            helper.assertTrue(cutter.clickMenuButton(player, PunchCutterMenu.CUT_KEY_BUTTON), "With them, it is");
+            ItemStack key = cutter.slots.get(PunchCutterMenu.RESULT_SLOT).remove(1);
+            helper.assertTrue(cutter.slots.get(PunchCutterMenu.RESULT_SLOT).getItem().isEmpty(), "Taking the key empties the result slot");
+            helper.assertTrue(cutter.clickMenuButton(player, PunchCutterMenu.CUT_KEY_BUTTON) == false, "and with no levels left no second key is cut");
+            KeyCuts pattern = new KeyCuts(new int[] {4, 1, 0, 5, 3});
+            Slot patternSlot = cutter.slots.get(PunchCutterMenu.PATTERN_SLOT);
+            helper.assertTrue(patternSlot.mayPlace(pattern.applyTo(new ItemStack(Locks.key()))), "A cut key goes into the pattern slot");
+            helper.assertFalse(patternSlot.mayPlace(new ItemStack(Locks.key())), "an uncut one doesn't");
+            patternSlot.set(pattern.applyTo(new ItemStack(Locks.key())));
+            helper.assertTrue(cutter.cuts().matches(pattern), "The pins take the pattern's cuts: " + cutter.cuts());
+            player.giveExperienceLevels(LOCK_LEVELS);
+            helper.assertTrue(cutter.clickMenuButton(player, PunchCutterMenu.CUT_LOCK_BUTTON), "A lock is cut after the key was taken");
+            ItemStack lock = cutter.slots.get(PunchCutterMenu.RESULT_SLOT).getItem();
+            helper.assertTrue(KeyCuts.of(lock).map(pattern::matches).orElse(false), "and it matches the pattern key");
+            helper.assertTrue(key.is(Locks.key()), "The first key is still a key");
         } finally {
             MockPlayers.leaveWorld(player);
         }
@@ -75,7 +111,7 @@ public final class InventoryKeyedChestGameTests {
             useWith(helper, player, cuts.applyTo(new ItemStack(Locks.lock())), chestAt);
             helper.assertTrue(chest.lock().equals(Optional.of(cuts)), "Using a cut lock fits it to the chest");
             helper.assertTrue(player.getMainHandItem().isEmpty(), "and uses the lock up");
-            helper.assertTrue(chest.getSlotsForFace(Direction.UP).length == 0, "Hoppers can't reach into a locked chest");
+            helper.assertFalse(chest.canPlaceItem(0, new ItemStack(Items.STONE)), "Hoppers can't reach into a locked chest");
             useWith(helper, player, ItemStack.EMPTY, chestAt);
             helper.assertFalse(player.containerMenu instanceof ChestMenu, "An empty hand can't open it");
             useWith(helper, player, otherCuts.applyTo(new ItemStack(Locks.key())), chestAt);

@@ -1,8 +1,5 @@
 {
-  "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "impactsinventory:block/keyed_chest_front",
-    "side": "minecraft:block/oak_planks",
-    "top": "minecraft:block/oak_planks"
+    "particle": "minecraft:block/oak_planks"
   }
 }
