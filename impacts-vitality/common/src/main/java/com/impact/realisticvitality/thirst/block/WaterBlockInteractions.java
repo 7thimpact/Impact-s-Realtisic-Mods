@@ -48,11 +48,11 @@ public final class WaterBlockInteractions {
         }
         ContainerContents contents = ContainerContents.read(held);
         int taken = Math.min(tank.drinks(), WaterContainers.capacity(container.get()) - contents.drinks());
-        Optional<ContainerContents> filled = contents.withWater(taken, tank.purity(), false, false);
-        if (taken <= 0 || filled.isEmpty()) {
+        if (taken <= 0) {
             return 0;
         }
-        filled.get().writeTo(held);
+        ContainerContents filled = contents.withWater(taken, tank.purity());
+        filled.writeTo(held);
         tank.take(taken);
         playSound(level, position, SoundEvents.BOTTLE_FILL);
         return taken;
@@ -84,7 +84,7 @@ public final class WaterBlockInteractions {
 
     private static int pourContainer(Level level, BlockPos position, ItemStack held, WaterTank tank, int room) {
         ContainerContents contents = ContainerContents.read(held);
-        boolean holdsWater = WaterContainers.containerOf(held).isPresent() && !contents.isEmpty() && contents.kind() != ContainerContents.Kind.SOUP;
+        boolean holdsWater = WaterContainers.containerOf(held).isPresent() && !contents.isEmpty();
         int poured = Math.min(room, contents.drinks());
         if (!holdsWater || poured <= 0) {
             return 0;

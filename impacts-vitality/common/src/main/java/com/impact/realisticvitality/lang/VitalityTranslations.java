@@ -23,7 +23,6 @@ public final class VitalityTranslations {
     private static final String GRADE_KEY_PREFIX = "water." + VitalityMod.MOD_ID + ".";
     public static final String CONTAINER_EMPTY = "tooltip.impactsvitality.container.empty";
     public static final String CONTAINER_DRINKS = "tooltip.impactsvitality.container.drinks";
-    public static final String CONTAINER_SOUP = "tooltip.impactsvitality.container.soup";
     public static final String CONTAINER_REFILLS = "tooltip.impactsvitality.container.refills";
     public static final String WATER_GRADE = "tooltip.impactsvitality.water.grade";
     public static final String PACK_WORN_ON_BACK = "tooltip.impactsvitality.hydration_pack.back";
@@ -159,7 +158,6 @@ public final class VitalityTranslations {
         english.put(RAIN_BARREL_TAKE, "Right-click with an empty bottle or container.");
         english.put(CONTAINER_EMPTY, "Empty (holds %s drinks)");
         english.put(CONTAINER_DRINKS, "%s/%s drinks of %s");
-        english.put(CONTAINER_SOUP, "Soup");
         english.put(CONTAINER_REFILLS, "Refills itself, faster in rain or water");
         english.put(PACK_WORN_ON_BACK, "Wear it on your back and sip with %s");
         english.put(PACK_WORN_ON_CHEST, "Wear it in the chest slot and sip with %s");

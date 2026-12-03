@@ -2,6 +2,8 @@ package com.impact.realisticvitality.forge;
 
 import com.impact.realisticvitality.air.AirBottling;
 import com.impact.realisticvitality.air.TankAir;
+import com.impact.realisticvitality.link.VitalityLinks;
+import com.impact.realisticvitality.player.ConditionMotions;
 import com.impact.realisticvitality.player.VitalityExemptions;
 import com.impact.realisticvitality.player.VitalityPlayerTicks;
 import com.impact.realisticvitality.thirst.VesselFilling;
@@ -34,9 +36,12 @@ final class VitalityForgeEvents {
     }
 
     private static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) {
-            VitalityPlayerTicks.tick(player);
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
+            return;
         }
+        // Every tick, not once a second: a hydration-pack sip lasts 32 ticks and would start and stop late otherwise.
+        ConditionMotions.update(player, VitalityLinks.temperature());
+        VitalityPlayerTicks.tick(player);
     }
 
     private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
