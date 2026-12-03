@@ -26,7 +26,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.Item;
@@ -34,7 +33,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.SmithingRecipe;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -43,41 +41,43 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * The packs past the Frame Pack: each holds at least as much as the last without slowing its wearer, each upgrade keeps
- * the contents and dye all the way to the Netherite Pack (which survives fire), and the Ender Pack opens its wearer's
- * Ender Chest, worn or set down. Without Crafting the upgrades use the vanilla-material recipes, with it Crafting's.
+ * The bag ladder: each bag holds more than the last, only the Large Backpack slows its wearer, each upgrade keeps the
+ * contents up to the Large Backpack, and the Enderpack opens its wearer's Ender Chest, worn or set down. Without
+ * Crafting the upgrades use the vanilla-material recipes, with it Crafting's.
  */
 @GameTestHolder(InventoryMod.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class InventoryPackTierGameTests {
     private static final String CRAFTING_MOD_ID = InventoryCraftingGameTests.CRAFTING_MOD_ID;
-    private static final List<PackKind> TIERS_PAST_THE_FRAME_PACK = List.of(PackKind.EXPLORERS_PACK, PackKind.EXPEDITION_PACK, PackKind.NETHERITE_PACK);
+    private static final List<PackKind> LEATHER_LADDER = List.of(PackKind.SLING_BAG, PackKind.LEATHER_BACKPACK, PackKind.LEATHER_DUFFLE_BAG,
+            PackKind.LARGE_BACKPACK);
     private static final double SPEED_TOLERANCE = 0.0001;
     private static final int APPLE_COUNT = 5;
-    private static final int BLUE = 0x3355CC;
 
     private InventoryPackTierGameTests() {
     }
 
     @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void everyTierHoldsMoreAndSlowsAsConfigured(GameTestHelper helper) {
-        helper.assertTrue(PackKind.EXPLORERS_PACK.slotCount() >= PackKind.FRAME_PACK.slotCount(), "The Explorer's Pack holds as much as the Frame Pack");
-        helper.assertTrue(PackKind.EXPEDITION_PACK.slotCount() > PackKind.EXPLORERS_PACK.slotCount(), "The Expedition Pack holds more");
-        helper.assertTrue(PackKind.NETHERITE_PACK.slotCount() > PackKind.EXPEDITION_PACK.slotCount(), "The Netherite Pack holds the most");
+    public static void everyTierHoldsMoreAndOnlyTheLargeBackpackSlows(GameTestHelper helper) {
+        for (int tier = 1; tier < LEATHER_LADDER.size(); tier++) {
+            PackKind smaller = LEATHER_LADDER.get(tier - 1);
+            PackKind bigger = LEATHER_LADDER.get(tier);
+            helper.assertTrue(bigger.slotCount() > smaller.slotCount(), bigger + " holds more than " + smaller);
+        }
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
             double normalSpeed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
-            for (PackKind kind : TIERS_PAST_THE_FRAME_PACK) {
-                WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.pack(kind)));
-                PackEffects.tick(player);
-                double expected = normalSpeed * (1.0 - PackWeights.baseSlowness(kind));
-                helper.assertTrue(PackWeights.baseSlowness(kind) > 0.0, kind + " slows walking (packs past the Frame Pack do)");
-                helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - expected) < SPEED_TOLERANCE, kind + " by its packs.slowness");
+            for (PackKind kind : PackKind.values()) {
+                boolean shouldSlow = kind == PackKind.LARGE_BACKPACK;
+                helper.assertTrue(PackWeights.baseSlowness(kind) > 0.0 == shouldSlow, kind + ": only the Large Backpack slows walking");
             }
-            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.pack(PackKind.NETHERITE_PACK)));
+            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.pack(PackKind.LARGE_BACKPACK)));
+            PackEffects.tick(player);
+            double expected = normalSpeed * (1.0 - PackWeights.baseSlowness(PackKind.LARGE_BACKPACK));
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - expected) < SPEED_TOLERANCE, "by its packs.slowness");
             PackMenus.openWornPack(player, WornOn.BACK);
-            helper.assertTrue(player.containerMenu instanceof PackMenu menu && menu.sections().get(0).slotCount() == PackKind.NETHERITE_PACK.slotCount(),
-                    "The worn Netherite Pack opens with all 36 slots");
+            helper.assertTrue(player.containerMenu instanceof PackMenu menu && menu.sections().get(0).slotCount() == PackKind.LARGE_BACKPACK.slotCount(),
+                    "The worn Large Backpack opens with all 27 slots");
             player.closeContainer();
         } finally {
             MockPlayers.leaveWorld(player);
@@ -86,60 +86,40 @@ public final class InventoryPackTierGameTests {
     }
 
     @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void upgradesKeepTheContentsAndDyeUpToNetherite(GameTestHelper helper) {
-        ItemStack framePack = blueFramePackOfApples();
-        ItemStack explorersPack = craftUpgrade(helper, "explorers_pack",
-                List.of(new ItemStack(Items.PHANTOM_MEMBRANE), ItemStack.EMPTY, new ItemStack(Items.PHANTOM_MEMBRANE),
-                        new ItemStack(Items.LEATHER), framePack, new ItemStack(Items.LEATHER)),
-                () -> List.of(framePack, new ItemStack(Items.PHANTOM_MEMBRANE), new ItemStack(Items.PHANTOM_MEMBRANE),
+    public static void upgradesKeepTheContentsUpToTheLargeBackpack(GameTestHelper helper) {
+        ItemStack woolBackpack = woolBackpackOfApples();
+        ItemStack woolDuffleBag = craftUpgrade(helper, "wool_duffle_bag",
+                List.of(new ItemStack(Items.STRING), ItemStack.EMPTY, new ItemStack(Items.STRING),
+                        new ItemStack(Items.WHITE_WOOL), woolBackpack, new ItemStack(Items.WHITE_WOOL),
+                        new ItemStack(Items.WHITE_WOOL), new ItemStack(Items.WHITE_WOOL), new ItemStack(Items.WHITE_WOOL)),
+                () -> List.of(woolBackpack, new ItemStack(Items.WHITE_WOOL), new ItemStack(Items.WHITE_WOOL), new ItemStack(Items.WHITE_WOOL),
+                        crafting("twine"), crafting("twine"), crafting("bone_needle")));
+        helper.assertTrue(woolDuffleBag.is(InventoryItems.pack(PackKind.WOOL_DUFFLE_BAG)), "Wool and string make the wool duffle bag");
+        helper.assertTrue(InventoryPackGameTests.keepsTheApples(woolDuffleBag), "It keeps the backpack's contents");
+        ItemStack largeBackpack = craftUpgrade(helper, "large_backpack",
+                List.of(new ItemStack(Items.LEATHER), new ItemStack(Items.CHEST), new ItemStack(Items.LEATHER),
+                        new ItemStack(Items.IRON_INGOT), woolDuffleBag, new ItemStack(Items.IRON_INGOT),
+                        new ItemStack(Items.LEATHER), new ItemStack(Items.LEATHER), new ItemStack(Items.LEATHER)),
+                () -> List.of(woolDuffleBag, crafting("wooden_frame"), crafting("chest_top"), crafting("iron_rivets"),
                         crafting("leather_panel"), crafting("leather_panel"), crafting("twine"), crafting("bone_needle")));
-        helper.assertTrue(explorersPack.is(InventoryItems.pack(PackKind.EXPLORERS_PACK)), "Phantom membranes make the Explorer's Pack");
-        helper.assertTrue(InventoryPackGameTests.keepsTheSatchelsDyeAndApples(explorersPack), "It keeps the Frame Pack's dye and contents");
-        ItemStack expeditionPack = craftUpgrade(helper, "expedition_pack",
-                List.of(new ItemStack(Items.DIAMOND), new ItemStack(Items.GOLD_INGOT), new ItemStack(Items.DIAMOND),
-                        new ItemStack(Items.LEATHER), explorersPack, new ItemStack(Items.LEATHER)),
-                () -> List.of(explorersPack, new ItemStack(Items.DIAMOND), new ItemStack(Items.DIAMOND), new ItemStack(Items.GOLD_INGOT),
-                        crafting("leather_panel"), crafting("leather_panel"), crafting("twine"), crafting("bone_needle")));
-        helper.assertTrue(expeditionPack.is(InventoryItems.pack(PackKind.EXPEDITION_PACK)), "Diamonds and gold make the Expedition Pack");
-        helper.assertTrue(InventoryPackGameTests.keepsTheSatchelsDyeAndApples(expeditionPack), "It keeps the dye and contents");
-        SimpleContainer smithingTable = new SimpleContainer(new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE), expeditionPack,
-                new ItemStack(Items.NETHERITE_INGOT));
-        SmithingRecipe smithing = recipe(helper, ResourceIds.of(InventoryMod.MOD_ID, "netherite_pack_smithing"), SmithingRecipe.class);
-        helper.assertTrue(smithing.matches(smithingTable, helper.getLevel()), "The smithing table upgrades an Expedition Pack with netherite");
-        ItemStack netheritePack = smithing.assemble(smithingTable, helper.getLevel().registryAccess());
-        helper.assertTrue(netheritePack.is(InventoryItems.pack(PackKind.NETHERITE_PACK)), "The result is a Netherite Pack");
-        helper.assertTrue(InventoryPackGameTests.keepsTheSatchelsDyeAndApples(netheritePack), "Smithing keeps the dye and contents too");
+        helper.assertTrue(largeBackpack.is(InventoryItems.pack(PackKind.LARGE_BACKPACK)), "Either duffle bag upgrades into the Large Backpack");
+        helper.assertTrue(InventoryPackGameTests.keepsTheApples(largeBackpack), "It keeps the contents");
         helper.succeed();
     }
 
     @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void theNetheritePackSurvivesFireAndLava(GameTestHelper helper) {
-        ItemStack netheritePack = new ItemStack(InventoryItems.pack(PackKind.NETHERITE_PACK));
-        helper.assertTrue(netheritePack.getItem().isFireResistant(), "The Netherite Pack is fire resistant, like netherite gear");
-        BlockPos above = helper.absolutePos(BlockPos.ZERO.above());
-        ItemEntity dropped = new ItemEntity(helper.getLevel(), above.getX() + 0.5, above.getY(), above.getZ() + 0.5, netheritePack);
-        try {
-            helper.assertTrue(dropped.fireImmune(), "Dropped, it doesn't burn in lava");
-        } finally {
-            dropped.discard();
-        }
-        helper.assertFalse(new ItemStack(InventoryItems.pack(PackKind.EXPEDITION_PACK)).getItem().isFireResistant(), "The packs below it still burn");
-        helper.succeed();
-    }
-
-    @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void theEnderPackOpensYourEnderChest(GameTestHelper helper) {
+    public static void theEnderpackOpensYourEnderChest(GameTestHelper helper) {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         BlockPos placedAt = helper.absolutePos(BlockPos.ZERO.above());
         try {
-            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.pack(PackKind.ENDER_PACK)));
+            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.pack(PackKind.ENDERPACK)));
             PackMenus.openWornPack(player, WornOn.BACK);
-            helper.assertTrue(isEnderChestOpen(player), "The worn Ender Pack opens the wearer's Ender Chest");
+            helper.assertTrue(isEnderChestOpen(player), "The worn Enderpack opens the wearer's Ender Chest");
             player.closeContainer();
             helper.assertTrue(WornPack.placeInEmptySlots(player, new ItemStack(Items.APPLE)) == 0, "Pickups don't go into the Ender Chest");
             helper.setBlock(BlockPos.ZERO, Blocks.STONE);
-            PlacedPacks.place(helper.getLevel(), placedAt, Direction.SOUTH, new ItemStack(InventoryItems.pack(PackKind.ENDER_PACK)));
-            helper.assertTrue(helper.getLevel().getBlockEntity(placedAt) instanceof PlacedPackBlockEntity, "The Ender Pack sets down");
+            PlacedPacks.place(helper.getLevel(), placedAt, Direction.SOUTH, new ItemStack(InventoryItems.pack(PackKind.ENDERPACK)));
+            helper.assertTrue(helper.getLevel().getBlockEntity(placedAt) instanceof PlacedPackBlockEntity, "The Enderpack sets down");
             PackMenus.openPlacedPack(player, (PlacedPackBlockEntity) helper.getLevel().getBlockEntity(placedAt));
             helper.assertTrue(isEnderChestOpen(player), "Set down, it opens the opener's Ender Chest, like an ender chest block");
             player.closeContainer();
@@ -154,13 +134,12 @@ public final class InventoryPackTierGameTests {
         return player.containerMenu instanceof ChestMenu chest && chest.getContainer() == player.getEnderChestInventory();
     }
 
-    private static ItemStack blueFramePackOfApples() {
-        ItemStack framePack = new ItemStack(InventoryItems.framePack());
-        InventoryItems.framePack().setColor(framePack, BLUE);
+    private static ItemStack woolBackpackOfApples() {
+        ItemStack woolBackpack = new ItemStack(InventoryItems.pack(PackKind.WOOL_BACKPACK));
         NonNullList<ItemStack> slots = NonNullList.withSize(PackRules.MAXIMUM_SLOTS, ItemStack.EMPTY);
         slots.set(0, new ItemStack(Items.APPLE, APPLE_COUNT));
-        PackContents.write(framePack, slots);
-        return framePack;
+        PackContents.write(woolBackpack, slots);
+        return woolBackpack;
     }
 
     // Without Crafting the vanilla-material recipe (laid out row by row in a 3x3 grid), with it Crafting's sewn version.

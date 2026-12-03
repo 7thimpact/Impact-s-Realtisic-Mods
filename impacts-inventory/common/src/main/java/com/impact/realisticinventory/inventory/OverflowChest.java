@@ -28,14 +28,24 @@ final class OverflowChest {
     private OverflowChest() {
     }
 
-    /** Places a chest and moves as many of the stacks into it as fit. Returns where, or nothing when there's no room. */
+    /**
+     * Places chests and moves as many of the stacks into them as fit: one chest, or a second beside it when the 31 locked
+     * slots hold more than a chest's 27 stacks. Returns where the first went, or nothing when there's no room.
+     */
     static Optional<BlockPos> placeWith(ServerPlayer player, List<ItemStack> stacks) {
         ServerLevel level = player.serverLevel();
-        Optional<BlockPos> chestPosition = candidatePositions(player.blockPosition()).stream()
-                .filter(position -> canHoldChest(level, position))
-                .findFirst();
-        chestPosition.ifPresent(position -> fillNewChest(level, position, player.getDirection().getOpposite(), stacks));
-        return chestPosition;
+        Optional<BlockPos> firstChestPosition = Optional.empty();
+        for (BlockPos position : candidatePositions(player.blockPosition())) {
+            if (stacks.isEmpty()) {
+                break;
+            }
+            if (!canHoldChest(level, position)) {
+                continue;
+            }
+            fillNewChest(level, position, player.getDirection().getOpposite(), stacks);
+            firstChestPosition = firstChestPosition.or(() -> Optional.of(position));
+        }
+        return firstChestPosition;
     }
 
     private static List<BlockPos> candidatePositions(BlockPos feet) {

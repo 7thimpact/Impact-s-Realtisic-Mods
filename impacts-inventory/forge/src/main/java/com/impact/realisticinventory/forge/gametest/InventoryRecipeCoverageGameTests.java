@@ -2,6 +2,7 @@ package com.impact.realisticinventory.forge.gametest;
 
 import com.impact.lib.gametest.RecipeCoverage;
 import com.impact.realisticinventory.InventoryMod;
+import com.impact.realisticinventory.pack.RetiredPack;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -9,7 +10,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import java.util.Arrays;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Every Inventory item has a recipe, with or without Impact's Realistic Crafting, except the ones made by hand in the world
@@ -18,8 +21,8 @@ import java.util.Set;
 @GameTestHolder(InventoryMod.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class InventoryRecipeCoverageGameTests {
-    /** Items made in the world instead of by a recipe: none, every Inventory item is crafted. */
-    private static final Set<String> HAND_MADE = Set.of();
+    /** Items with no recipe on purpose: the retired packs, which only old worlds hold and which turn into new bags. */
+    private static final Set<String> HAND_MADE = Arrays.stream(RetiredPack.values()).map(RetiredPack::itemPath).collect(Collectors.toSet());
 
     private InventoryRecipeCoverageGameTests() {
     }

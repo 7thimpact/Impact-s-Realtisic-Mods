@@ -80,7 +80,7 @@ public final class PackScreen extends AbstractContainerScreen<PackMenu> {
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL_COLOR, false);
         if (minecraft != null && minecraft.player != null) {
             int chestWidth = imageWidth - (menu.rows().isScrollable() ? PackMenuLayout.SCROLL_BAR_WIDTH : 0);
-            int readoutWidth = font.width(WeightReadout.text(minecraft.player));
+            int readoutWidth = WeightReadout.widthInScreen(font, minecraft.player);
             WeightReadout.renderInScreen(graphics, font, minecraft.player, chestWidth - WEIGHT_RIGHT_MARGIN - readoutWidth, inventoryLabelY);
         }
         drawDividers(graphics);

@@ -6,6 +6,7 @@ import com.impact.lib.crafting.CraftingProgress;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.debug.InventoryLogCategories;
+import com.impact.realisticinventory.inventory.InventoryLayout;
 import com.impact.realisticinventory.pack.WornOn;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -15,13 +16,14 @@ import java.util.Optional;
 
 /**
  * Inventory's inventory screen, in place of vanilla's. It shows vanilla's own inventory menu with the slots moved: the
- * 9 pockets as a 3 by 3 grid with the main hand below them, and vanilla's off hand, armor and 2 by 2 crafting grid.
+ * 4 pockets as a 2 by 2 grid with the main hand below them, and vanilla's off hand, armor and 2 by 2 crafting grid.
  * The worn slots (back and chest) are Curios's, in Curios's own screen; buttons beside the main hand open the packs. Timed crafts (Crafting's 2 by 2 timer) draw their filling arrow
  * through Lib.
  */
 public final class RealisticInventoryScreen extends InventoryScreen implements DrawsOwnCraftingProgress {
-    // Right of the pockets' 3 columns, level with their top.
-    private static final int WEIGHT_LEFT = InventoryScreenLayout.POCKETS_LEFT + 3 * 18 + 6;
+    // Right of the pockets' columns, level with their top.
+    private static final int WEIGHT_LEFT = InventoryScreenLayout.POCKETS_LEFT
+            + InventoryLayout.POCKET_COLUMNS * InventoryScreenLayout.SLOT_SPACING + 6;
     private static final int WEIGHT_BELOW_POCKETS_TOP = 4;
     // Vanilla's player preview: its anchor in the screen, its size, and how far above the anchor the eyes look from.
     private static final int PLAYER_ANCHOR_X = 51;
@@ -86,7 +88,7 @@ public final class RealisticInventoryScreen extends InventoryScreen implements D
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
         if (minecraft != null && minecraft.player != null) {
-            WeightReadout.renderBesidePockets(graphics, font, minecraft.player, WEIGHT_LEFT, InventoryScreenLayout.POCKETS_TOP + WEIGHT_BELOW_POCKETS_TOP);
+            WeightReadout.renderInScreen(graphics, font, minecraft.player, WEIGHT_LEFT, InventoryScreenLayout.POCKETS_TOP + WEIGHT_BELOW_POCKETS_TOP);
         }
         CraftingProgress.get(menu).ifPresent(progress ->
                 CraftingProgressRenderer.renderFadedOutput(graphics, CRAFTING_OUTPUT_X, CRAFTING_OUTPUT_Y, progress));

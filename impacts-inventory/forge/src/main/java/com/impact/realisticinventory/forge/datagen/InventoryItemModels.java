@@ -3,11 +3,12 @@ package com.impact.realisticinventory.forge.datagen;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.cart.Carts;
 import com.impact.realisticinventory.pack.PackKind;
+import com.impact.realisticinventory.pack.RetiredPack;
 import net.minecraft.data.PackOutput;
 import net.minecraftforge.client.model.generators.ItemModelProvider;
 import net.minecraftforge.common.data.ExistingFileHelper;
 
-/** Item models: each pack is a flat item with a dyed leather layer and an undyed layer for buckles and the frame; carts and the Harness are flat items. */
+/** Item models: each bag (and each retired pack) is a flat item with a dyed leather layer and an undyed layer for buckles and the frame; carts and the Harness are flat items. */
 final class InventoryItemModels extends ItemModelProvider {
     private static final String GENERATED_ITEM_PARENT = "item/generated";
     private static final String OVERLAY_SUFFIX = "_overlay";
@@ -19,11 +20,18 @@ final class InventoryItemModels extends ItemModelProvider {
     @Override
     protected void registerModels() {
         for (PackKind kind : PackKind.values()) {
-            String path = kind.itemPath();
-            withExistingParent(path, mcLoc(GENERATED_ITEM_PARENT))
-                    .texture("layer0", modLoc(ITEM_FOLDER + "/" + path))
-                    .texture("layer1", modLoc(ITEM_FOLDER + "/" + path + OVERLAY_SUFFIX));
+            layeredItem(kind.itemPath(), kind.look().textureName());
+        }
+        // Old packs keep their old pictures for the moment before they convert.
+        for (RetiredPack retired : RetiredPack.values()) {
+            layeredItem(retired.itemPath(), retired.itemPath());
         }
         Carts.items().forEach(this::basicItem);
+    }
+
+    private void layeredItem(String itemPath, String textureName) {
+        withExistingParent(itemPath, mcLoc(GENERATED_ITEM_PARENT))
+                .texture("layer0", modLoc(ITEM_FOLDER + "/" + textureName))
+                .texture("layer1", modLoc(ITEM_FOLDER + "/" + textureName + OVERLAY_SUFFIX));
     }
 }

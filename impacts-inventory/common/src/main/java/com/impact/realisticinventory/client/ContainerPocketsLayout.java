@@ -22,15 +22,15 @@ import java.util.Optional;
 import java.util.WeakHashMap;
 
 /**
- * Other containers' screens (chests, furnaces, crafting tables, modded machines): the player's part shows the 9 pockets
- * as a 3 by 3 grid with the main hand beside it and the off hand above that, drawn over a plain panel that covers
+ * Other containers' screens (chests, furnaces, crafting tables, modded machines): the player's part shows the 4 pockets
+ * as a 2 by 2 grid with the main hand beside it and the off hand above that, drawn over a plain panel that covers
  * vanilla's 36-slot background.
  * Only the client's slot positions move; clicks still go by slot index.
  */
 public final class ContainerPocketsLayout {
     private static final int SLOT_SPACING = 18;
     private static final int SLOT_SIZE = 16;
-    private static final int POCKET_COLUMNS = 3;
+    private static final int POCKET_COLUMNS = InventoryLayout.POCKET_COLUMNS;
     private static final int GRID_SIZE = SLOT_SPACING * (POCKET_COLUMNS - 1) + SLOT_SIZE;
     private static final int MAIN_HAND_GAP = 8;
     private static final int PANEL_COLOR = 0xFFC6C6C6;

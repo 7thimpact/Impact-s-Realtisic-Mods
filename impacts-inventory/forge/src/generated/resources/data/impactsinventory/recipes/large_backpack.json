@@ -1,0 +1,44 @@
+{
+  "type": "impactsinventory:pack_upgrade",
+  "category": "equipment",
+  "conditions": [
+    {
+      "type": "impactsinventory:packs_enabled"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "impactscrafting"
+      }
+    }
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "P": [
+      {
+        "item": "impactsinventory:leather_duffle_bag"
+      },
+      {
+        "item": "impactsinventory:wool_duffle_bag"
+      }
+    ]
+  },
+  "pattern": [
+    "LCL",
+    "IPI",
+    "LLL"
+  ],
+  "result": {
+    "item": "impactsinventory:large_backpack"
+  },
+  "show_notification": true
+}

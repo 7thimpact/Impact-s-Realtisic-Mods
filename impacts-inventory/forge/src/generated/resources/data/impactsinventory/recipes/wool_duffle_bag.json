@@ -1,0 +1,36 @@
+{
+  "type": "impactsinventory:pack_upgrade",
+  "category": "equipment",
+  "conditions": [
+    {
+      "type": "impactsinventory:packs_enabled"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "impactscrafting"
+      }
+    }
+  ],
+  "key": {
+    "M": {
+      "tag": "minecraft:wool"
+    },
+    "P": {
+      "item": "impactsinventory:wool_backpack"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "pattern": [
+    "S S",
+    "MPM",
+    "MMM"
+  ],
+  "result": {
+    "item": "impactsinventory:wool_duffle_bag"
+  },
+  "show_notification": true
+}

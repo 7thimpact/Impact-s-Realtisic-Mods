@@ -7,7 +7,9 @@ import com.impact.lib.weight.ItemWeights;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.config.InventoryServerConfig;
 import com.impact.realisticinventory.encumbrance.CarriedWeight;
+import com.impact.realisticinventory.encumbrance.DeathlyLoad;
 import com.impact.realisticinventory.encumbrance.Encumbrance;
+import com.impact.realisticinventory.encumbrance.EncumbranceState;
 import com.impact.realisticinventory.encumbrance.PackWeights;
 import com.impact.realisticinventory.inventory.InventoryLayout;
 import com.impact.realisticinventory.pack.InventoryItems;
@@ -49,18 +51,20 @@ public final class InventoryEncumbranceGameTests {
     private static final double CLOSE = 1.0E-6;
     private static final double SPEED_TOLERANCE = 1.0E-4;
     private static final int TICKS_TO_WATCH = 30;
+    private static final int TICKS_PER_SECOND = 20;
+    private static final int FOLD_SECONDS = 40;
 
     private InventoryEncumbranceGameTests() {
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
     public static void packsWeighTheirKindAndTheirContents(GameTestHelper helper) {
-        helper.assertTrue(Math.abs(PackWeights.weightOf(new ItemStack(InventoryItems.backpack())) - 1.5) < CLOSE, "An empty Backpack weighs 1.5");
-        helper.assertTrue(PackWeights.weightOf(new ItemStack(InventoryItems.framePack())) == 0.0, "The Frame Pack's frame carries itself");
-        helper.assertTrue(PackWeights.weightOf(new ItemStack(InventoryItems.pack(PackKind.ENDER_PACK))) == 0.0, "The Ender Pack weighs nothing");
-        helper.assertTrue(PackWeights.ownWeight(PackKind.NETHERITE_PACK) > PackWeights.ownWeight(PackKind.EXPEDITION_PACK)
-                && PackWeights.ownWeight(PackKind.EXPEDITION_PACK) > PackWeights.ownWeight(PackKind.EXPLORERS_PACK), "Roomier packs weigh more");
-        ItemStack backpack = packWith(InventoryItems.backpack(), new ItemStack(Items.COBBLESTONE, 64));
+        helper.assertTrue(Math.abs(PackWeights.weightOf(new ItemStack(InventoryItems.leatherBackpack())) - 1.5) < CLOSE, "An empty Leather Backpack weighs 1.5");
+        helper.assertTrue(Math.abs(PackWeights.weightOf(new ItemStack(InventoryItems.slingBag())) - 0.5) < CLOSE, "A Sling Bag weighs 0.5");
+        helper.assertTrue(PackWeights.weightOf(new ItemStack(InventoryItems.pack(PackKind.ENDERPACK))) == 0.0, "The Enderpack weighs nothing");
+        helper.assertTrue(PackWeights.ownWeight(PackKind.LARGE_BACKPACK) > PackWeights.ownWeight(PackKind.LEATHER_DUFFLE_BAG)
+                && PackWeights.ownWeight(PackKind.LEATHER_DUFFLE_BAG) > PackWeights.ownWeight(PackKind.LEATHER_BACKPACK), "Roomier bags weigh more");
+        ItemStack backpack = packWith(InventoryItems.leatherBackpack(), new ItemStack(Items.COBBLESTONE, 64));
         double cobblestone = ItemWeights.of(new ItemStack(Items.COBBLESTONE, 64));
         helper.assertTrue(cobblestone > 0.0, "Cobblestone weighs something");
         helper.assertTrue(Math.abs(PackWeights.weightOf(backpack) - (1.5 + cobblestone * 0.95)) < CLOSE, "A full Backpack weighs itself and 95% of what's inside");
@@ -68,67 +72,83 @@ public final class InventoryEncumbranceGameTests {
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void heavyLoadsGoUpWithWeight(GameTestHelper helper) {
-        helper.assertTrue(Encumbrance.levelFor(20.0, 25.0) == 0, "Under the capacity: no Heavy Load");
-        helper.assertTrue(Encumbrance.levelFor(26.0, 25.0) == 1, "Just over it: level 1");
-        helper.assertTrue(Encumbrance.levelFor(32.0, 25.0) == 2, "Past 1.25 times: level 2");
-        helper.assertTrue(Encumbrance.levelFor(40.0, 25.0) == 3, "Past 1.5 times: level 3");
-        helper.assertTrue(Encumbrance.levelFor(51.0, 25.0) == 4, "Past twice: level 4");
+    public static void theFourStatesGoUpWithWeight(GameTestHelper helper) {
+        helper.assertTrue(Encumbrance.stateFor(20.0, 25.0) == EncumbranceState.NONE, "Under the capacity: not encumbered");
+        helper.assertTrue(Encumbrance.stateFor(25.0, 25.0) == EncumbranceState.NONE, "Exactly at the capacity: still not encumbered");
+        helper.assertTrue(Encumbrance.stateFor(26.0, 25.0) == EncumbranceState.ENCUMBERED, "Past the capacity: encumbered");
+        helper.assertTrue(Encumbrance.stateFor(38.0, 25.0) == EncumbranceState.OVER_ENCUMBERED, "Past 1.5 times: over-encumbered");
+        helper.assertTrue(Encumbrance.stateFor(51.0, 25.0) == EncumbranceState.DEATHLY_ENCUMBERED, "Past twice: deathly-encumbered");
         withPlayer(helper, player -> ConfigOverrides.withValue(InventoryServerConfig.get().encumbrance.capacity, 0.1, () -> {
             double normalSpeed = player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
             player.getInventory().setItem(InventoryLayout.FIRST_POCKET_INDEX, new ItemStack(Items.COBBLESTONE, 64));
             helper.assertTrue(CarriedWeight.of(player) > 0.2, "The pockets' cobblestone is carried: " + CarriedWeight.of(player));
-            helper.assertTrue(Encumbrance.level(player) == 4, "Far past a tiny capacity: level 4");
+            helper.assertTrue(Encumbrance.state(player) == EncumbranceState.DEATHLY_ENCUMBERED, "Far past a tiny capacity: deathly-encumbered");
             PackEffects.tick(player);
             double slowed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
-            helper.assertTrue(Math.abs(slowed - normalSpeed * 0.3) < SPEED_TOLERANCE, "Level 4 walks 70% slower: " + slowed);
-            helper.assertTrue(PackEffects.jumpShare(player) == 0.0, "and can't jump");
+            helper.assertTrue(Math.abs(slowed - normalSpeed * 0.4) < SPEED_TOLERANCE, "Deathly walks 60% slower: " + slowed);
+            helper.assertTrue(PackEffects.jumpShare(player) < 0.5, "and barely jumps");
+            helper.assertTrue(Math.abs(PackEffects.fallDamageFactor(player) - 2.0F) < CLOSE, "and falls hurt twice as much");
+            helper.assertTrue(Math.abs(PackEffects.exhaustionFactor(player) - 2.4F) < CLOSE, "and hunger drains 2.4 times as fast");
             player.setGameMode(GameType.CREATIVE);
-            helper.assertTrue(Encumbrance.level(player) == 0, "Creative players are never encumbered");
+            helper.assertTrue(Encumbrance.state(player) == EncumbranceState.NONE, "Creative players are never encumbered");
             PackEffects.tick(player);
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - normalSpeed) < SPEED_TOLERANCE, "and walk at full speed");
         }));
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void packsPastTheFramePackSlowWalking(GameTestHelper helper) {
+    public static void aDeathlyLoadHurtsDownToHalfAHeartThenFolds(GameTestHelper helper) {
+        withPlayer(helper, player -> ConfigOverrides.withValue(InventoryServerConfig.get().encumbrance.capacity, 0.1, () -> {
+            player.getInventory().setItem(InventoryLayout.FIRST_POCKET_INDEX, new ItemStack(Items.COBBLESTONE, 64));
+            player.setHealth(3.0F);
+            boolean wasHurt = tickDeathlyLoad(player, TICKS_PER_SECOND);
+            helper.assertTrue(wasHurt && Math.abs(player.getHealth() - 2.0F) < CLOSE, "A second deathly-encumbered costs 1 health: " + player.getHealth());
+            tickDeathlyLoad(player, TICKS_PER_SECOND * 3);
+            helper.assertTrue(Math.abs(player.getHealth() - 1.0F) < CLOSE && player.isAlive(), "The load stops at the last health: " + player.getHealth());
+            tickDeathlyLoad(player, TICKS_PER_SECOND * FOLD_SECONDS);
+            helper.assertFalse(player.isAlive(), "After 40 seconds on the last health, the player folds under pressure");
+        }));
+    }
+
+    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
+    public static void onlyTheLargeBackpackSlowsWalking(GameTestHelper helper) {
         withPlayer(helper, player -> {
             double normalSpeed = player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
-            for (PackKind kind : new PackKind[] {PackKind.SATCHEL, PackKind.BACKPACK, PackKind.FRAME_PACK, PackKind.ENDER_PACK}) {
+            for (PackKind kind : new PackKind[] {PackKind.SLING_BAG, PackKind.LEATHER_BACKPACK, PackKind.LEATHER_DUFFLE_BAG, PackKind.ENDERPACK}) {
                 WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.pack(kind)));
                 PackEffects.tick(player);
                 helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - normalSpeed) < SPEED_TOLERANCE, kind + " doesn't slow walking");
             }
-            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.pack(PackKind.NETHERITE_PACK)));
+            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.pack(PackKind.LARGE_BACKPACK)));
             PackEffects.tick(player);
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - normalSpeed * 0.9) < SPEED_TOLERANCE, "The Netherite Pack slows walking 10%");
-            ItemStack feathered = new ItemStack(InventoryItems.pack(PackKind.NETHERITE_PACK));
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - normalSpeed * 0.95) < SPEED_TOLERANCE, "The Large Backpack slows walking 5%");
+            ItemStack feathered = new ItemStack(InventoryItems.pack(PackKind.LARGE_BACKPACK));
             enchant(feathered, Map.of(PackEnchantments.Kind.FEATHERING, 1));
             WornSlots.set(player, WornOn.BACK, feathered);
             PackEffects.tick(player);
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - normalSpeed * 0.95) < SPEED_TOLERANCE, "Feathering I halves it");
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - normalSpeed * 0.975) < SPEED_TOLERANCE, "Feathering I halves it");
         });
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
     public static void packEnchantmentsLightenThePack(GameTestHelper helper) {
-        ItemStack floating = packWith(InventoryItems.backpack(), new ItemStack(Items.COBBLESTONE, 64));
+        ItemStack floating = packWith(InventoryItems.leatherBackpack(), new ItemStack(Items.COBBLESTONE, 64));
         double fullWeight = PackWeights.weightOf(floating);
         enchant(floating, Map.of(PackEnchantments.Kind.FLOATING_BAG, 5));
         helper.assertTrue(Math.abs(PackEnchantments.contentsShare(floating) - 0.25) < CLOSE, "Floating Bag V leaves a quarter of the contents' weight");
         helper.assertTrue(PackWeights.weightOf(floating) < fullWeight, "so the pack weighs less");
-        ItemStack pulling = new ItemStack(InventoryItems.backpack());
+        ItemStack pulling = new ItemStack(InventoryItems.leatherBackpack());
         enchant(pulling, Map.of(PackEnchantments.Kind.PULL_UPS, 5));
         helper.assertTrue(PackEnchantments.contentsShare(pulling) > PackEnchantments.contentsShare(floating), "Pull Ups lightens less than Floating Bag");
-        ItemStack weightless = packWith(InventoryItems.backpack(), new ItemStack(Items.COBBLESTONE, 64));
+        ItemStack weightless = packWith(InventoryItems.leatherBackpack(), new ItemStack(Items.COBBLESTONE, 64));
         enchant(weightless, Map.of(PackEnchantments.Kind.FEATHERING, 2, PackEnchantments.Kind.PULL_UPS, 5));
         helper.assertTrue(PackEnchantments.isWeightless(weightless) && PackWeights.weightOf(weightless) == 0.0, "Feathering II with Pull Ups V weighs nothing at all");
         Enchantment floatingBag = enchantment(PackEnchantments.Kind.FLOATING_BAG);
         Enchantment pullUps = enchantment(PackEnchantments.Kind.PULL_UPS);
         helper.assertFalse(floatingBag.isCompatibleWith(pullUps), "Floating Bag and Pull Ups exclude each other");
         helper.assertTrue(floatingBag.isCompatibleWith(enchantment(PackEnchantments.Kind.FEATHERING)), "Feathering goes with either");
-        helper.assertTrue(floatingBag.canEnchant(new ItemStack(InventoryItems.satchel())), "Packs take them");
-        helper.assertFalse(floatingBag.canEnchant(new ItemStack(InventoryItems.pack(PackKind.ENDER_PACK))), "but not the Ender Pack");
+        helper.assertTrue(floatingBag.canEnchant(new ItemStack(InventoryItems.slingBag())), "Packs take them");
+        helper.assertFalse(floatingBag.canEnchant(new ItemStack(InventoryItems.pack(PackKind.ENDERPACK))), "but not the Enderpack");
         helper.assertFalse(floatingBag.canEnchant(new ItemStack(Items.DIAMOND_SWORD)), "and nothing else");
         helper.succeed();
     }
@@ -137,7 +157,7 @@ public final class InventoryEncumbranceGameTests {
     public static void pullUpsSoftensFalls(GameTestHelper helper) {
         withPlayer(helper, player -> {
             helper.assertTrue(PackEffects.fallDamageFactor(player) == 1.0F, "Without a pack, falls hurt as usual");
-            ItemStack pack = new ItemStack(InventoryItems.backpack());
+            ItemStack pack = new ItemStack(InventoryItems.leatherBackpack());
             enchant(pack, Map.of(PackEnchantments.Kind.PULL_UPS, 1));
             WornSlots.set(player, WornOn.BACK, pack);
             helper.assertTrue(Math.abs(PackEffects.fallDamageFactor(player) - 0.85F) < CLOSE, "Pull Ups I takes 15% off");
@@ -154,9 +174,9 @@ public final class InventoryEncumbranceGameTests {
             helper.setBlock(water, Blocks.WATER);
             helper.setBlock(water.above(), Blocks.WATER);
         }
-        ItemStack floatingBag = new ItemStack(InventoryItems.backpack());
+        ItemStack floatingBag = new ItemStack(InventoryItems.leatherBackpack());
         enchant(floatingBag, Map.of(PackEnchantments.Kind.FLOATING_BAG, 3));
-        ItemEntity sinking = dropAt(helper, plainWater, new ItemStack(InventoryItems.backpack()));
+        ItemEntity sinking = dropAt(helper, plainWater, new ItemStack(InventoryItems.leatherBackpack()));
         ItemEntity floating = dropAt(helper, floatingWater, floatingBag);
         double startY = sinking.getY();
         helper.runAfterDelay(TICKS_TO_WATCH, () -> {
@@ -192,6 +212,16 @@ public final class InventoryEncumbranceGameTests {
 
     private static Enchantment enchantment(PackEnchantments.Kind kind) {
         return ForgeRegistries.ENCHANTMENTS.getValue(ResourceIds.of(InventoryMod.MOD_ID, kind.path()));
+    }
+
+    private static boolean tickDeathlyLoad(ServerPlayer player, int ticks) {
+        boolean wasHurt = false;
+        for (int tick = 0; tick < ticks && player.isAlive(); tick++) {
+            // Damage immunity would hide the next second's hurt; a real second lets it wear off.
+            player.invulnerableTime = 0;
+            wasHurt |= DeathlyLoad.tick(player);
+        }
+        return wasHurt;
     }
 
     private static void withPlayer(GameTestHelper helper, Consumer<ServerPlayer> test) {

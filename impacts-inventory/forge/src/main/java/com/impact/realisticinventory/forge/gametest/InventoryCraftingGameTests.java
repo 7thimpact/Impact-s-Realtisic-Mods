@@ -4,6 +4,7 @@ import com.impact.lib.ImpactsLib;
 import com.impact.lib.ResourceIds;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.pack.InventoryItems;
+import com.impact.realisticinventory.pack.PackKind;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -32,7 +33,7 @@ import java.util.Optional;
 @PrefixGameTestTemplate(false)
 public final class InventoryCraftingGameTests {
     static final String CRAFTING_MOD_ID = "impactscrafting";
-    private static final List<String> PACK_NAMES = List.of("satchel", "backpack", "frame_pack", "explorers_pack", "expedition_pack", "ender_pack");
+    private static final List<String> PACK_NAMES = Arrays.stream(PackKind.values()).map(PackKind::itemPath).toList();
     private static final String WITH_CRAFTING_SUFFIX = "_with_" + CRAFTING_MOD_ID;
     private static final TagKey<Item> STONE_TIER = TagKey.create(Registries.ITEM, ResourceIds.of(CRAFTING_MOD_ID, "tier/stone"));
 
@@ -53,55 +54,56 @@ public final class InventoryCraftingGameTests {
     }
 
     @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void sewingASatchelTakesPanelsTwineAndTheNeedle(GameTestHelper helper) {
+    public static void sewingASlingBagTakesPanelsTwineAndTheNeedle(GameTestHelper helper) {
         if (!ImpactsLib.isLoaded(CRAFTING_MOD_ID)) {
             helper.succeed();
             return;
         }
-        CraftingRecipe recipe = craftingRecipe(helper, "satchel");
+        CraftingRecipe recipe = craftingRecipe(helper, "sling_bag");
         CraftingContainer grid = TestCraftingGrids.holding(List.of(crafting("leather_panel"), crafting("leather_panel"), crafting("twine"), crafting("twine"),
                 crafting("bone_needle")));
-        helper.assertTrue(recipe.matches(grid, helper.getLevel()), "2 Leather Panels and 2 Twine, with the Bone Needle, make a satchel");
-        helper.assertTrue(recipe.assemble(grid, helper.getLevel().registryAccess()).is(InventoryItems.satchel()), "The result is a satchel");
+        helper.assertTrue(recipe.matches(grid, helper.getLevel()), "2 Leather Panels and 2 Twine, with the Bone Needle, make a sling bag");
+        helper.assertTrue(recipe.assemble(grid, helper.getLevel().registryAccess()).is(InventoryItems.slingBag()), "The result is a sling bag");
         CraftingContainer withoutNeedle = TestCraftingGrids.holding(List.of(crafting("leather_panel"), crafting("leather_panel"), crafting("twine"),
                 crafting("twine")));
-        helper.assertFalse(recipe.matches(withoutNeedle, helper.getLevel()), "The satchel can't be sewn without the Bone Needle");
+        helper.assertFalse(recipe.matches(withoutNeedle, helper.getLevel()), "The sling bag can't be sewn without the Bone Needle");
         helper.succeed();
     }
 
     @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void sewnUpgradesKeepThePacksContentsAndColor(GameTestHelper helper) {
+    public static void sewnUpgradesKeepTheBagsContents(GameTestHelper helper) {
         if (!ImpactsLib.isLoaded(CRAFTING_MOD_ID)) {
             helper.succeed();
             return;
         }
-        CraftingContainer backpackGrid = TestCraftingGrids.holding(List.of(InventoryPackGameTests.blueSatchelOfApples(), crafting("leather_panel"),
+        CraftingContainer backpackGrid = TestCraftingGrids.holding(List.of(InventoryPackGameTests.slingBagOfApples(), crafting("leather_panel"),
                 crafting("leather_panel"), crafting("chest_top"), crafting("twine"), crafting("bone_needle")));
-        CraftingRecipe backpackRecipe = craftingRecipe(helper, "backpack");
-        helper.assertTrue(backpackRecipe.matches(backpackGrid, helper.getLevel()), "A satchel, 2 panels, a Chest Top and Twine make a backpack");
+        CraftingRecipe backpackRecipe = craftingRecipe(helper, "leather_backpack");
+        helper.assertTrue(backpackRecipe.matches(backpackGrid, helper.getLevel()), "A sling bag, 2 panels, a Chest Top and Twine make a backpack");
         ItemStack backpack = backpackRecipe.assemble(backpackGrid, helper.getLevel().registryAccess());
-        helper.assertTrue(backpack.is(InventoryItems.backpack()), "The result is a backpack");
-        helper.assertTrue(InventoryPackGameTests.keepsTheSatchelsDyeAndApples(backpack), "The backpack keeps the satchel's dye and contents");
-        CraftingContainer framePackGrid = TestCraftingGrids.holding(List.of(backpack, crafting("wooden_frame"), crafting("iron_rod"), crafting("iron_rod"),
-                crafting("iron_rivets")));
-        CraftingRecipe framePackRecipe = craftingRecipe(helper, "frame_pack");
-        helper.assertTrue(framePackRecipe.matches(framePackGrid, helper.getLevel()), "A backpack, a Wooden Frame, 2 Iron Rods and Iron Rivets make a frame pack");
-        ItemStack framePack = framePackRecipe.assemble(framePackGrid, helper.getLevel().registryAccess());
-        helper.assertTrue(framePack.is(InventoryItems.framePack()), "The result is a frame pack");
-        helper.assertTrue(InventoryPackGameTests.keepsTheSatchelsDyeAndApples(framePack), "The frame pack keeps the backpack's dye and contents");
+        helper.assertTrue(backpack.is(InventoryItems.leatherBackpack()), "The result is a leather backpack");
+        helper.assertTrue(InventoryPackGameTests.keepsTheApples(backpack), "The backpack keeps the sling bag's contents");
+        CraftingContainer duffleBagGrid = TestCraftingGrids.holding(List.of(backpack, crafting("leather_panel"), crafting("leather_panel"),
+                crafting("leather_panel"), crafting("twine"), crafting("twine"), crafting("bone_needle")));
+        CraftingRecipe duffleBagRecipe = craftingRecipe(helper, "leather_duffle_bag");
+        helper.assertTrue(duffleBagRecipe.matches(duffleBagGrid, helper.getLevel()), "A backpack, 3 panels and 2 Twine make a duffle bag");
+        ItemStack duffleBag = duffleBagRecipe.assemble(duffleBagGrid, helper.getLevel().registryAccess());
+        helper.assertTrue(duffleBag.is(InventoryItems.pack(PackKind.LEATHER_DUFFLE_BAG)), "The result is a leather duffle bag");
+        helper.assertTrue(InventoryPackGameTests.keepsTheApples(duffleBag), "The duffle bag keeps the backpack's contents");
         helper.succeed();
     }
 
     // Crafting gives a recipe the highest tier among its ingredients, so one stone-tier part puts the recipe on the Stone Table.
     @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void onlyTheFramePackNeedsTheStoneTable(GameTestHelper helper) {
+    public static void onlyTheLargeBackpackNeedsTheStoneTable(GameTestHelper helper) {
         if (!ImpactsLib.isLoaded(CRAFTING_MOD_ID)) {
             helper.succeed();
             return;
         }
-        helper.assertTrue(hasStoneTierIngredient(craftingRecipe(helper, "frame_pack")), "The frame pack's Iron Rods and Rivets are stone-tier parts");
-        helper.assertFalse(hasStoneTierIngredient(craftingRecipe(helper, "satchel")), "The satchel is sewn at any table");
-        helper.assertFalse(hasStoneTierIngredient(craftingRecipe(helper, "backpack")), "The backpack is sewn at any table");
+        helper.assertTrue(hasStoneTierIngredient(craftingRecipe(helper, "large_backpack")), "The Large Backpack's Iron Rivets are a stone-tier part");
+        helper.assertFalse(hasStoneTierIngredient(craftingRecipe(helper, "sling_bag")), "The sling bag is sewn at any table");
+        helper.assertFalse(hasStoneTierIngredient(craftingRecipe(helper, "leather_backpack")), "The backpack is sewn at any table");
+        helper.assertFalse(hasStoneTierIngredient(craftingRecipe(helper, "wool_duffle_bag")), "The duffle bag is sewn at any table");
         helper.succeed();
     }
 

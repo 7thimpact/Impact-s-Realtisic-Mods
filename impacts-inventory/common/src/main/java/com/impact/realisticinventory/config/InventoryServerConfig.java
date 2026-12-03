@@ -7,7 +7,6 @@ import com.impact.lib.config.ConfigValue;
 import com.impact.lib.config.ImpactsConfig;
 import com.impact.realisticinventory.InventoryMod;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /** Inventory's SERVER file: {@code <world>/serverconfig/impactslib/impactsinventory-server.toml}. Every gameplay number. */
@@ -104,97 +103,121 @@ public final class InventoryServerConfig {
     }
 
     public static final class PackSettings {
-        private static final int DEFAULT_SATCHEL_SLOTS = 3;
+        private static final int DEFAULT_SLING_BAG_SLOTS = 3;
         private static final int DEFAULT_BACKPACK_SLOTS = 9;
-        private static final int DEFAULT_FRAME_PACK_SLOTS = 18;
-        private static final int DEFAULT_EXPLORERS_PACK_SLOTS = 18;
-        private static final int DEFAULT_EXPEDITION_PACK_SLOTS = 27;
-        private static final int DEFAULT_NETHERITE_PACK_SLOTS = 36;
+        private static final int DEFAULT_DUFFLE_BAG_SLOTS = 18;
+        private static final int DEFAULT_LARGE_BACKPACK_SLOTS = 27;
+        private static final int DEFAULT_WOOL_SLOTS_LESS = 2;
         private static final int MINIMUM_PACK_SLOTS = 1;
         private static final int MAXIMUM_PACK_SLOTS = 54;
 
         public final ConfigValue<Boolean> isShulkerAllowed;
         public final ConfigValue<List<String>> weights;
         public final ConfigValue<List<String>> slowness;
-        public final ConfigValue<Integer> satchelSlots;
+        public final ConfigValue<Integer> slingBagSlots;
         public final ConfigValue<Integer> backpackSlots;
-        public final ConfigValue<Integer> framePackSlots;
-        public final ConfigValue<Integer> explorersPackSlots;
-        public final ConfigValue<Integer> expeditionPackSlots;
-        public final ConfigValue<Integer> netheritePackSlots;
+        public final ConfigValue<Integer> duffleBagSlots;
+        public final ConfigValue<Integer> largeBackpackSlots;
+        public final ConfigValue<Integer> woolSlotsLess;
         public final ConfigValue<List<String>> nestingBlacklist;
 
         private PackSettings(ConfigSpecBuilder builder) {
-            isShulkerAllowed = builder.defineBoolean("allowShulkers", false, "Shulker boxes may go inside a pack.");
+            isShulkerAllowed = builder.defineBoolean("allowShulkers", false, "Shulker boxes may go inside a bag.");
             weights = builder.defineStringList("weights",
-                    List.of("satchel=0.5", "backpack=1.5", "frame_pack=0", "explorers_pack=3", "expedition_pack=4.5", "netherite_pack=6", "ender_pack=0"),
-                    "What each pack weighs empty, as kind=weight. Roomier packs weigh more; the Frame Pack's frame carries its own weight, and the Ender Pack holds nothing itself.");
-            slowness = builder.defineStringList("slowness", List.of("explorers_pack=0.05", "expedition_pack=0.08", "netherite_pack=0.1"),
-                    "How much slower each worn pack makes walking on its own, as kind=share (0.1 = 10%). Kinds not listed don't slow you. Feathering lightens it.");
-            satchelSlots = builder.defineInteger("satchelSlots", DEFAULT_SATCHEL_SLOTS, MINIMUM_PACK_SLOTS, MAXIMUM_PACK_SLOTS, "Slots in a Satchel.");
-            backpackSlots = builder.defineInteger("backpackSlots", DEFAULT_BACKPACK_SLOTS, MINIMUM_PACK_SLOTS, MAXIMUM_PACK_SLOTS, "Slots in a Backpack.");
-            framePackSlots = builder.defineInteger("framePackSlots", DEFAULT_FRAME_PACK_SLOTS, MINIMUM_PACK_SLOTS, MAXIMUM_PACK_SLOTS, "Slots in a Frame Pack.");
-            explorersPackSlots = builder.defineInteger("explorersPackSlots", DEFAULT_EXPLORERS_PACK_SLOTS, MINIMUM_PACK_SLOTS, MAXIMUM_PACK_SLOTS,
-                    "Slots in an Explorer's Pack.");
-            expeditionPackSlots = builder.defineInteger("expeditionPackSlots", DEFAULT_EXPEDITION_PACK_SLOTS, MINIMUM_PACK_SLOTS, MAXIMUM_PACK_SLOTS,
-                    "Slots in an Expedition Pack.");
-            netheritePackSlots = builder.defineInteger("netheritePackSlots", DEFAULT_NETHERITE_PACK_SLOTS, MINIMUM_PACK_SLOTS, MAXIMUM_PACK_SLOTS,
-                    "Slots in a Netherite Pack.");
+                    List.of("sling_bag=0.5", "leather_backpack=1.5", "wool_backpack=1", "leather_duffle_bag=2.5", "wool_duffle_bag=1.75",
+                            "large_backpack=4", "enderpack=0"),
+                    "What each bag weighs empty, as kind=weight. Roomier bags weigh more, wool ones less than leather, and the Enderpack holds nothing itself.");
+            slowness = builder.defineStringList("slowness", List.of("large_backpack=0.05"),
+                    "How much slower each worn bag makes walking on its own, as kind=share (0.1 = 10%). Kinds not listed don't slow you. Feathering lightens it.");
+            slingBagSlots = builder.defineInteger("slingBagSlots", DEFAULT_SLING_BAG_SLOTS, MINIMUM_PACK_SLOTS, MAXIMUM_PACK_SLOTS, "Slots in a Leather Sling Bag.");
+            backpackSlots = builder.defineInteger("backpackSlots", DEFAULT_BACKPACK_SLOTS, MINIMUM_PACK_SLOTS, MAXIMUM_PACK_SLOTS, "Slots in a Leather Backpack.");
+            duffleBagSlots = builder.defineInteger("duffleBagSlots", DEFAULT_DUFFLE_BAG_SLOTS, MINIMUM_PACK_SLOTS, MAXIMUM_PACK_SLOTS,
+                    "Slots in a Leather Duffle Bag.");
+            largeBackpackSlots = builder.defineInteger("largeBackpackSlots", DEFAULT_LARGE_BACKPACK_SLOTS, MINIMUM_PACK_SLOTS, MAXIMUM_PACK_SLOTS,
+                    "Slots in a Large Backpack.");
+            woolSlotsLess = builder.defineInteger("woolSlotsLess", DEFAULT_WOOL_SLOTS_LESS, 0, MAXIMUM_PACK_SLOTS - 1,
+                    "How many fewer slots a wool bag has than its leather counterpart.");
             nestingBlacklist = builder.defineStringList("nestingBlacklist", List.of("#impactsinventory:packs"),
-                    "Items that can't go inside a pack, as item IDs or #tags. Shulker boxes follow allowShulkers.");
+                    "Items that can't go inside a bag, as item IDs or #tags. Shulker boxes follow allowShulkers.");
         }
     }
 
     public static final class EncumbranceSettings {
-        private static final double[] LEVEL_AT = {1.0, 1.25, 1.5, 2.0};
-        private static final double[] SLOWNESS = {0.10, 0.25, 0.45, 0.70};
-        private static final double[] JUMP_LOSS = {0.0, 0.15, 0.35, 1.0};
-        private static final double[] FALL_DAMAGE_BONUS = {0.0, 0.0, 0.25, 0.5};
-        private static final double[] EXTRA_EXHAUSTION = {0.01, 0.02, 0.04, 0.06};
-        private static final boolean[] CAN_SPRINT = {true, false, false, false};
-        private static final boolean[] CAN_SWIM_UP = {true, true, true, false};
-
         public final ConfigValue<Boolean> isEnabled;
         public final ConfigValue<Double> capacity;
         public final ConfigValue<Double> strengthBonus;
         public final ConfigValue<Boolean> isArmorCounted;
         public final ConfigValue<Double> packContentsReduction;
-        public final List<LevelSettings> levels;
+        public final StateSettings encumbered;
+        public final StateSettings overEncumbered;
+        public final StateSettings deathlyEncumbered;
+        public final DeathlyLoadSettings deathlyLoad;
 
         private EncumbranceSettings(ConfigSpecBuilder builder) {
             isEnabled = builder.defineBoolean("enabled", true, "Carried weight can slow you down. Creative and spectator players are never encumbered.");
-            capacity = builder.defineDouble("capacity", 25.0, 0.1, 100000.0, "Weight you carry without any Heavy Load.");
+            capacity = builder.defineDouble("capacity", 25.0, 0.1, 100000.0, "Your weight limit: what you carry without being encumbered.");
             strengthBonus = builder.defineDouble("strengthBonus", 5.0, 0.0, 100000.0, "Capacity each level of Strength adds.");
             isArmorCounted = builder.defineBoolean("armorCounts", false, "Worn armor counts toward the carried weight.");
             packContentsReduction = builder.defineDouble("packContentsReduction", 0.05, 0.0, 1.0,
                     "A pack carries its contents better: they weigh this much less (0.05 = 5%). Enchantments lighten them further.");
-            List<LevelSettings> configured = new ArrayList<>();
-            for (int level = 0; level < LEVEL_AT.length; level++) {
-                builder.pushSection("level" + (level + 1), "Heavy Load level " + (level + 1) + ".");
-                configured.add(new LevelSettings(builder, level));
-                builder.popSection();
-            }
-            levels = List.copyOf(configured);
+            encumbered = StateSettings.define(builder, "encumbered", "Encumbered: past your weight limit.",
+                    new StateDefaults(1.0, 0.15, 1.0, 1.1, 1.2, true, true));
+            overEncumbered = StateSettings.define(builder, "overEncumbered", "Over-encumbered: no swimming, low jumps.",
+                    new StateDefaults(1.5, 0.35, 0.7, 1.5, 1.6, false, false));
+            deathlyEncumbered = StateSettings.define(builder, "deathlyEncumbered", "Deathly-encumbered: barely moving, and it hurts.",
+                    new StateDefaults(2.0, 0.6, 0.2, 2.0, 2.4, false, false));
+            builder.pushSection("deathlyLoad", "What a deathly load does to your health.");
+            deathlyLoad = new DeathlyLoadSettings(builder);
+            builder.popSection();
         }
 
-        public static final class LevelSettings {
+        /** One state's default numbers. */
+        private record StateDefaults(double at, double slowness, double jumpHeightBlocks, double fallDamageMultiplier,
+                                     double exhaustionMultiplier, boolean canSprint, boolean canSwim) {
+        }
+
+        public static final class StateSettings {
             public final ConfigValue<Double> at;
             public final ConfigValue<Double> slowness;
-            public final ConfigValue<Double> jumpLoss;
-            public final ConfigValue<Double> fallDamageBonus;
-            public final ConfigValue<Double> extraExhaustionPerSecond;
+            public final ConfigValue<Double> jumpHeightBlocks;
+            public final ConfigValue<Double> fallDamageMultiplier;
+            public final ConfigValue<Double> exhaustionMultiplier;
             public final ConfigValue<Boolean> canSprint;
-            public final ConfigValue<Boolean> canSwimUp;
+            public final ConfigValue<Boolean> canSwim;
 
-            private LevelSettings(ConfigSpecBuilder builder, int level) {
-                at = builder.defineDouble("at", LEVEL_AT[level], 0.0, 1000.0, "Starts when the carried weight passes this many times the capacity.");
-                slowness = builder.defineDouble("slowness", SLOWNESS[level], 0.0, 1.0, "How much slower walking is (0.1 = 10%).");
-                jumpLoss = builder.defineDouble("jumpLoss", JUMP_LOSS[level], 0.0, 1.0, "How much lower jumps are (1 = no jumping).");
-                fallDamageBonus = builder.defineDouble("fallDamageBonus", FALL_DAMAGE_BONUS[level], 0.0, 100.0, "Extra fall damage (0.25 = 25% more).");
-                extraExhaustionPerSecond = builder.defineDouble("extraExhaustionPerSecond", EXTRA_EXHAUSTION[level], 0.0, 4.0,
-                        "Extra exhaustion every second, so hunger (and Vitality's thirst) drain faster.");
-                canSprint = builder.defineBoolean("canSprint", CAN_SPRINT[level], "Whether you can still sprint.");
-                canSwimUp = builder.defineBoolean("canSwimUp", CAN_SWIM_UP[level], "Whether you can still swim upward.");
+            private StateSettings(ConfigSpecBuilder builder, StateDefaults defaults) {
+                at = builder.defineDouble("at", defaults.at(), 0.0, 1000.0, "Starts when the carried weight passes this many times your weight limit.");
+                slowness = builder.defineDouble("slowness", defaults.slowness(), 0.0, 1.0,
+                        "How much slower walking, sprinting, swimming and climbing are (0.15 = 15%).");
+                jumpHeightBlocks = builder.defineDouble("jumpHeightBlocks", defaults.jumpHeightBlocks(), 0.0, 1.25,
+                        "How high you can jump, in blocks (a normal jump is about 1.25).");
+                fallDamageMultiplier = builder.defineDouble("fallDamageMultiplier", defaults.fallDamageMultiplier(), 0.0, 100.0,
+                        "Fall damage is multiplied by this.");
+                exhaustionMultiplier = builder.defineDouble("exhaustionMultiplier", defaults.exhaustionMultiplier(), 0.0, 100.0,
+                        "Hunger (and stamina or thirst, from mods that use exhaustion) drains this many times as fast.");
+                canSprint = builder.defineBoolean("canSprint", defaults.canSprint(), "Whether you can still sprint.");
+                canSwim = builder.defineBoolean("canSwim", defaults.canSwim(), "Whether you can still swim. Without it, you sink.");
+            }
+
+            private static StateSettings define(ConfigSpecBuilder builder, String section, String comment, StateDefaults defaults) {
+                builder.pushSection(section, comment);
+                StateSettings settings = new StateSettings(builder, defaults);
+                builder.popSection();
+                return settings;
+            }
+        }
+
+        public static final class DeathlyLoadSettings {
+            public final ConfigValue<Double> damagePerSecond;
+            public final ConfigValue<Double> healthLeft;
+            public final ConfigValue<Integer> foldSeconds;
+
+            private DeathlyLoadSettings(ConfigSpecBuilder builder) {
+                damagePerSecond = builder.defineDouble("damagePerSecond", 1.0, 0.0, 100.0,
+                        "Health lost every second while deathly-encumbered (2 health is one heart). Like poison, it never kills on its own.");
+                healthLeft = builder.defineDouble("healthLeft", 1.0, 0.5, 100.0, "The damage stops at this much health (1 = half a heart).");
+                foldSeconds = builder.defineInteger("foldSeconds", 40, 1, 36000,
+                        "After this many seconds deathly-encumbered, a player down to that last health folds under pressure and dies.");
             }
         }
     }

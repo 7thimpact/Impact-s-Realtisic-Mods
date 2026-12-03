@@ -1,0 +1,30 @@
+{
+  "parent": "impactsinventory:pocket_space",
+  "criteria": {
+    "became_encumbered": {
+      "conditions": {},
+      "trigger": "impactsinventory:became_encumbered"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsinventory.and_so_it_begins.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:iron_ingot"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsinventory.and_so_it_begins.title"
+    }
+  },
+  "requirements": [
+    [
+      "became_encumbered"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

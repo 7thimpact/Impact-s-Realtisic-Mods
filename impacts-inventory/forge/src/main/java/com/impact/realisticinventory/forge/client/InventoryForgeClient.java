@@ -17,7 +17,7 @@ import com.impact.realisticinventory.client.WeightReadout;
 import com.impact.realisticinventory.client.WornPackModels;
 import com.impact.realisticinventory.inventory.InventoryLocks;
 import com.impact.realisticinventory.pack.InventoryItems;
-import com.impact.realisticinventory.pack.PackKind;
+import com.impact.realisticinventory.pack.PackLook;
 import com.impact.realisticinventory.pack.PackMenus;
 import com.impact.realisticinventory.pack.PlacedPacks;
 import net.minecraft.client.Minecraft;
@@ -80,8 +80,8 @@ public final class InventoryForgeClient {
     }
 
     private static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        for (PackKind kind : PackKind.values()) {
-            event.registerLayerDefinition(WornPackModels.layerFor(kind), () -> WornPackModels.definitionFor(kind));
+        for (PackLook look : PackLook.values()) {
+            event.registerLayerDefinition(WornPackModels.layerFor(look), () -> WornPackModels.definitionFor(look));
         }
         for (CartKind kind : CartKind.values()) {
             event.registerLayerDefinition(CartModels.layerFor(kind), () -> CartModels.definitionFor(kind));
@@ -103,7 +103,7 @@ public final class InventoryForgeClient {
         }
         event.setCanceled(true);
         HandsHotbarRenderer.render(event.getGuiGraphics(), event.getWindow().getGuiScaledWidth(), event.getWindow().getGuiScaledHeight());
-        WeightReadout.renderHeavyLoad(event.getGuiGraphics(), event.getWindow().getGuiScaledWidth(), event.getWindow().getGuiScaledHeight());
+        WeightReadout.renderOnHud(event.getGuiGraphics(), event.getWindow().getGuiScaledWidth(), event.getWindow().getGuiScaledHeight());
     }
 
     /** Vanilla's inventory screen becomes Inventory's while the locks apply (not in creative with creativeVanilla on). */
@@ -117,7 +117,7 @@ public final class InventoryForgeClient {
         event.setNewScreen(new RealisticInventoryScreen(player));
     }
 
-    /** Other containers' screens show the pockets as a 3 by 3 grid (creative mode's screen keeps vanilla's layout). */
+    /** Other containers' screens show the pockets as a 2 by 2 grid (creative mode's screen keeps vanilla's layout). */
     private static void onScreenInit(ScreenEvent.Init.Post event) {
         if (event.getScreen() instanceof AbstractContainerScreen<?> screen && !(screen instanceof CreativeModeInventoryScreen)) {
             ContainerPocketsLayout.applyTo(screen.getMenu(), Minecraft.getInstance().player);
