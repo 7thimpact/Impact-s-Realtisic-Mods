@@ -248,6 +248,15 @@ Plan: `docs/plans/playtest-3.md`.
 - Split between several AI sessions from here (Dec 2026): see `docs/HANDOFF.md` for branches, file ownership and the open work by area. Every family setup already passes on the base branch.
 - [ ] Finish: every family setup passes, screenshots, Inventory, Food, Vitality and Crafting at 3.0.a, Lib at 2.1.a, release jars
 
+## Mods.md overhaul, 4.0.a (Dec 2026)
+
+The user's Mods.md replaces the earlier design where they differ (features it doesn't mention stay). Lib, Inventory and Food in this round.
+
+- [x] Lib 2.2.a: displayed as "Impact's Realism"; burden motions for encumbrance (strain, heavy strain, buckle)
+- [x] Inventory 4.0.a: 2x2 pockets; four encumbrance states with Mods.md's effects, the deathly load and folding under pressure; the new bags (old packs convert); wood, copper and iron wheelbarrows and the Wagon on saddled mobs; Keyed Chests, Keys, Locks and the Iron Punch Cutter; Mods.md's achievements; Tool Belt (its weight, the `inventory-with-toolbelt` setup)
+- [ ] Food 4.0.a: dangerously raw foods, the cooking tree, Cooking Slabs, Mods.md's achievements
+- [ ] Finish: every family setup passes, release jars
+
 ## Later (noted by the user, Nov 2026)
 
 - **More temperature gear.** Cooling and warming gear for each climate, beyond the Straw Hat and the armor linings: hats, cloaks, scarves, light desert clothing, insulated coats and boots, ideally worn in Curios slots too.
