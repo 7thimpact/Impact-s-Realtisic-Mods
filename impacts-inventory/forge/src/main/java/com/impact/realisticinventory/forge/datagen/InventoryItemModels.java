@@ -6,10 +6,14 @@ import com.impact.realisticinventory.lock.KeyedChestKind;
 import com.impact.realisticinventory.lock.Locks;
 import com.impact.realisticinventory.pack.PackKind;
 import com.impact.realisticinventory.pack.RetiredPack;
+import com.impact.realisticinventory.wheelwright.WheelKind;
+import com.impact.realisticinventory.wheelwright.Wheelwright;
 import net.minecraft.data.PackOutput;
 import net.minecraftforge.client.model.generators.ItemModelProvider;
 import net.minecraftforge.client.model.generators.ModelFile;
 import net.minecraftforge.common.data.ExistingFileHelper;
+
+import java.util.Arrays;
 
 /** Item models: each bag (and each retired pack) is a flat item with a dyed leather layer and an undyed layer for buckles and the frame; carts and the old Harness are flat items. */
 final class InventoryItemModels extends ItemModelProvider {
@@ -37,6 +41,8 @@ final class InventoryItemModels extends ItemModelProvider {
             blockItem(kind.path);
         }
         blockItem("iron_punch_cutter");
+        blockItem(Wheelwright.BENCH_PATH);
+        Arrays.stream(WheelKind.values()).map(Wheelwright::wheel).forEach(this::basicItem);
     }
 
     // The block models come from the block state provider, which may run after this one, so they're named unchecked.

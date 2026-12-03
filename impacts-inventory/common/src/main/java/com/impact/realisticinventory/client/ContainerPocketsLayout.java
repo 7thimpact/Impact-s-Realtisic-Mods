@@ -8,6 +8,7 @@ import com.impact.realisticinventory.inventory.InventoryLocks;
 import com.impact.realisticinventory.mixin.SlotPositionAccessor;
 import com.impact.realisticinventory.lock.PunchCutterMenu;
 import com.impact.realisticinventory.pack.PackMenu;
+import com.impact.realisticinventory.wheelwright.WheelwrightMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -52,7 +53,8 @@ public final class ContainerPocketsLayout {
 
     /** Lays the player's slots out in the menu, once per menu. Nothing for Inventory's own screens or while the locks are off. */
     public static Optional<ContainerPocketsLayout> applyTo(AbstractContainerMenu menu, Player player) {
-        boolean hasOwnLayout = menu.getClass() == InventoryMenu.class || menu instanceof PackMenu || menu instanceof PunchCutterMenu;
+        boolean hasOwnLayout = menu.getClass() == InventoryMenu.class || menu instanceof PackMenu || menu instanceof PunchCutterMenu
+                || menu instanceof WheelwrightMenu;
         if (hasOwnLayout || player == null || !InventoryLocks.isActiveFor(player)) {
             return Optional.empty();
         }

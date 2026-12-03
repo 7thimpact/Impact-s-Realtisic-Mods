@@ -5,6 +5,10 @@
     {
       "type": "impactsfood:feature_enabled",
       "feature": "cooking_slabs"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "impactscrafting"
     }
   ],
   "cookingtime": 300,

@@ -6,12 +6,13 @@ This file is for each AI session that picks up a piece of this project. Read it 
 ## Where things stand
 
 - Base branch: `claude/minecraft-mods-dev-tz2j7p`, at commit `c52db75` or later. Everything below is on it.
-- **Versions:** Inventory and Food are 4.0.a (the user's Mods.md overhaul, Dec 2026); Lib is 2.2.a; Vitality is
-  3.1.b; Crafting is 3.0.a (the third playtest's add-on pivot, `docs/plans/playtest-3.md`).
+- **Versions:** Inventory is 4.1.a (the Wagon's block deck, Carry On, the Wheelwright's Bench) and Food 4.0.b (harder
+  Cooking Slab recipes) after the user's Mods.md overhaul (4.0.a, Dec 2026); Lib is 2.2.a; Vitality is 3.1.b; Crafting
+  is 3.0.a (the third playtest's add-on pivot, `docs/plans/playtest-3.md`).
 - **Checks:**
   - The full build passes (`./gradlew build`).
   - Every mod's GameTests pass.
-  - All 13 family setups pass (`./gradlew runFamilyTestSetups`), log checks included.
+  - All 15 family setups pass (`./gradlew runFamilyTestSetups`), log checks included.
 - **Released (Dec 2026):** the multiplayer check (`tools/multiplayer-check.sh test-setups/all-four`) passes, and the
   current jars (Lib 2.2.a, Inventory 4.0.a, Food 4.0.a, Vitality 3.1.b, Crafting 3.0.a) are in `releases/1.20.1-forge/`
   with `impacts-mods-1.20.1-4.0.a.zip`. A mod that changes again gets a new version and new jars there.
@@ -99,11 +100,11 @@ release.
 - **Mods.md overhaul (4.0.a, Dec 2026)** is done on branch `claude`; see the SPEC's last "Implementation changes" entry.
   Tool Belt is checked (its swap uses the main hand; the belt's tools weigh something) and has the setup
   `inventory-with-toolbelt`, which needs `libs/ToolBelt-1.20.1-1.20.03.jar`.
-- **The Wagon's 4×2 block deck.** The user chose "own inventory first, block deck later". It needs blocks drawn on
-  the cart, plus their collision. Start only when the user asks.
-- **Cart and keyed chest recipes with Crafting.** Carts, Keyed Chests and the Iron Punch Cutter use vanilla
-  materials with or without Crafting. Versions made from Crafting's parts (its Iron Wheel, Wooden Panels) would match
-  the bags.
+- **4.1.a (Dec 2026)** is done on branch `claude`: the Wagon's 4×2 block deck (blocks weigh with their contents),
+  optional Carry On support (setup `inventory-with-carryon`, from Modrinth's Maven), and the Wheelwright's Bench, where
+  wheels and carts are built. Keyed chests and the punch cutter have harder recipes, with versions from Crafting's
+  parts. See the SPEC's last "Implementation changes" entry.
+- **Release jars** for Inventory 4.1.a and Food 4.0.b aren't in `releases/1.20.1-forge/` yet.
 
 ### Vitality (`impacts-vitality/`)
 - **Thin Air Create.** The user said Thin Air Create shouldn't need its own support if base Thin Air works. Check it
@@ -123,7 +124,8 @@ release.
 
 ### Food (`impacts-food/`)
 - **Mods.md overhaul (4.0.a, Dec 2026)** is done on branch `claude`; see the SPEC's last "Implementation changes" entry.
-  Food still requires Crafting (the user kept it, Dec 2026). No open items.
+  Food still requires Crafting (the user kept it, Dec 2026). 4.0.b makes the Cooking Slab recipes harder (a chisel
+  for the stone ones, riveted plates for the iron one). No open items.
 
 ### Release (one session, after every branch is merged)
 1. Run `./gradlew build` and `./gradlew runFamilyTestSetups --continue` on the merged base branch.

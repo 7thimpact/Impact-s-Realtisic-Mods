@@ -72,6 +72,9 @@ public final class InventoryTranslations {
     public static final String PUNCH_CUTTER_TITLE = "container.impactsinventory.iron_punch_cutter";
     public static final String CUT_KEY_BUTTON = "button.impactsinventory.cut_key";
     public static final String CUT_LOCK_BUTTON = "button.impactsinventory.cut_lock";
+    public static final String WHEELWRIGHT_TITLE = "container.impactsinventory.wheelwrights_bench";
+    public static final String JEI_WHEELWRIGHT = "jei.impactsinventory.wheelwright";
+    public static final String JEI_WHEELWRIGHT_INFO = "jei.impactsinventory.info.wheelwrights_bench";
 
     public static final Map<String, String> ENGLISH = englishText();
 
@@ -122,6 +125,13 @@ public final class InventoryTranslations {
         english.put(PUNCH_CUTTER_TITLE, "Iron Punch Cutter");
         english.put(CUT_KEY_BUTTON, "Key");
         english.put(CUT_LOCK_BUTTON, "Lock");
+        english.put("block." + InventoryMod.MOD_ID + ".wheelwrights_bench", "Wheelwright's Bench");
+        english.put(WHEELWRIGHT_TITLE, "Wheelwright's Bench");
+        english.put("item." + InventoryMod.MOD_ID + ".wooden_wheel", "Wooden Cart Wheel");
+        english.put("item." + InventoryMod.MOD_ID + ".copper_rimmed_wheel", "Copper-Rimmed Cart Wheel");
+        english.put("item." + InventoryMod.MOD_ID + ".iron_rimmed_wheel", "Iron-Rimmed Cart Wheel");
+        english.put(JEI_WHEELWRIGHT, "Wheelwright's Bench");
+        english.put(JEI_WHEELWRIGHT_INFO, "Cart wheels, wheelbarrows and the Wagon are built here, on a 3x3 grid like a crafting table's.");
         english.put(packName(PackKind.SLING_BAG), "Leather Sling Bag");
         english.put(packName(PackKind.LEATHER_BACKPACK), "Leather Backpack");
         english.put(packName(PackKind.WOOL_BACKPACK), "Wool Backpack");

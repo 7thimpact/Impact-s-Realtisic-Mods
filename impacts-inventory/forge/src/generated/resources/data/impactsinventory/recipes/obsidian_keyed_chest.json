@@ -10,9 +10,9 @@
     }
   },
   "pattern": [
-    " O ",
+    "OOO",
     "OKO",
-    " O "
+    "OOO"
   ],
   "result": {
     "item": "impactsinventory:obsidian_keyed_chest"

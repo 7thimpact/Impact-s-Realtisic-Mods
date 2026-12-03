@@ -1,0 +1,28 @@
+{
+  "type": "impactsinventory:wheelwright",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "impactscrafting"
+    }
+  ],
+  "key": {
+    "F": {
+      "item": "impactscrafting:fence_post"
+    },
+    "S": {
+      "item": "impactscrafting:trimmed_stick"
+    },
+    "T": {
+      "item": "impactscrafting:trimmed_planks"
+    }
+  },
+  "pattern": [
+    "TST",
+    "SFS",
+    "TST"
+  ],
+  "result": {
+    "item": "impactsinventory:wooden_wheel"
+  }
+}

@@ -16,27 +16,34 @@ import com.impact.realisticinventory.pack.InventoryItems;
 import com.impact.realisticinventory.pack.PackItem;
 import com.impact.realisticinventory.pack.PackKind;
 import com.impact.realisticinventory.pack.PackRecipes;
+import com.impact.realisticinventory.wheelwright.WheelKind;
+import com.impact.realisticinventory.wheelwright.Wheelwright;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
-import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.data.recipes.SmithingTransformRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.crafting.conditions.ICondition;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Inventory's bag recipes: one set without Crafting installed (leather or wool, string, chests, iron) and one with it
- * (Crafting's parts, sewn with its Bone Needle). Every bag recipe also needs {@code packs.enabled}. Each bag past the
- * Sling Bag is an upgrade that keeps the smaller bag's contents, except the Enderpack, which holds nothing. Crafting's items are named by ID, since Crafting
- * isn't loaded while Inventory generates its data.
+ * Inventory's recipes, most in two sets: one without Crafting installed (vanilla materials) and one with it (Crafting's
+ * parts). Bags are sewn (with Crafting's Bone Needle), need {@code packs.enabled}, and each one past the Sling Bag is an
+ * upgrade that keeps the smaller bag's contents, except the Enderpack, which holds nothing. Wheels and carts are built
+ * at the Wheelwright's Bench. Crafting's items are named by ID, since Crafting isn't loaded while Inventory generates its
+ * data.
  */
 final class InventoryRecipes extends RecipeProvider {
     private static final String CRAFTING_MOD_ID = "impactscrafting";
@@ -49,6 +56,18 @@ final class InventoryRecipes extends RecipeProvider {
     private static final JsonElement WOODEN_FRAME = ForeignRecipeBuilder.item("impactscrafting:wooden_frame");
     private static final JsonElement IRON_RIVETS = ForeignRecipeBuilder.item("impactscrafting:iron_rivets");
     private static final JsonElement WOOL = ForeignRecipeBuilder.tag("minecraft:wool");
+    private static final String PUNCH_CUTTER_PATH = "iron_punch_cutter";
+    private static final JsonElement PLANKS = ForeignRecipeBuilder.tag("minecraft:planks");
+    private static final JsonElement LOGS = ForeignRecipeBuilder.tag("minecraft:logs");
+    private static final JsonElement AXES = ForeignRecipeBuilder.tag("minecraft:axes");
+    private static final JsonElement IRON_PLATES = ForeignRecipeBuilder.tag("impactscrafting:iron_plates");
+    private static final JsonElement IRON_RODS = ForeignRecipeBuilder.tag("impactscrafting:iron_rods");
+    private static final JsonElement IRON_HINGE = ForeignRecipeBuilder.item("impactscrafting:iron_hinge");
+    private static final JsonElement IRON_CHISEL = ForeignRecipeBuilder.item("impactscrafting:iron_chisel");
+    private static final JsonElement WOODEN_PANEL = ForeignRecipeBuilder.item("impactscrafting:wooden_panel");
+    private static final JsonElement TRIMMED_PLANKS = ForeignRecipeBuilder.item("impactscrafting:trimmed_planks");
+    private static final JsonElement TRIMMED_STICK = ForeignRecipeBuilder.item("impactscrafting:trimmed_stick");
+    private static final JsonElement FENCE_POST = ForeignRecipeBuilder.item("impactscrafting:fence_post");
 
     InventoryRecipes(PackOutput output) {
         super(output);
@@ -62,43 +81,113 @@ final class InventoryRecipes extends RecipeProvider {
         buildLockRecipes(output);
     }
 
-    // The same with or without Crafting: an iron latch on a chest, then netherite or obsidian over it, and the cutter's iron press on smooth stone.
+    // An iron latch and hinges on a chest (Crafting's plates, rivets and hinge when it's installed), then netherite smithed
+    // over it or obsidian all around it, and the cutter: a piston's press over smooth stone.
     private void buildLockRecipes(Consumer<FinishedRecipe> output) {
         Block woodenChest = Locks.keyedChest(KeyedChestKind.WOODEN);
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, woodenChest)
-                .requires(Items.CHEST).requires(Items.IRON_INGOT)
-                .unlockedBy("has_chest", has(Items.CHEST)).save(output);
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, Locks.keyedChest(KeyedChestKind.NETHERITE))
-                .requires(woodenChest).requires(Items.NETHERITE_INGOT)
-                .unlockedBy("has_netherite_ingot", has(Items.NETHERITE_INGOT)).save(output);
+        ConditionalRecipes.pair(output, CRAFTING_MOD_ID,
+                Shape.of("NIN", "ICI", "NIN").key('N', vanilla(Items.IRON_NUGGET)).key('I', vanilla(Items.IRON_INGOT)).key('C', vanilla(Items.CHEST))
+                        .build(RecipeSerializer.SHAPED_RECIPE, woodenChest, KeyedChestKind.WOODEN.path),
+                Shape.of("VHV", "PCP", "VPV").key('V', IRON_RIVETS).key('H', IRON_HINGE).key('P', IRON_PLATES).key('C', vanilla(Items.CHEST))
+                        .build(RecipeSerializer.SHAPED_RECIPE, woodenChest, KeyedChestKind.WOODEN.path));
+        SmithingTransformRecipeBuilder.smithing(Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE), Ingredient.of(woodenChest),
+                        Ingredient.of(Items.NETHERITE_INGOT), RecipeCategory.DECORATIONS, Locks.keyedChestItem(KeyedChestKind.NETHERITE))
+                .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
+                .save(output, recipeId(KeyedChestKind.NETHERITE.path));
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, Locks.keyedChest(KeyedChestKind.OBSIDIAN))
-                .pattern(" O ").pattern("OKO").pattern(" O ")
+                .pattern("OOO").pattern("OKO").pattern("OOO")
                 .define('O', Items.OBSIDIAN).define('K', woodenChest)
                 .unlockedBy("has_obsidian", has(Items.OBSIDIAN)).save(output);
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, Locks.punchCutter())
-                .pattern(" I ").pattern("III").pattern("SSS")
-                .define('I', Items.IRON_INGOT).define('S', Items.SMOOTH_STONE)
-                .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT)).save(output);
+        ConditionalRecipes.pair(output, CRAFTING_MOD_ID,
+                Shape.of("IPI", "NIN", "SSS").key('I', vanilla(Items.IRON_INGOT)).key('P', vanilla(Items.PISTON)).key('N', vanilla(Items.IRON_NUGGET))
+                        .key('S', vanilla(Items.SMOOTH_STONE))
+                        .build(RecipeSerializer.SHAPED_RECIPE, Locks.punchCutter(), PUNCH_CUTTER_PATH),
+                Shape.of("RXR", "PCP", "SSS").key('R', IRON_RODS).key('X', vanilla(Items.PISTON)).key('P', IRON_PLATES).key('C', IRON_CHISEL)
+                        .key('S', vanilla(Items.SMOOTH_STONE))
+                        .build(RecipeSerializer.SHAPED_RECIPE, Locks.punchCutter(), PUNCH_CUTTER_PATH));
     }
 
-    // The same with or without Crafting: wood, copper or iron trays on a wheel, and a chest on a wheeled bed.
+    // The bench is hewn with an axe that stays in the grid. Wheels, wheelbarrows and the Wagon are built on the bench:
+    // wooden wheels first, rimmed in copper or iron for the better carts, and four iron-rimmed wheels under the Wagon.
     private void buildCartRecipes(Consumer<FinishedRecipe> output) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.item(CartKind.WOODEN_WHEELBARROW))
-                .pattern("P P").pattern("PPP").pattern("SLS")
-                .define('P', ItemTags.PLANKS).define('S', Items.STICK).define('L', ItemTags.LOGS)
-                .unlockedBy("has_planks", has(ItemTags.PLANKS)).save(output);
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.item(CartKind.COPPER_WHEELBARROW))
-                .pattern("C C").pattern("CCC").pattern("SLS")
-                .define('C', Items.COPPER_INGOT).define('S', Items.STICK).define('L', ItemTags.LOGS)
-                .unlockedBy("has_copper_ingot", has(Items.COPPER_INGOT)).save(output);
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.item(CartKind.METAL_WHEELBARROW))
-                .pattern("I I").pattern("III").pattern("SLS")
-                .define('I', Items.IRON_INGOT).define('S', Items.STICK).define('L', ItemTags.LOGS)
-                .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT)).save(output);
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.item(CartKind.WAGON))
-                .pattern("PCP").pattern("PPP").pattern("L L")
-                .define('P', ItemTags.PLANKS).define('C', Items.CHEST).define('L', ItemTags.LOGS)
-                .unlockedBy("has_chest", has(Items.CHEST)).save(output);
+        String benchId = ResourceIds.itemId(Wheelwright.benchItem()).toString();
+        FinishedRecipe benchAlone = ForeignRecipeBuilder.of(ToolCrafting.serializer())
+                .ingredient(vanilla(Items.CRAFTING_TABLE))
+                .ingredient(LOGS, 2)
+                .ingredient(PLANKS, 2)
+                .ingredient(vanilla(Items.IRON_INGOT), 2)
+                .tool(AXES)
+                .result(benchId, 1)
+                .build(recipeId(Wheelwright.BENCH_PATH));
+        FinishedRecipe benchWithCrafting = ForeignRecipeBuilder.of(ToolCrafting.serializer())
+                .ingredient(vanilla(Items.CRAFTING_TABLE))
+                .ingredient(FENCE_POST, 2)
+                .ingredient(WOODEN_PANEL, 2)
+                .ingredient(IRON_RODS)
+                .ingredient(IRON_RIVETS)
+                .tool(AXES)
+                .result(benchId, 1)
+                .build(recipeId(Wheelwright.BENCH_PATH));
+        ConditionalRecipes.pair(output, CRAFTING_MOD_ID, benchAlone, benchWithCrafting);
+        JsonElement woodenWheel = vanilla(Wheelwright.wheel(WheelKind.WOODEN));
+        JsonElement copperWheel = vanilla(Wheelwright.wheel(WheelKind.COPPER_RIMMED));
+        JsonElement ironWheel = vanilla(Wheelwright.wheel(WheelKind.IRON_RIMMED));
+        JsonElement sticks = vanilla(Items.STICK);
+        pairAtBench(output, Wheelwright.wheel(WheelKind.WOODEN), WheelKind.WOODEN.path,
+                Shape.of("PSP", "SLS", "PSP").key('P', PLANKS).key('S', sticks).key('L', LOGS),
+                Shape.of("TST", "SFS", "TST").key('T', TRIMMED_PLANKS).key('S', TRIMMED_STICK).key('F', FENCE_POST));
+        output.accept(Shape.of(" C ", "CWC", " C ").key('C', vanilla(Items.COPPER_INGOT)).key('W', woodenWheel)
+                .build(Wheelwright.serializer(), Wheelwright.wheel(WheelKind.COPPER_RIMMED), WheelKind.COPPER_RIMMED.path));
+        pairAtBench(output, Wheelwright.wheel(WheelKind.IRON_RIMMED), WheelKind.IRON_RIMMED.path,
+                Shape.of("NIN", "IWI", "NIN").key('N', vanilla(Items.IRON_NUGGET)).key('I', vanilla(Items.IRON_INGOT)).key('W', woodenWheel),
+                Shape.of("VRV", "RWR", "VRV").key('V', IRON_RIVETS).key('R', IRON_RODS).key('W', woodenWheel));
+        pairAtBench(output, Carts.item(CartKind.WOODEN_WHEELBARROW), CartKind.WOODEN_WHEELBARROW.path,
+                Shape.of("P P", "PPP", "SWS").key('P', PLANKS).key('S', sticks).key('W', woodenWheel),
+                Shape.of("P P", "PPP", "SWS").key('P', WOODEN_PANEL).key('S', TRIMMED_STICK).key('W', woodenWheel));
+        output.accept(Shape.of("C C", "CCC", "SWS").key('C', vanilla(Items.COPPER_INGOT)).key('S', sticks).key('W', copperWheel)
+                .build(Wheelwright.serializer(), Carts.item(CartKind.COPPER_WHEELBARROW), CartKind.COPPER_WHEELBARROW.path));
+        pairAtBench(output, Carts.item(CartKind.METAL_WHEELBARROW), CartKind.METAL_WHEELBARROW.path,
+                Shape.of("I I", "III", "SWS").key('I', vanilla(Items.IRON_INGOT)).key('S', sticks).key('W', ironWheel),
+                Shape.of("P P", "PVP", "RWR").key('P', IRON_PLATES).key('V', IRON_RIVETS).key('R', IRON_RODS).key('W', ironWheel));
+        pairAtBench(output, Carts.item(CartKind.WAGON), CartKind.WAGON.path,
+                Shape.of("WCW", "PIP", "WLW").key('W', ironWheel).key('C', vanilla(Items.CHEST)).key('P', PLANKS).key('I', vanilla(Items.IRON_INGOT))
+                        .key('L', LOGS),
+                Shape.of("WCW", "FRF", "WPW").key('W', ironWheel).key('C', vanilla(Items.CHEST)).key('F', WOODEN_FRAME).key('R', IRON_RODS)
+                        .key('P', WOODEN_PANEL));
+    }
+
+    // A bench recipe without Crafting under its own ID, and one of Crafting's parts under <id>_with_impactscrafting.
+    private static void pairAtBench(Consumer<FinishedRecipe> output, ItemLike result, String path, Shape shapeAlone, Shape shapeWithCrafting) {
+        ConditionalRecipes.pair(output, CRAFTING_MOD_ID, shapeAlone.build(Wheelwright.serializer(), result, path),
+                shapeWithCrafting.build(Wheelwright.serializer(), result, path));
+    }
+
+    // An ingredient of an item loaded here (vanilla's or Inventory's own).
+    private static JsonElement vanilla(ItemLike item) {
+        return ForeignRecipeBuilder.ingredient(Ingredient.of(item));
+    }
+
+    private static ResourceLocation recipeId(String path) {
+        return ResourceIds.of(InventoryMod.MOD_ID, path);
+    }
+
+    /** A shaped pattern and its keys, written as a recipe of any shaped type (vanilla's, or the Wheelwright's Bench's). */
+    private record Shape(List<String> pattern, Map<Character, JsonElement> keys) {
+        static Shape of(String... rows) {
+            return new Shape(List.of(rows), new LinkedHashMap<>());
+        }
+
+        Shape key(char symbol, JsonElement ingredient) {
+            keys.put(symbol, ingredient);
+            return this;
+        }
+
+        FinishedRecipe build(RecipeSerializer<?> serializer, ItemLike result, String path) {
+            ForeignRecipeBuilder builder = ForeignRecipeBuilder.of(serializer);
+            pattern.forEach(builder::pattern);
+            keys.forEach(builder::key);
+            return builder.result(ResourceIds.itemId(result.asItem()).toString(), 1).build(recipeId(path));
+        }
     }
 
     private void buildRecipesAlone(Consumer<FinishedRecipe> output) {

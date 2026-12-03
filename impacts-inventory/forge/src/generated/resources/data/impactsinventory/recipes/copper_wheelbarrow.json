@@ -1,24 +1,22 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
+  "type": "impactsinventory:wheelwright",
   "key": {
     "C": {
       "item": "minecraft:copper_ingot"
     },
-    "L": {
-      "tag": "minecraft:logs"
-    },
     "S": {
       "item": "minecraft:stick"
+    },
+    "W": {
+      "item": "impactsinventory:copper_rimmed_wheel"
     }
   },
   "pattern": [
     "C C",
     "CCC",
-    "SLS"
+    "SWS"
   ],
   "result": {
     "item": "impactsinventory:copper_wheelbarrow"
-  },
-  "show_notification": true
+  }
 }

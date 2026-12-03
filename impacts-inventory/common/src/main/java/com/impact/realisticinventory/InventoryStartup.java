@@ -20,6 +20,7 @@ import com.impact.realisticinventory.pack.InventoryItems;
 import com.impact.realisticinventory.pack.PackMenus;
 import com.impact.realisticinventory.pack.PackRecipes;
 import com.impact.realisticinventory.pack.PlacedPacks;
+import com.impact.realisticinventory.wheelwright.Wheelwright;
 
 /** Inventory's startup steps that don't depend on the mod loader. */
 public final class InventoryStartup {
@@ -45,6 +46,7 @@ public final class InventoryStartup {
         PackMenus.register();
         PlacedPacks.register();
         Locks.register();
+        Wheelwright.register();
         PackRecipes.register();
         InventoryNetwork.create();
         BackSlot.registerBackSlotProvider(InventoryMod.MOD_ID, new InventoryBackSlotProvider());

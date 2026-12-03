@@ -6,6 +6,7 @@ import com.impact.lib.registry.ModRegistrar;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.cart.Carts;
 import com.impact.realisticinventory.lock.Locks;
+import com.impact.realisticinventory.wheelwright.Wheelwright;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -62,6 +63,7 @@ public final class InventoryItems {
         List<Item> items = new ArrayList<>(packs());
         items.addAll(Carts.items());
         items.addAll(Locks.items());
+        items.addAll(Wheelwright.items());
         return items;
     }
 

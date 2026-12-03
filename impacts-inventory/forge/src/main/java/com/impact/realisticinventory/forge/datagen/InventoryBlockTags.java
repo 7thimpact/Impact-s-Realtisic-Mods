@@ -5,6 +5,7 @@ import com.impact.realisticinventory.lock.KeyedChestKind;
 import com.impact.realisticinventory.lock.Locks;
 import com.impact.realisticinventory.pack.InventoryTags;
 import com.impact.realisticinventory.pack.PlacedPacks;
+import com.impact.realisticinventory.wheelwright.Wheelwright;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
@@ -26,7 +27,7 @@ final class InventoryBlockTags extends BlockTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider lookup) {
         tag(BlockTags.GUARDED_BY_PIGLINS).add(PlacedPacks.block(), Locks.keyedChest(KeyedChestKind.WOODEN));
-        tag(BlockTags.MINEABLE_WITH_AXE).add(Locks.keyedChest(KeyedChestKind.WOODEN));
+        tag(BlockTags.MINEABLE_WITH_AXE).add(Locks.keyedChest(KeyedChestKind.WOODEN), Wheelwright.bench());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(Locks.keyedChest(KeyedChestKind.NETHERITE), Locks.keyedChest(KeyedChestKind.OBSIDIAN), Locks.punchCutter());
         tag(BlockTags.NEEDS_DIAMOND_TOOL).add(Locks.keyedChest(KeyedChestKind.NETHERITE), Locks.keyedChest(KeyedChestKind.OBSIDIAN));
         tag(InventoryTags.WAGON_DECK_REFUSES).add(Blocks.BUDDING_AMETHYST, Blocks.SPAWNER);

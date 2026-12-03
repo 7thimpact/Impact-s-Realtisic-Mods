@@ -257,6 +257,12 @@ The user's Mods.md replaces the earlier design where they differ (features it do
 - [x] Food 4.0.a: dangerously raw foods, the cooking tree, Cooking Slabs, Mods.md's achievements
 - [x] Finish: every family setup passes, the multiplayer check, release jars in `releases/1.20.1-forge/` (Lib 2.2.a, Inventory and Food 4.0.a, Vitality 3.1.b, Crafting 3.0.a)
 
+## Wagon deck and Wheelwright's Bench (Dec 2026)
+
+- [x] Inventory 4.1.a: the Wagon's 4×2 block deck (blocks weigh with what's stored in them; nested containers count); Carry On support (carried blocks weigh and ride the deck; the `inventory-with-carryon` setup); the Wheelwright's Bench with wheels, where carts are built; harder Keyed Chest and Iron Punch Cutter recipes
+- [x] Food 4.0.b: harder Cooking Slab recipes
+- [ ] Release jars for Inventory 4.1.a and Food 4.0.b
+
 ## Later (noted by the user, Nov 2026)
 
 - **More temperature gear.** Cooling and warming gear for each climate, beyond the Straw Hat and the armor linings: hats, cloaks, scarves, light desert clothing, insulated coats and boots, ideally worn in Curios slots too.

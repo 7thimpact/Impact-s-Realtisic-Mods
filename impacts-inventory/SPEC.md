@@ -322,3 +322,31 @@ Changes made during implementation, following the handoff rule "follow the API a
   - **Tool Belt** (gigaherz, CurseForge only): its swap uses the main hand, which is Inventory's main hand slot, so it works unchanged. The belt and its tools now count toward the carried weight. The family setup `inventory-with-toolbelt` loads `libs/ToolBelt-1.20.1-1.20.03.jar` (git-ignored) through `setup_extra_mods=local:...`.
   - **Checked by** `InventoryEncumbranceGameTests` (states, deathly load and folding, container weights), `InventoryPackGameTests`, `InventoryPackTierGameTests`, `InventoryRetiredPackGameTests`, `InventoryCartGameTests`, `InventoryKeyedChestGameTests`, `InventoryMigrationGameTests` and the cutter screen in a client.
 
+
+- **Wagon deck, Carry On and the Wheelwright's Bench (4.1.a, Dec 2026):**
+  - **Block deck:** the Wagon carries 8 blocks on a 4x2 deck (`cart.WagonDeck`, saved as `Deck`, with `Spot`, `State` and `BlockEntity` on each block), drawn at half size on its bed. Right-clicking the Wagon with a block item, or while carrying a block with Carry On, puts the block on the spot you aim at, or the first free one. A plain attack takes off the aimed (or last) block. With Carry On and empty hands you carry it off; otherwise it comes off as its item, with what was stored in it under vanilla's `BlockEntityTag`, so placing it restores the contents.
+    - Only solid, single-piece blocks with an item ride: no beds, doors or other two-part blocks, nothing unbreakable, and nothing in `#impactsinventory:wagon_deck_refuses` (budding amethyst, spawners). A double chest's half rides as a single chest, and nothing rides waterlogged.
+    - `carts.deckEnabled` (SERVER, on) turns loading off. Blocks already on a deck stay and still weigh their share.
+    - Breaking the Wagon drops its deck blocks as items, contents included.
+  - **Weight:** a deck block weighs its item plus everything stored in it, through `PackWeights.weightOf`. A cart's load now counts nested containers too: a shulker box, a bundle, or a chest item holding items.
+  - **Carry On (optional, Tschipp's, Modrinth `carry-on` 2.1.2.7):**
+    - Inventory compiles against it (`mod_compiles_with_modrinth`), and `mods.toml` lists it as optional (`[2.1,)`).
+    - Its code is in `forge/compat/carryon`, behind `carry.CarriedBlockBackend` in `common`.
+    - A carried block weighs on its carrier like a block item with its contents.
+    - Carts are in `#carryon:entity_blacklist`, so they can't be picked up.
+    - A locked Keyed Chest can't be broken, or lifted with Carry On (which posts a break event first), by anyone without its Key (`InventoryForgeEvents.onBreakBlock`).
+    - The family setup `inventory-with-carryon` loads it from Modrinth's Maven.
+  - **Wheelwright's Bench** (`wheelwright` package; block and item `wheelwrights_bench`):
+    - A 3x3 grid with its own recipe type, `impactsinventory:wheelwright`: a shaped recipe that crafting tables never see and the recipe book leaves out. JEI has its own page for it, with a recipe transfer.
+    - The bench's own result slot takes each ingredient's remainder from the bench's recipe. Vanilla's result slot would look up crafting-table recipes for remainders, and these aren't crafting-table recipes.
+    - Its screen uses Inventory's pockets-and-hands layout, like the punch cutter's.
+    - It's crafted with an axe that stays in the grid (Lib's tool crafting): a crafting table, logs, planks and iron, or with Crafting installed, fence posts, wooden panels, an iron rod and rivets.
+  - **Wheels:** `wooden_wheel`, `copper_rimmed_wheel` and `iron_rimmed_wheel`. The rimmed ones are named apart from Crafting's `iron_wheel`, a minecart part.
+  - **Cart recipes move to the bench.** Each wheelbarrow rolls on its tier's wheel, and the Wagon stands on four iron-rimmed wheels with an iron axle. Each recipe has a version from vanilla materials and one from Crafting's parts (`_with_impactscrafting`). The copper wheel and wheelbarrow are the same either way.
+  - **Harder lock recipes:**
+    - Keyed Chest: a chest with 4 iron ingots and 4 nuggets, or with Crafting, plates, rivets and an iron hinge.
+    - Netherite Keyed Chest: smithed (netherite upgrade template, ingot).
+    - Obsidian Keyed Chest: 8 obsidian around the chest.
+    - Iron Punch Cutter: a piston press with iron over smooth stone, or with Crafting, iron rods, plates and an iron chisel.
+  - Recipes written through Lib's `ForeignRecipeBuilder` have no recipe-book unlock advancement. The bench's recipes aren't in the recipe book anyway, and JEI shows them all.
+  - **Checked by** `InventoryWagonDeckGameTests` (what rides, contents' weight, contents kept when placed, a full deck, the broken wagon's drops, locked chests, Carry On when it's loaded) and `InventoryWheelwrightGameTests` (bench-only recipes on wheels, using up ingredients, giving back the grid).

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "minecraft:block/spruce_planks",
+    "front": "impactsinventory:block/wheelwrights_bench_front",
+    "side": "impactsinventory:block/wheelwrights_bench_side",
+    "top": "impactsinventory:block/wheelwrights_bench_top"
+  }
+}
