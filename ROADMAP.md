@@ -246,7 +246,22 @@ Plan: `docs/plans/playtest-3.md`.
 - [x] P2 Crafting: SRF's tongs hold hot items (#3)
 - [x] Changes #1, #2, #3, #6, #7, #8, #9, #10, #11 (wagons with their own inventory; the block deck later) and bugs B2, B3, B4, B5, B6
 - Split between several AI sessions from here (Dec 2026): see `docs/HANDOFF.md` for branches, file ownership and the open work by area. Every family setup already passes on the base branch.
-- [ ] Finish: every family setup passes, screenshots, Inventory, Food, Vitality and Crafting at 3.0.a, Lib at 2.1.a, release jars
+- [x] Finish: replaced by the 4.0.a release below (every family setup passes, release jars); screenshots stay with the release session
+
+## Mods.md overhaul, 4.0.a (Dec 2026)
+
+The user's Mods.md replaces the earlier design where they differ (features it doesn't mention stay). Lib, Inventory and Food in this round.
+
+- [x] Lib 2.2.a: displayed as "Impact's Realism"; burden motions for encumbrance (strain, heavy strain, buckle)
+- [x] Inventory 4.0.a: 2x2 pockets; four encumbrance states with Mods.md's effects, the deathly load and folding under pressure; the new bags (old packs convert); wood, copper and iron wheelbarrows and the Wagon on saddled mobs; Keyed Chests, Keys, Locks and the Iron Punch Cutter; Mods.md's achievements; Tool Belt (its weight, the `inventory-with-toolbelt` setup)
+- [x] Food 4.0.a: dangerously raw foods, the cooking tree, Cooking Slabs, Mods.md's achievements
+- [x] Finish: every family setup passes, the multiplayer check, release jars in `releases/1.20.1-forge/` (Lib 2.2.a, Inventory and Food 4.0.a, Vitality 3.1.b, Crafting 3.0.a)
+
+## Wagon deck and Wheelwright's Bench (Dec 2026)
+
+- [x] Inventory 4.1.a: the Wagon's 4×2 block deck (blocks weigh with what's stored in them; nested containers count); Carry On required (carried blocks weigh and are how blocks get on and off the deck); the Wheelwright's Bench with wheels, where carts are built; harder Keyed Chest and Iron Punch Cutter recipes
+- [x] Food 4.0.b: harder Cooking Slab recipes
+- [ ] Release jars for Inventory 4.1.a and Food 4.0.b
 
 ## Later (noted by the user, Nov 2026)
 

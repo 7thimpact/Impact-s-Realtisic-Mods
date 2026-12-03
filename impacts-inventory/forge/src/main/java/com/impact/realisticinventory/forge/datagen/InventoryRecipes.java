@@ -10,10 +10,14 @@ import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.cart.CartKind;
 import com.impact.realisticinventory.cart.Carts;
 import com.impact.realisticinventory.forge.condition.PacksEnabledCondition;
+import com.impact.realisticinventory.lock.KeyedChestKind;
+import com.impact.realisticinventory.lock.Locks;
 import com.impact.realisticinventory.pack.InventoryItems;
 import com.impact.realisticinventory.pack.PackItem;
 import com.impact.realisticinventory.pack.PackKind;
 import com.impact.realisticinventory.pack.PackRecipes;
+import com.impact.realisticinventory.wheelwright.WheelKind;
+import com.impact.realisticinventory.wheelwright.Wheelwright;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -25,16 +29,21 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.crafting.conditions.ICondition;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Inventory's pack recipes: one set without Crafting installed (leather, string, chests, iron, phantom membranes,
- * diamonds) and one with it (Crafting's parts, sewn with its Bone Needle), plus the Netherite Pack's smithing upgrade,
- * the same either way. Every pack recipe also needs {@code packs.enabled}. Each pack past the Satchel is an upgrade that
- * keeps the smaller pack's contents and color, except the Ender Pack, which holds nothing. Crafting's items are named by ID, since Crafting
- * isn't loaded while Inventory generates its data.
+ * Inventory's recipes, most in two sets: one without Crafting installed (vanilla materials) and one with it (Crafting's
+ * parts). Bags are sewn (with Crafting's Bone Needle), need {@code packs.enabled}, and each one past the Sling Bag is an
+ * upgrade that keeps the smaller bag's contents, except the Enderpack, which holds nothing. Wheels and carts are built
+ * at the Wheelwright's Bench. Crafting's items are named by ID, since Crafting isn't loaded while Inventory generates its
+ * data.
  */
 final class InventoryRecipes extends RecipeProvider {
     private static final String CRAFTING_MOD_ID = "impactscrafting";
@@ -46,7 +55,19 @@ final class InventoryRecipes extends RecipeProvider {
     private static final JsonElement CHEST_TOP = ForeignRecipeBuilder.item("impactscrafting:chest_top");
     private static final JsonElement WOODEN_FRAME = ForeignRecipeBuilder.item("impactscrafting:wooden_frame");
     private static final JsonElement IRON_RIVETS = ForeignRecipeBuilder.item("impactscrafting:iron_rivets");
+    private static final JsonElement WOOL = ForeignRecipeBuilder.tag("minecraft:wool");
+    private static final String PUNCH_CUTTER_PATH = "iron_punch_cutter";
+    private static final JsonElement PLANKS = ForeignRecipeBuilder.tag("minecraft:planks");
+    private static final JsonElement LOGS = ForeignRecipeBuilder.tag("minecraft:logs");
+    private static final JsonElement AXES = ForeignRecipeBuilder.tag("minecraft:axes");
+    private static final JsonElement IRON_PLATES = ForeignRecipeBuilder.tag("impactscrafting:iron_plates");
     private static final JsonElement IRON_RODS = ForeignRecipeBuilder.tag("impactscrafting:iron_rods");
+    private static final JsonElement IRON_HINGE = ForeignRecipeBuilder.item("impactscrafting:iron_hinge");
+    private static final JsonElement IRON_CHISEL = ForeignRecipeBuilder.item("impactscrafting:iron_chisel");
+    private static final JsonElement WOODEN_PANEL = ForeignRecipeBuilder.item("impactscrafting:wooden_panel");
+    private static final JsonElement TRIMMED_PLANKS = ForeignRecipeBuilder.item("impactscrafting:trimmed_planks");
+    private static final JsonElement TRIMMED_STICK = ForeignRecipeBuilder.item("impactscrafting:trimmed_stick");
+    private static final JsonElement FENCE_POST = ForeignRecipeBuilder.item("impactscrafting:fence_post");
 
     InventoryRecipes(PackOutput output) {
         super(output);
@@ -57,75 +78,145 @@ final class InventoryRecipes extends RecipeProvider {
         buildRecipesAlone(output);
         buildRecipesWithCrafting(output);
         buildCartRecipes(output);
+        buildLockRecipes(output);
     }
 
-    // The same with or without Crafting: wood or iron trays on a wheel, a chest on a wheeled bed, and a leather Harness.
+    // An iron latch and hinges on a chest (Crafting's plates, rivets and hinge when it's installed), then netherite smithed
+    // over it or obsidian all around it, and the cutter: a piston's press over smooth stone.
+    private void buildLockRecipes(Consumer<FinishedRecipe> output) {
+        Block woodenChest = Locks.keyedChest(KeyedChestKind.WOODEN);
+        ConditionalRecipes.pair(output, CRAFTING_MOD_ID,
+                Shape.of("NIN", "ICI", "NIN").key('N', vanilla(Items.IRON_NUGGET)).key('I', vanilla(Items.IRON_INGOT)).key('C', vanilla(Items.CHEST))
+                        .build(RecipeSerializer.SHAPED_RECIPE, woodenChest, KeyedChestKind.WOODEN.path),
+                Shape.of("VHV", "PCP", "VPV").key('V', IRON_RIVETS).key('H', IRON_HINGE).key('P', IRON_PLATES).key('C', vanilla(Items.CHEST))
+                        .build(RecipeSerializer.SHAPED_RECIPE, woodenChest, KeyedChestKind.WOODEN.path));
+        SmithingTransformRecipeBuilder.smithing(Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE), Ingredient.of(woodenChest),
+                        Ingredient.of(Items.NETHERITE_INGOT), RecipeCategory.DECORATIONS, Locks.keyedChestItem(KeyedChestKind.NETHERITE))
+                .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
+                .save(output, recipeId(KeyedChestKind.NETHERITE.path));
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, Locks.keyedChest(KeyedChestKind.OBSIDIAN))
+                .pattern("OOO").pattern("OKO").pattern("OOO")
+                .define('O', Items.OBSIDIAN).define('K', woodenChest)
+                .unlockedBy("has_obsidian", has(Items.OBSIDIAN)).save(output);
+        ConditionalRecipes.pair(output, CRAFTING_MOD_ID,
+                Shape.of("IPI", "NIN", "SSS").key('I', vanilla(Items.IRON_INGOT)).key('P', vanilla(Items.PISTON)).key('N', vanilla(Items.IRON_NUGGET))
+                        .key('S', vanilla(Items.SMOOTH_STONE))
+                        .build(RecipeSerializer.SHAPED_RECIPE, Locks.punchCutter(), PUNCH_CUTTER_PATH),
+                Shape.of("RXR", "PCP", "SSS").key('R', IRON_RODS).key('X', vanilla(Items.PISTON)).key('P', IRON_PLATES).key('C', IRON_CHISEL)
+                        .key('S', vanilla(Items.SMOOTH_STONE))
+                        .build(RecipeSerializer.SHAPED_RECIPE, Locks.punchCutter(), PUNCH_CUTTER_PATH));
+    }
+
+    // The bench is hewn with an axe that stays in the grid. Wheels, wheelbarrows and the Wagon are built on the bench:
+    // wooden wheels first, rimmed in copper or iron for the better carts, and four iron-rimmed wheels under the Wagon.
     private void buildCartRecipes(Consumer<FinishedRecipe> output) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.item(CartKind.WOODEN_WHEELBARROW))
-                .pattern("P P").pattern("PPP").pattern("SLS")
-                .define('P', ItemTags.PLANKS).define('S', Items.STICK).define('L', ItemTags.LOGS)
-                .unlockedBy("has_planks", has(ItemTags.PLANKS)).save(output);
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.item(CartKind.METAL_WHEELBARROW))
-                .pattern("I I").pattern("III").pattern("SLS")
-                .define('I', Items.IRON_INGOT).define('S', Items.STICK).define('L', ItemTags.LOGS)
-                .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT)).save(output);
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.item(CartKind.WAGON))
-                .pattern("PCP").pattern("PPP").pattern("L L")
-                .define('P', ItemTags.PLANKS).define('C', Items.CHEST).define('L', ItemTags.LOGS)
-                .unlockedBy("has_chest", has(Items.CHEST)).save(output);
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.harness())
-                .pattern("L L").pattern("LIL").pattern(" D ")
-                .define('L', Items.LEATHER).define('I', Items.IRON_INGOT).define('D', Items.LEAD)
-                .unlockedBy("has_leather", has(Items.LEATHER)).save(output);
+        String benchId = ResourceIds.itemId(Wheelwright.benchItem()).toString();
+        FinishedRecipe benchAlone = ForeignRecipeBuilder.of(ToolCrafting.serializer())
+                .ingredient(vanilla(Items.CRAFTING_TABLE))
+                .ingredient(LOGS, 2)
+                .ingredient(PLANKS, 2)
+                .ingredient(vanilla(Items.IRON_INGOT), 2)
+                .tool(AXES)
+                .result(benchId, 1)
+                .build(recipeId(Wheelwright.BENCH_PATH));
+        FinishedRecipe benchWithCrafting = ForeignRecipeBuilder.of(ToolCrafting.serializer())
+                .ingredient(vanilla(Items.CRAFTING_TABLE))
+                .ingredient(FENCE_POST, 2)
+                .ingredient(WOODEN_PANEL, 2)
+                .ingredient(IRON_RODS)
+                .ingredient(IRON_RIVETS)
+                .tool(AXES)
+                .result(benchId, 1)
+                .build(recipeId(Wheelwright.BENCH_PATH));
+        ConditionalRecipes.pair(output, CRAFTING_MOD_ID, benchAlone, benchWithCrafting);
+        JsonElement woodenWheel = vanilla(Wheelwright.wheel(WheelKind.WOODEN));
+        JsonElement copperWheel = vanilla(Wheelwright.wheel(WheelKind.COPPER_RIMMED));
+        JsonElement ironWheel = vanilla(Wheelwright.wheel(WheelKind.IRON_RIMMED));
+        JsonElement sticks = vanilla(Items.STICK);
+        pairAtBench(output, Wheelwright.wheel(WheelKind.WOODEN), WheelKind.WOODEN.path,
+                Shape.of("PSP", "SLS", "PSP").key('P', PLANKS).key('S', sticks).key('L', LOGS),
+                Shape.of("TST", "SFS", "TST").key('T', TRIMMED_PLANKS).key('S', TRIMMED_STICK).key('F', FENCE_POST));
+        output.accept(Shape.of(" C ", "CWC", " C ").key('C', vanilla(Items.COPPER_INGOT)).key('W', woodenWheel)
+                .build(Wheelwright.serializer(), Wheelwright.wheel(WheelKind.COPPER_RIMMED), WheelKind.COPPER_RIMMED.path));
+        pairAtBench(output, Wheelwright.wheel(WheelKind.IRON_RIMMED), WheelKind.IRON_RIMMED.path,
+                Shape.of("NIN", "IWI", "NIN").key('N', vanilla(Items.IRON_NUGGET)).key('I', vanilla(Items.IRON_INGOT)).key('W', woodenWheel),
+                Shape.of("VRV", "RWR", "VRV").key('V', IRON_RIVETS).key('R', IRON_RODS).key('W', woodenWheel));
+        pairAtBench(output, Carts.item(CartKind.WOODEN_WHEELBARROW), CartKind.WOODEN_WHEELBARROW.path,
+                Shape.of("P P", "PPP", "SWS").key('P', PLANKS).key('S', sticks).key('W', woodenWheel),
+                Shape.of("P P", "PPP", "SWS").key('P', WOODEN_PANEL).key('S', TRIMMED_STICK).key('W', woodenWheel));
+        output.accept(Shape.of("C C", "CCC", "SWS").key('C', vanilla(Items.COPPER_INGOT)).key('S', sticks).key('W', copperWheel)
+                .build(Wheelwright.serializer(), Carts.item(CartKind.COPPER_WHEELBARROW), CartKind.COPPER_WHEELBARROW.path));
+        pairAtBench(output, Carts.item(CartKind.METAL_WHEELBARROW), CartKind.METAL_WHEELBARROW.path,
+                Shape.of("I I", "III", "SWS").key('I', vanilla(Items.IRON_INGOT)).key('S', sticks).key('W', ironWheel),
+                Shape.of("P P", "PVP", "RWR").key('P', IRON_PLATES).key('V', IRON_RIVETS).key('R', IRON_RODS).key('W', ironWheel));
+        pairAtBench(output, Carts.item(CartKind.WAGON), CartKind.WAGON.path,
+                Shape.of("WCW", "PIP", "WLW").key('W', ironWheel).key('C', vanilla(Items.CHEST)).key('P', PLANKS).key('I', vanilla(Items.IRON_INGOT))
+                        .key('L', LOGS),
+                Shape.of("WCW", "FRF", "WPW").key('W', ironWheel).key('C', vanilla(Items.CHEST)).key('F', WOODEN_FRAME).key('R', IRON_RODS)
+                        .key('P', WOODEN_PANEL));
+    }
+
+    // A bench recipe without Crafting under its own ID, and one of Crafting's parts under <id>_with_impactscrafting.
+    private static void pairAtBench(Consumer<FinishedRecipe> output, ItemLike result, String path, Shape shapeAlone, Shape shapeWithCrafting) {
+        ConditionalRecipes.pair(output, CRAFTING_MOD_ID, shapeAlone.build(Wheelwright.serializer(), result, path),
+                shapeWithCrafting.build(Wheelwright.serializer(), result, path));
+    }
+
+    // An ingredient of an item loaded here (vanilla's or Inventory's own).
+    private static JsonElement vanilla(ItemLike item) {
+        return ForeignRecipeBuilder.ingredient(Ingredient.of(item));
+    }
+
+    private static ResourceLocation recipeId(String path) {
+        return ResourceIds.of(InventoryMod.MOD_ID, path);
+    }
+
+    /** A shaped pattern and its keys, written as a recipe of any shaped type (vanilla's, or the Wheelwright's Bench's). */
+    private record Shape(List<String> pattern, Map<Character, JsonElement> keys) {
+        static Shape of(String... rows) {
+            return new Shape(List.of(rows), new LinkedHashMap<>());
+        }
+
+        Shape key(char symbol, JsonElement ingredient) {
+            keys.put(symbol, ingredient);
+            return this;
+        }
+
+        FinishedRecipe build(RecipeSerializer<?> serializer, ItemLike result, String path) {
+            ForeignRecipeBuilder builder = ForeignRecipeBuilder.of(serializer);
+            pattern.forEach(builder::pattern);
+            keys.forEach(builder::key);
+            return builder.result(ResourceIds.itemId(result.asItem()).toString(), 1).build(recipeId(path));
+        }
     }
 
     private void buildRecipesAlone(Consumer<FinishedRecipe> output) {
         ICondition[] aloneConditions = {PacksEnabledCondition.INSTANCE, ConditionalRecipes.modNotLoaded(CRAFTING_MOD_ID)};
         Consumer<FinishedRecipe> conditionalOutput = recipe -> output.accept(ConditionalRecipes.withConditions(recipe, aloneConditions));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, InventoryItems.satchel())
+        Consumer<FinishedRecipe> upgradeOutput = recipe -> conditionalOutput.accept(new PackUpgradeType(recipe));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, pack(PackKind.SLING_BAG))
                 .pattern("S S")
                 .pattern("LLL")
                 .define('S', Items.STRING)
                 .define('L', Items.LEATHER)
                 .unlockedBy("has_leather", has(Items.LEATHER))
                 .save(conditionalOutput);
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, InventoryItems.backpack())
+        backpackAlone(PackKind.LEATHER_BACKPACK, Ingredient.of(Items.LEATHER), upgradeOutput);
+        backpackAlone(PackKind.WOOL_BACKPACK, Ingredient.of(ItemTags.WOOL), upgradeOutput);
+        duffleBagAlone(PackKind.LEATHER_DUFFLE_BAG, PackKind.LEATHER_BACKPACK, Ingredient.of(Items.LEATHER), upgradeOutput);
+        duffleBagAlone(PackKind.WOOL_DUFFLE_BAG, PackKind.WOOL_BACKPACK, Ingredient.of(ItemTags.WOOL), upgradeOutput);
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, pack(PackKind.LARGE_BACKPACK))
                 .pattern("LCL")
-                .pattern("LPL")
+                .pattern("IPI")
+                .pattern("LLL")
                 .define('L', Items.LEATHER)
                 .define('C', Items.CHEST)
-                .define('P', InventoryItems.satchel())
-                .unlockedBy("has_satchel", has(InventoryItems.satchel()))
-                .save(recipe -> conditionalOutput.accept(new PackUpgradeType(recipe)));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, InventoryItems.framePack())
-                .pattern("I I")
-                .pattern("SPS")
-                .pattern("I I")
                 .define('I', Items.IRON_INGOT)
-                .define('S', Items.STICK)
-                .define('P', InventoryItems.backpack())
-                .unlockedBy("has_backpack", has(InventoryItems.backpack()))
-                .save(recipe -> conditionalOutput.accept(new PackUpgradeType(recipe)));
-        // Phantom membranes lighten the frame: as roomy, no slowdown.
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, pack(PackKind.EXPLORERS_PACK))
-                .pattern("M M")
-                .pattern("LFL")
-                .define('M', Items.PHANTOM_MEMBRANE)
-                .define('L', Items.LEATHER)
-                .define('F', InventoryItems.framePack())
-                .unlockedBy("has_frame_pack", has(InventoryItems.framePack()))
-                .save(recipe -> conditionalOutput.accept(new PackUpgradeType(recipe)));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, pack(PackKind.EXPEDITION_PACK))
-                .pattern("DGD")
-                .pattern("LPL")
-                .define('D', Items.DIAMOND)
-                .define('G', Items.GOLD_INGOT)
-                .define('L', Items.LEATHER)
-                .define('P', pack(PackKind.EXPLORERS_PACK))
-                .unlockedBy("has_explorers_pack", has(pack(PackKind.EXPLORERS_PACK)))
-                .save(recipe -> conditionalOutput.accept(new PackUpgradeType(recipe)));
-        // Not an upgrade: the Ender Pack holds nothing, so no pack (and none of its contents) goes into it.
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, pack(PackKind.ENDER_PACK))
+                .define('P', eitherDuffleBag())
+                .unlockedBy("has_leather_duffle_bag", has(pack(PackKind.LEATHER_DUFFLE_BAG)))
+                .save(upgradeOutput);
+        // Not an upgrade: the Enderpack holds nothing, so no bag (and none of its contents) goes into it.
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, pack(PackKind.ENDERPACK))
                 .pattern("SLS")
                 .pattern("LEL")
                 .define('S', Items.SHULKER_SHELL)
@@ -133,82 +224,100 @@ final class InventoryRecipes extends RecipeProvider {
                 .define('E', Items.ENDER_CHEST)
                 .unlockedBy("has_shulker_shell", has(Items.SHULKER_SHELL))
                 .save(conditionalOutput);
-        netheriteUpgrade(output);
     }
 
-    // The same with or without Crafting: a smithing table upgrade, as for netherite gear. Smithing keeps the pack's NBT.
-    private void netheriteUpgrade(Consumer<FinishedRecipe> output) {
-        SmithingTransformRecipeBuilder.smithing(Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE), Ingredient.of(pack(PackKind.EXPEDITION_PACK)),
-                        Ingredient.of(Items.NETHERITE_INGOT), RecipeCategory.TOOLS, pack(PackKind.NETHERITE_PACK))
-                .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
-                .save(recipe -> output.accept(ConditionalRecipes.withConditions(recipe, PacksEnabledCondition.INSTANCE)),
-                        ResourceIds.of(InventoryMod.MOD_ID, "netherite_pack_smithing"));
+    // A backpack is a sling bag with a chest's room sewn in.
+    private void backpackAlone(PackKind backpack, Ingredient material, Consumer<FinishedRecipe> upgradeOutput) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, pack(backpack))
+                .pattern("MCM")
+                .pattern("MPM")
+                .define('M', material)
+                .define('C', Items.CHEST)
+                .define('P', pack(PackKind.SLING_BAG))
+                .unlockedBy("has_sling_bag", has(pack(PackKind.SLING_BAG)))
+                .save(upgradeOutput);
+    }
+
+    private void duffleBagAlone(PackKind duffleBag, PackKind backpack, Ingredient material, Consumer<FinishedRecipe> upgradeOutput) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, pack(duffleBag))
+                .pattern("S S")
+                .pattern("MPM")
+                .pattern("MMM")
+                .define('S', Items.STRING)
+                .define('M', material)
+                .define('P', pack(backpack))
+                .unlockedBy("has_" + backpack.itemPath(), has(pack(backpack)))
+                .save(upgradeOutput);
+    }
+
+    private static Ingredient eitherDuffleBag() {
+        return Ingredient.of(pack(PackKind.LEATHER_DUFFLE_BAG), pack(PackKind.WOOL_DUFFLE_BAG));
     }
 
     private static PackItem pack(PackKind kind) {
         return InventoryItems.pack(kind);
     }
 
-    // The Frame Pack's Iron Rods and Iron Rivets are stone-tier parts, so Crafting asks for the Makeshift Stone Table on its own.
+    // Iron Rivets are stone-tier parts, so Crafting asks for the Makeshift Stone Table on its own.
     private void buildRecipesWithCrafting(Consumer<FinishedRecipe> output) {
         ICondition[] craftingConditions = {PacksEnabledCondition.INSTANCE, ConditionalRecipes.modLoaded(CRAFTING_MOD_ID)};
         Consumer<FinishedRecipe> conditionalOutput = recipe -> output.accept(ConditionalRecipes.withConditions(recipe, craftingConditions));
-        JsonElement satchel = ForeignRecipeBuilder.ingredient(Ingredient.of(InventoryItems.satchel()));
-        JsonElement backpack = ForeignRecipeBuilder.ingredient(Ingredient.of(InventoryItems.backpack()));
-        // The satchel's second Twine is its strap; without it the recipe would be Crafting's leather boots.
+        JsonElement slingBag = ForeignRecipeBuilder.ingredient(Ingredient.of(pack(PackKind.SLING_BAG)));
+        // The sling bag's second Twine is its strap; without it the recipe would be Crafting's leather boots.
         ForeignRecipeBuilder.of(ToolCrafting.serializer())
                 .ingredient(LEATHER_PANEL, 2)
                 .ingredient(TWINE, 2)
                 .tool(BONE_NEEDLE)
-                .result(ResourceIds.itemId(InventoryItems.satchel()).toString(), 1)
-                .save(conditionalOutput, craftingRecipeId("satchel"));
+                .result(ResourceIds.itemId(pack(PackKind.SLING_BAG)).toString(), 1)
+                .save(conditionalOutput, craftingRecipeId("sling_bag"));
+        backpackWithCrafting(PackKind.LEATHER_BACKPACK, LEATHER_PANEL, slingBag, conditionalOutput);
+        backpackWithCrafting(PackKind.WOOL_BACKPACK, WOOL, slingBag, conditionalOutput);
+        duffleBagWithCrafting(PackKind.LEATHER_DUFFLE_BAG, PackKind.LEATHER_BACKPACK, LEATHER_PANEL, conditionalOutput);
+        duffleBagWithCrafting(PackKind.WOOL_DUFFLE_BAG, PackKind.WOOL_BACKPACK, WOOL, conditionalOutput);
+        JsonElement duffleBag = ForeignRecipeBuilder.ingredient(eitherDuffleBag());
         ForeignRecipeBuilder.of(ToolCrafting.serializer())
-                .ingredient(satchel)
-                .ingredient(LEATHER_PANEL, 2)
-                .ingredient(CHEST_TOP)
-                .ingredient(TWINE)
-                .tool(BONE_NEEDLE)
-                .result(ResourceIds.itemId(InventoryItems.backpack()).toString(), 1)
-                .field(COPY_NBT_FROM_FIELD, satchel)
-                .save(conditionalOutput, craftingRecipeId("backpack"));
-        ForeignRecipeBuilder.of(ToolCrafting.serializer())
-                .ingredient(backpack)
+                .ingredient(duffleBag)
                 .ingredient(WOODEN_FRAME)
-                .ingredient(IRON_RODS, 2)
+                .ingredient(CHEST_TOP)
                 .ingredient(IRON_RIVETS)
-                .result(ResourceIds.itemId(InventoryItems.framePack()).toString(), 1)
-                .field(COPY_NBT_FROM_FIELD, backpack)
-                .save(conditionalOutput, craftingRecipeId("frame_pack"));
-        JsonElement framePack = ForeignRecipeBuilder.ingredient(Ingredient.of(InventoryItems.framePack()));
-        ForeignRecipeBuilder.of(ToolCrafting.serializer())
-                .ingredient(framePack)
-                .ingredient(ForeignRecipeBuilder.ingredient(Ingredient.of(Items.PHANTOM_MEMBRANE)), 2)
                 .ingredient(LEATHER_PANEL, 2)
                 .ingredient(TWINE)
                 .tool(BONE_NEEDLE)
-                .result(ResourceIds.itemId(pack(PackKind.EXPLORERS_PACK)).toString(), 1)
-                .field(COPY_NBT_FROM_FIELD, framePack)
-                .save(conditionalOutput, craftingRecipeId("explorers_pack"));
-        JsonElement explorersPack = ForeignRecipeBuilder.ingredient(Ingredient.of(pack(PackKind.EXPLORERS_PACK)));
-        // Diamonds and gold are advanced-tier materials, so Crafting asks for the Crafting Table.
-        ForeignRecipeBuilder.of(ToolCrafting.serializer())
-                .ingredient(explorersPack)
-                .ingredient(ForeignRecipeBuilder.ingredient(Ingredient.of(Items.DIAMOND)), 2)
-                .ingredient(ForeignRecipeBuilder.ingredient(Ingredient.of(Items.GOLD_INGOT)))
-                .ingredient(LEATHER_PANEL, 2)
-                .ingredient(TWINE)
-                .tool(BONE_NEEDLE)
-                .result(ResourceIds.itemId(pack(PackKind.EXPEDITION_PACK)).toString(), 1)
-                .field(COPY_NBT_FROM_FIELD, explorersPack)
-                .save(conditionalOutput, craftingRecipeId("expedition_pack"));
+                .result(ResourceIds.itemId(pack(PackKind.LARGE_BACKPACK)).toString(), 1)
+                .field(COPY_NBT_FROM_FIELD, duffleBag)
+                .save(conditionalOutput, craftingRecipeId("large_backpack"));
         ForeignRecipeBuilder.of(ToolCrafting.serializer())
                 .ingredient(ForeignRecipeBuilder.ingredient(Ingredient.of(Items.ENDER_CHEST)))
                 .ingredient(ForeignRecipeBuilder.ingredient(Ingredient.of(Items.SHULKER_SHELL)), 2)
                 .ingredient(LEATHER_PANEL, 2)
                 .ingredient(TWINE)
                 .tool(BONE_NEEDLE)
-                .result(ResourceIds.itemId(pack(PackKind.ENDER_PACK)).toString(), 1)
-                .save(conditionalOutput, craftingRecipeId("ender_pack"));
+                .result(ResourceIds.itemId(pack(PackKind.ENDERPACK)).toString(), 1)
+                .save(conditionalOutput, craftingRecipeId("enderpack"));
+    }
+
+    private void backpackWithCrafting(PackKind backpack, JsonElement material, JsonElement slingBag, Consumer<FinishedRecipe> conditionalOutput) {
+        ForeignRecipeBuilder.of(ToolCrafting.serializer())
+                .ingredient(slingBag)
+                .ingredient(material, 2)
+                .ingredient(CHEST_TOP)
+                .ingredient(TWINE)
+                .tool(BONE_NEEDLE)
+                .result(ResourceIds.itemId(pack(backpack)).toString(), 1)
+                .field(COPY_NBT_FROM_FIELD, slingBag)
+                .save(conditionalOutput, craftingRecipeId(backpack.itemPath()));
+    }
+
+    private void duffleBagWithCrafting(PackKind duffleBag, PackKind backpack, JsonElement material, Consumer<FinishedRecipe> conditionalOutput) {
+        JsonElement smallerBag = ForeignRecipeBuilder.ingredient(Ingredient.of(pack(backpack)));
+        ForeignRecipeBuilder.of(ToolCrafting.serializer())
+                .ingredient(smallerBag)
+                .ingredient(material, 3)
+                .ingredient(TWINE, 2)
+                .tool(BONE_NEEDLE)
+                .result(ResourceIds.itemId(pack(duffleBag)).toString(), 1)
+                .field(COPY_NBT_FROM_FIELD, smallerBag)
+                .save(conditionalOutput, craftingRecipeId(duffleBag.itemPath()));
     }
 
     // Named like ConditionalRecipes.pair's recipes: satchel_with_impactscrafting.

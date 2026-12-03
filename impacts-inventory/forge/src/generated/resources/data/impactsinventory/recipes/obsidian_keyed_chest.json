@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "K": {
+      "item": "impactsinventory:keyed_chest"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    }
+  },
+  "pattern": [
+    "OOO",
+    "OKO",
+    "OOO"
+  ],
+  "result": {
+    "item": "impactsinventory:obsidian_keyed_chest"
+  },
+  "show_notification": true
+}

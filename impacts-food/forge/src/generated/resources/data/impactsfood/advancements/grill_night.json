@@ -1,0 +1,36 @@
+{
+  "parent": "impactsfood:toast_of_the_town",
+  "criteria": {
+    "has_seared_food": {
+      "conditions": {
+        "items": [
+          {
+            "tag": "impactsfood:seared_foods"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsfood.grill_night.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "impactsfood:stone_cooking_slab"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsfood.grill_night.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_seared_food"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

@@ -2,7 +2,7 @@ package com.impact.realisticinventory.client;
 
 import com.impact.lib.ResourceIds;
 import com.impact.realisticinventory.InventoryMod;
-import com.impact.realisticinventory.pack.PackKind;
+import com.impact.realisticinventory.pack.PackLook;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -27,8 +27,8 @@ public final class WornPackModels {
     }
 
     /** Where a placed pack's model rests: its lowest point (y grows downward in model space), in pixels. */
-    public static float placedBottomPixels(PackKind kind) {
-        return switch (kind) {
+    public static float placedBottomPixels(PackLook look) {
+        return switch (look) {
             case SATCHEL -> 11.5F;
             case BACKPACK, ENDER_PACK -> 10.5F;
             case FRAME_PACK -> 13.0F;
@@ -38,20 +38,20 @@ public final class WornPackModels {
     }
 
     /** The middle of a placed pack's depth (z, away from the wearer's back), in pixels, so it sits centered in its block. */
-    public static float placedDepthCenterPixels(PackKind kind) {
-        return switch (kind) {
+    public static float placedDepthCenterPixels(PackLook look) {
+        return switch (look) {
             case SATCHEL -> 3.0F;
             case BACKPACK, FRAME_PACK, EXPLORERS_PACK, ENDER_PACK -> 4.5F;
             case EXPEDITION_PACK, NETHERITE_PACK -> 5.0F;
         };
     }
 
-    public static ModelLayerLocation layerFor(PackKind kind) {
-        return new ModelLayerLocation(ResourceIds.of(InventoryMod.MOD_ID, kind.itemPath()), LAYER_NAME);
+    public static ModelLayerLocation layerFor(PackLook look) {
+        return new ModelLayerLocation(ResourceIds.of(InventoryMod.MOD_ID, look.textureName()), LAYER_NAME);
     }
 
-    public static LayerDefinition definitionFor(PackKind kind) {
-        return switch (kind) {
+    public static LayerDefinition definitionFor(PackLook look) {
+        return switch (look) {
             case SATCHEL -> satchel();
             case BACKPACK -> backpack();
             case FRAME_PACK -> framePack();

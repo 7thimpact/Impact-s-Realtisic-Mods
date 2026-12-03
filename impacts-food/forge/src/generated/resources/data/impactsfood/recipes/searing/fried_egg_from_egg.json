@@ -1,0 +1,20 @@
+{
+  "type": "impactsfood:searing",
+  "category": "food",
+  "conditions": [
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "cooking_slabs"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "impactscrafting"
+    }
+  ],
+  "cookingtime": 300,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "minecraft:egg"
+  },
+  "result": "impactsfood:fried_egg"
+}

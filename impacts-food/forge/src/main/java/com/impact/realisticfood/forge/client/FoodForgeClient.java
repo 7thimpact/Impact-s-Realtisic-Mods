@@ -2,11 +2,14 @@ package com.impact.realisticfood.forge.client;
 
 import com.impact.realisticfood.bucket.CampfireBuckets;
 import com.impact.realisticfood.client.BoilingEffects;
+import com.impact.realisticfood.client.CookingSlabRenderer;
 import com.impact.realisticfood.client.FloatingPotItems;
 import com.impact.realisticfood.client.FoodTooltips;
 import com.impact.realisticfood.client.StyledOverlaySource;
+import com.impact.realisticfood.slab.CookingSlabs;
 import com.impact.realisticfood.stoneboiling.StoneBoilingPots;
 import net.minecraft.client.renderer.BiomeColors;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -28,9 +31,14 @@ public final class FoodForgeClient {
     public static void register(IEventBus modEventBus) {
         StyledOverlaySource.registerType();
         modEventBus.addListener(FoodForgeClient::onRegisterBlockColors);
+        modEventBus.addListener(FoodForgeClient::onRegisterRenderers);
         MinecraftForge.EVENT_BUS.addListener(FoodForgeClient::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(FoodForgeClient::onItemTooltip);
         MinecraftForge.EVENT_BUS.addListener(FoodForgeClient::onRenderLevelStage);
+    }
+
+    private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(CookingSlabs.blockEntityType(), CookingSlabRenderer::new);
     }
 
     private static void onItemTooltip(ItemTooltipEvent event) {

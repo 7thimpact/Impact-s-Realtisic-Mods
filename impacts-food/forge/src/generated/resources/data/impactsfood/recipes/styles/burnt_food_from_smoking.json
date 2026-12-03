@@ -18,9 +18,6 @@
       "tag": "impactsfood:dried_foods"
     },
     {
-      "tag": "impactsfood:toasted_foods"
-    },
-    {
       "item": "impactsfood:fried_egg"
     },
     {
@@ -30,7 +27,10 @@
       "item": "impactsfood:flatbread"
     },
     {
-      "item": "minecraft:dried_kelp"
+      "item": "impactsfood:toasted_dried_kelp"
+    },
+    {
+      "item": "impactsfood:baked_dried_kelp"
     }
   ],
   "result": "impactsfood:burnt_food"

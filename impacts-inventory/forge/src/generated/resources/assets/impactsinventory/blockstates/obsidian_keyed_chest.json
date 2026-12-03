@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "impactsinventory:block/obsidian_keyed_chest",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "impactsinventory:block/obsidian_keyed_chest"
+    },
+    "facing=south": {
+      "model": "impactsinventory:block/obsidian_keyed_chest",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "impactsinventory:block/obsidian_keyed_chest",
+      "y": 270
+    }
+  }
+}

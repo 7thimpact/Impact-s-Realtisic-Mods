@@ -1,13 +1,18 @@
 package com.impact.realisticinventory.forge;
 
 import com.impact.realisticinventory.advancement.AchievementChecks;
+import com.impact.realisticinventory.advancement.EncumbranceAchievements;
+import com.impact.realisticinventory.encumbrance.DeathlyLoad;
 import com.impact.realisticinventory.hotbar.HandRefill;
 import com.impact.realisticinventory.hotbar.HandSwitch;
 import com.impact.realisticinventory.inventory.InventoryLocks;
 import com.impact.realisticinventory.inventory.LockedSlotOverflow;
+import com.impact.realisticinventory.lock.KeyedChestBlock;
 import com.impact.realisticinventory.pack.PackEffects;
 import com.impact.realisticinventory.pack.PlacedPacks;
+import com.impact.realisticinventory.pack.RetiredPacks;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -15,12 +20,15 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingSwapItemsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.player.PlayerSleepInBedEvent;
+import net.minecraftforge.event.level.BlockEvent;
 
 /** Connects Inventory's game logic to Forge's game events. */
 final class InventoryForgeEvents {
@@ -37,6 +45,16 @@ final class InventoryForgeEvents {
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onJump);
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onFall);
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onLoggedOut);
+        MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onLivingDamage);
+        MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onSleepInBed);
+        MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onBreakBlock);
+    }
+
+    /** A locked Keyed Chest can't be broken, or taken by mods that ask first (Carry On), without its key. */
+    private static void onBreakBlock(BlockEvent.BreakEvent event) {
+        if (KeyedChestBlock.isGuardedFrom(event.getPlayer(), event.getLevel(), event.getPos())) {
+            event.setCanceled(true);
+        }
     }
 
     /** Both sides: Heavy Loads and Pull Ups change how the player moves, so the client predicts it too. */
@@ -63,8 +81,25 @@ final class InventoryForgeEvents {
         }
     }
 
+    // Final fall damage, after armor and Pull Ups: for "Gravity knows your name".
+    private static void onLivingDamage(LivingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getSource().is(DamageTypeTags.IS_FALL)) {
+            EncumbranceAchievements.onFallDamage(player, event.getAmount());
+        }
+    }
+
+    private static void onSleepInBed(PlayerSleepInBedEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            EncumbranceAchievements.onTriedToSleep(player);
+        }
+    }
+
     private static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         PackEffects.forget(event.getEntity());
+        if (event.getEntity() instanceof ServerPlayer player) {
+            DeathlyLoad.forget(player);
+            EncumbranceAchievements.forget(player);
+        }
     }
 
     /** Vanilla's swap-hands key (F, or the scroll wheel) swaps the hands; Inventory counts the swap. */
@@ -96,6 +131,11 @@ final class InventoryForgeEvents {
         if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) {
             LockedSlotOverflow.tick(player);
             PackEffects.tick(player);
+            if (DeathlyLoad.tick(player)) {
+                EncumbranceAchievements.onHurtByLoad(player);
+            }
+            RetiredPacks.convertWorn(player);
+            EncumbranceAchievements.tick(player);
             HandRefill.tick(player);
             AchievementChecks.checkPockets(player);
         }
@@ -104,6 +144,7 @@ final class InventoryForgeEvents {
     private static void onItemTossed(ItemTossEvent event) {
         if (event.getPlayer() instanceof ServerPlayer player) {
             HandRefill.onItemTossed(player);
+            EncumbranceAchievements.onItemTossed(player, event.getEntity().getItem());
         }
     }
 }

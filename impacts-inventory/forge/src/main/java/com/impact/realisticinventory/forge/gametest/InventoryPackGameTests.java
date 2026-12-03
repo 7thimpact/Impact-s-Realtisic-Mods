@@ -8,9 +8,11 @@ import com.impact.lib.gametest.ConfigOverrides;
 import com.impact.lib.gametest.MockPlayers;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.config.InventoryServerConfig;
+import com.impact.realisticinventory.encumbrance.PackWeights;
 import com.impact.realisticinventory.inventory.InventoryLayout;
 import com.impact.realisticinventory.pack.InventoryItems;
 import com.impact.realisticinventory.pack.PackContents;
+import com.impact.realisticinventory.pack.PackKind;
 import com.impact.realisticinventory.pack.PackMenu;
 import com.impact.realisticinventory.pack.PackMenus;
 import com.impact.realisticinventory.pack.PackRules;
@@ -45,7 +47,8 @@ public final class InventoryPackGameTests {
     private static final int LEFT_MOUSE_BUTTON = 0;
     private static final int STONE_COUNT = 5;
     private static final int BLUE_DYE_COLOR = 0x3355CC;
-    private static final ResourceLocation BACKPACK_RECIPE = ResourceIds.of(InventoryMod.MOD_ID, "backpack");
+    private static final int WOOL_SLOTS_LESS = 2;
+    private static final ResourceLocation BACKPACK_RECIPE = ResourceIds.of(InventoryMod.MOD_ID, "leather_backpack");
 
     private InventoryPackGameTests() {
     }
@@ -64,12 +67,12 @@ public final class InventoryPackGameTests {
     public static void rightClickWearsThePackAndSwapsWithTheWornOne(GameTestHelper helper) {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
-            useInMainHand(player, new ItemStack(InventoryItems.satchel()));
-            helper.assertTrue(WornSlots.get(player, WornOn.BACK).is(InventoryItems.satchel()), "Right-click puts the satchel on");
-            helper.assertTrue(player.getMainHandItem().isEmpty(), "The hand is empty after putting the satchel on");
-            useInMainHand(player, new ItemStack(InventoryItems.backpack()));
-            helper.assertTrue(WornSlots.get(player, WornOn.BACK).is(InventoryItems.backpack()), "The backpack goes on");
-            helper.assertTrue(player.getMainHandItem().is(InventoryItems.satchel()), "The satchel comes back to the hand");
+            useInMainHand(player, new ItemStack(InventoryItems.slingBag()));
+            helper.assertTrue(WornSlots.get(player, WornOn.BACK).is(InventoryItems.slingBag()), "Right-click puts the sling bag on");
+            helper.assertTrue(player.getMainHandItem().isEmpty(), "The hand is empty after putting the sling bag on");
+            useInMainHand(player, new ItemStack(InventoryItems.leatherBackpack()));
+            helper.assertTrue(WornSlots.get(player, WornOn.BACK).is(InventoryItems.leatherBackpack()), "The backpack goes on");
+            helper.assertTrue(player.getMainHandItem().is(InventoryItems.slingBag()), "The sling bag comes back to the hand");
         } finally {
             MockPlayers.leaveWorld(player);
         }
@@ -80,14 +83,14 @@ public final class InventoryPackGameTests {
     public static void pickupsGoIntoTheWornPackWhenPocketsAreFull(GameTestHelper helper) {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
-            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.backpack()));
+            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.leatherBackpack()));
             fillHandsAndPocketsWithSwords(player.getInventory());
             ItemStack stone = new ItemStack(Items.STONE, STONE_COUNT);
             helper.assertTrue(player.getInventory().add(stone), "The stone is picked up");
             List<ItemStack> packed = PackContents.stacksIn(WornSlots.get(player, WornOn.BACK));
             helper.assertTrue(packed.size() == 1 && packed.get(0).is(Items.STONE) && packed.get(0).getCount() == STONE_COUNT,
                     "The stone lands in the worn backpack");
-            helper.assertFalse(player.getInventory().add(new ItemStack(InventoryItems.satchel())), "A pack can't be picked up into a pack");
+            helper.assertFalse(player.getInventory().add(new ItemStack(InventoryItems.slingBag())), "A pack can't be picked up into a pack");
         } finally {
             MockPlayers.leaveWorld(player);
         }
@@ -98,12 +101,12 @@ public final class InventoryPackGameTests {
     public static void giveItemToPlayerFillsTheWornPack(GameTestHelper helper) {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
-            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.satchel()));
+            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.slingBag()));
             fillHandsAndPocketsWithSwords(player.getInventory());
             ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(Items.APPLE, STONE_COUNT));
             List<ItemStack> packed = PackContents.stacksIn(WornSlots.get(player, WornOn.BACK));
             helper.assertTrue(packed.stream().anyMatch(stack -> stack.is(Items.APPLE) && stack.getCount() == STONE_COUNT),
-                    "Forge's giveItemToPlayer puts the apples in the worn satchel");
+                    "Forge's giveItemToPlayer puts the apples in the worn sling bag");
         } finally {
             MockPlayers.leaveWorld(player);
         }
@@ -125,7 +128,7 @@ public final class InventoryPackGameTests {
     public static void theOpenPackReadsAndWritesItsContents(GameTestHelper helper) {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
-            ItemStack backpack = new ItemStack(InventoryItems.backpack());
+            ItemStack backpack = new ItemStack(InventoryItems.leatherBackpack());
             PackContents.write(backpack, packSlotsWith(new ItemStack(Items.APPLE, STONE_COUNT)));
             WornSlots.set(player, WornOn.BACK, backpack);
             PackMenus.openWornPack(player, WornOn.BACK);
@@ -147,7 +150,7 @@ public final class InventoryPackGameTests {
     public static void pickupsWhileThePackIsOpenAreKept(GameTestHelper helper) {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
-            ItemStack backpack = new ItemStack(InventoryItems.backpack());
+            ItemStack backpack = new ItemStack(InventoryItems.leatherBackpack());
             WornSlots.set(player, WornOn.BACK, backpack);
             fillHandsAndPocketsWithSwords(player.getInventory());
             PackMenus.openWornPack(player, WornOn.BACK);
@@ -165,22 +168,36 @@ public final class InventoryPackGameTests {
     }
 
     @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void upgradingAPackKeepsItsContentsAndColor(GameTestHelper helper) {
+    public static void upgradingABagKeepsItsContents(GameTestHelper helper) {
         if (ImpactsLib.isLoaded(InventoryCraftingGameTests.CRAFTING_MOD_ID)) {
             helper.succeed();
             return;
         }
         Optional<? extends Recipe<?>> recipe = helper.getLevel().getRecipeManager().byKey(BACKPACK_RECIPE);
         helper.assertTrue(recipe.isPresent() && recipe.get() instanceof CraftingRecipe, "The backpack recipe loads without Crafting installed");
-        ItemStack satchel = blueSatchelOfApples();
+        ItemStack slingBag = slingBagOfApples();
         CraftingContainer grid = TestCraftingGrids.holding(List.of(new ItemStack(Items.LEATHER), new ItemStack(Items.CHEST), new ItemStack(Items.LEATHER),
-                new ItemStack(Items.LEATHER), satchel, new ItemStack(Items.LEATHER)));
+                new ItemStack(Items.LEATHER), slingBag, new ItemStack(Items.LEATHER)));
         CraftingRecipe backpackRecipe = (CraftingRecipe) recipe.get();
-        helper.assertTrue(backpackRecipe.matches(grid, helper.getLevel()), "Leather, a chest and a satchel make a backpack");
+        helper.assertTrue(backpackRecipe.matches(grid, helper.getLevel()), "Leather, a chest and a sling bag make a backpack");
         ItemStack backpack = backpackRecipe.assemble(grid, helper.getLevel().registryAccess());
-        helper.assertTrue(backpack.is(InventoryItems.backpack()), "The result is a backpack");
-        helper.assertTrue(InventoryItems.backpack().getColor(backpack) == BLUE_DYE_COLOR, "The backpack keeps the satchel's dye");
-        helper.assertTrue(PackContents.stacksIn(backpack).stream().anyMatch(stack -> stack.is(Items.APPLE)), "The backpack keeps the satchel's contents");
+        helper.assertTrue(backpack.is(InventoryItems.leatherBackpack()), "The result is a leather backpack");
+        helper.assertTrue(keepsTheApples(backpack), "The backpack keeps the sling bag's contents");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
+    public static void onlyWoolBagsTakeDyeAndHoldTwoLess(GameTestHelper helper) {
+        for (PackKind kind : PackKind.values()) {
+            boolean isWool = kind == PackKind.WOOL_BACKPACK || kind == PackKind.WOOL_DUFFLE_BAG;
+            helper.assertTrue(InventoryItems.pack(kind) instanceof DyeableLeatherItem == isWool, kind + ": only wool bags take dye");
+        }
+        ItemStack woolBackpack = new ItemStack(InventoryItems.pack(PackKind.WOOL_BACKPACK));
+        ((DyeableLeatherItem) woolBackpack.getItem()).setColor(woolBackpack, BLUE_DYE_COLOR);
+        helper.assertTrue(InventoryItems.pack(PackKind.WOOL_BACKPACK).getColor(woolBackpack) == BLUE_DYE_COLOR, "A wool backpack shows its dye");
+        helper.assertTrue(PackKind.WOOL_BACKPACK.slotCount() == PackKind.LEATHER_BACKPACK.slotCount() - WOOL_SLOTS_LESS, "A wool backpack holds 2 less");
+        helper.assertTrue(PackKind.WOOL_DUFFLE_BAG.slotCount() == PackKind.LEATHER_DUFFLE_BAG.slotCount() - WOOL_SLOTS_LESS, "A wool duffle bag holds 2 less");
+        helper.assertTrue(PackWeights.ownWeight(PackKind.WOOL_BACKPACK) < PackWeights.ownWeight(PackKind.LEATHER_BACKPACK), "Wool weighs less than leather");
         helper.succeed();
     }
 
@@ -197,17 +214,15 @@ public final class InventoryPackGameTests {
         }
     }
 
-    /** A satchel dyed blue with apples inside, to check that upgrades keep both. */
-    static ItemStack blueSatchelOfApples() {
-        ItemStack satchel = new ItemStack(InventoryItems.satchel());
-        InventoryItems.satchel().setColor(satchel, BLUE_DYE_COLOR);
-        PackContents.write(satchel, packSlotsWith(new ItemStack(Items.APPLE, STONE_COUNT)));
-        return satchel;
+    /** A sling bag with apples inside, to check that upgrades keep them. */
+    static ItemStack slingBagOfApples() {
+        ItemStack slingBag = new ItemStack(InventoryItems.slingBag());
+        PackContents.write(slingBag, packSlotsWith(new ItemStack(Items.APPLE, STONE_COUNT)));
+        return slingBag;
     }
 
-    static boolean keepsTheSatchelsDyeAndApples(ItemStack upgradedPack) {
-        boolean keepsDye = upgradedPack.getItem() instanceof DyeableLeatherItem dyeable && dyeable.getColor(upgradedPack) == BLUE_DYE_COLOR;
-        return keepsDye && PackContents.stacksIn(upgradedPack).stream().anyMatch(stack -> stack.is(Items.APPLE));
+    static boolean keepsTheApples(ItemStack upgradedPack) {
+        return PackContents.stacksIn(upgradedPack).stream().anyMatch(stack -> stack.is(Items.APPLE));
     }
 
     private static NonNullList<ItemStack> packSlotsWith(ItemStack firstSlot) {

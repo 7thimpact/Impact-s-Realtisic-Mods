@@ -1,5 +1,7 @@
 package com.impact.realisticinventory.pack;
 
+import com.impact.realisticinventory.inventory.InventoryLayout;
+
 /**
  * Where the pack screen puts things. The packs' rows sit at the top like a chest's, 9 slots wide and up to 6 rows
  * tall (with a scroll bar on the right when there are more); the player's pockets and hands sit below them in the
@@ -13,8 +15,7 @@ public final class PackMenuLayout {
     public static final int SCROLL_BAR_WIDTH = 14;
     private static final int CHEST_WIDTH = 176;
     private static final int PLAYER_SECTION_GAP = 14;
-    private static final int POCKET_COLUMNS = 3;
-    private static final int POCKETS_LEFT = 62;
+    private static final int POCKETS_LEFT = 71;
     private static final int HANDS_LEFT = 71;
     private static final int HANDS_BELOW_POCKETS = 4;
     private static final int BOTTOM_MARGIN = 7;
@@ -60,7 +61,7 @@ public final class PackMenuLayout {
     }
 
     public int handsTop() {
-        return pocketsTop() + POCKET_COLUMNS * SLOT_SPACING + HANDS_BELOW_POCKETS;
+        return pocketsTop() + InventoryLayout.POCKET_ROWS * SLOT_SPACING + HANDS_BELOW_POCKETS;
     }
 
     /** The off hand sits left of the main hand, as on the HUD. */

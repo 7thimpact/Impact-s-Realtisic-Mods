@@ -8,14 +8,13 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Item;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/** The carts' entity types and items, and the Harness. */
+/** The carts' entity types and items, and the retired Harness. */
 public final class Carts {
     private static final float WHEELBARROW_WIDTH = 0.9F;
     private static final float WHEELBARROW_HEIGHT = 0.7F;
@@ -51,11 +50,9 @@ public final class Carts {
         return harness.get();
     }
 
-    /** The carts' items and the Harness, for the creative tab. */
+    /** The carts' items, for the creative tab. */
     public static List<Item> items() {
-        List<Item> items = new ArrayList<>(Arrays.stream(CartKind.values()).<Item>map(Carts::item).toList());
-        items.add(harness());
-        return items;
+        return Arrays.stream(CartKind.values()).<Item>map(Carts::item).toList();
     }
 
     static CartKind kindOf(EntityType<?> type) {

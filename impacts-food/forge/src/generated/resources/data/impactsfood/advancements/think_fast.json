@@ -1,0 +1,33 @@
+{
+  "parent": "impactsfood:grill_night",
+  "criteria": {
+    "caught_in_explosion": {
+      "conditions": {},
+      "trigger": "impactsfood:caught_in_slab_explosion"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsfood.think_fast.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:tnt"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsfood.think_fast.title"
+    }
+  },
+  "requirements": [
+    [
+      "caught_in_explosion"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": false
+}

@@ -12,6 +12,30 @@
         ]
       },
       "trigger": "minecraft:inventory_changed"
+    },
+    "has_soggy_cookie": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "impactsfood:boiled_cookie"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_soggy_pumpkin_pie": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "impactsfood:boiled_pumpkin_pie"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "display": {
@@ -31,7 +55,9 @@
   },
   "requirements": [
     [
-      "has_boiled_bread"
+      "has_boiled_bread",
+      "has_soggy_cookie",
+      "has_soggy_pumpkin_pie"
     ]
   ],
   "sends_telemetry_event": false

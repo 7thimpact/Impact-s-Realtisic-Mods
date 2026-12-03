@@ -14,8 +14,11 @@ public final class InventoryLogCategories {
     public static final String PACKS = "packs";
     public static final String SCREEN = "screen";
     public static final String CARTS = "carts";
+    public static final String KEYED_CHESTS = "keyed_chests";
+    public static final String ENCUMBRANCE = "encumbrance";
+    public static final String CHESTS = "chests";
 
-    public static final List<String> ALL = List.of(STARTUP, HOTBAR, PICKUP, LOCKS, MIGRATION, PACKS, SCREEN, CARTS);
+    public static final List<String> ALL = List.of(STARTUP, HOTBAR, PICKUP, LOCKS, MIGRATION, PACKS, SCREEN, CARTS, ENCUMBRANCE, CHESTS, KEYED_CHESTS);
 
     private InventoryLogCategories() {
     }

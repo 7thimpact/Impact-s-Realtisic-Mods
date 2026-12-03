@@ -13,12 +13,14 @@ import com.impact.realisticinventory.config.InventoryServerConfig;
 import com.impact.realisticinventory.debug.InventoryLogCategories;
 import com.impact.realisticinventory.hotbar.HandSwitch;
 import com.impact.realisticinventory.inventory.LockedSlotOverflow;
+import com.impact.realisticinventory.lock.Locks;
 import com.impact.realisticinventory.network.InventoryNetwork;
 import com.impact.realisticinventory.pack.InventoryBackSlotProvider;
 import com.impact.realisticinventory.pack.InventoryItems;
 import com.impact.realisticinventory.pack.PackMenus;
 import com.impact.realisticinventory.pack.PackRecipes;
 import com.impact.realisticinventory.pack.PlacedPacks;
+import com.impact.realisticinventory.wheelwright.Wheelwright;
 
 /** Inventory's startup steps that don't depend on the mod loader. */
 public final class InventoryStartup {
@@ -43,6 +45,8 @@ public final class InventoryStartup {
         Carts.register();
         PackMenus.register();
         PlacedPacks.register();
+        Locks.register();
+        Wheelwright.register();
         PackRecipes.register();
         InventoryNetwork.create();
         BackSlot.registerBackSlotProvider(InventoryMod.MOD_ID, new InventoryBackSlotProvider());

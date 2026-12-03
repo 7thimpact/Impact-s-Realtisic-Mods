@@ -17,7 +17,10 @@ import net.minecraft.world.item.Items;
 
 import java.util.List;
 
-/** The "Realistic Inventory" advancement tab: 16 achievements. Goals mark big steps; challenges give 50 XP. */
+/**
+ * The "Realistic Inventory" advancement tab: 24 achievements. Goals mark big steps; challenges (Mods.md's "Mythic" ones
+ * among them) give 50 XP.
+ */
 public final class InventoryAdvancements {
     public static final ResourceLocation HANDS_FULL = id("hands_full");
     public static final ResourceLocation QUICK_DRAW = id("quick_draw");
@@ -31,12 +34,22 @@ public final class InventoryAdvancements {
     public static final ResourceLocation HEAVY_LIFTING = id("heavy_lifting");
     public static final ResourceLocation HOME_AWAY_FROM_HOME = id("home_away_from_home");
     public static final ResourceLocation TRAVEL_LIGHT = id("travel_light");
-    public static final ResourceLocation LIGHT_ON_YOUR_FEET = id("light_on_your_feet");
     public static final ResourceLocation INTO_THE_WILD = id("into_the_wild");
-    public static final ResourceLocation FIREPROOF_LUGGAGE = id("fireproof_luggage");
     public static final ResourceLocation POCKET_DIMENSION = id("pocket_dimension");
+    public static final ResourceLocation AND_SO_IT_BEGINS = id("and_so_it_begins");
+    public static final ResourceLocation COMIN_ROUND_THE_MOUNTAIN = id("comin_round_the_mountain");
+    public static final ResourceLocation IT_IS_NECESSARY = id("it_is_necessary");
+    public static final ResourceLocation ITS_TOO_MUCH = id("its_too_much");
+    public static final ResourceLocation NEWTONS_THIRD_LAW = id("newtons_third_law");
+    public static final ResourceLocation WE_BROUGHT_OURSELVES = id("we_brought_ourselves");
+    public static final ResourceLocation CAPTAIN_GOES_DOWN = id("captain_goes_down");
+    public static final ResourceLocation PLEASE_SPEED = id("please_speed");
+    public static final ResourceLocation GRAVITY_KNOWS_YOUR_NAME = id("gravity_knows_your_name");
+    public static final ResourceLocation YOULL_BREAK_IT = id("youll_break_it");
     public static final int JUGGLER_SWITCHES = 10;
     public static final int SECOND_NATURE_SWITCHES = 1000;
+    public static final int COMIN_ROUND_THE_MOUNTAIN_BLOCKS = 100;
+    public static final int IT_IS_NECESSARY_BLOCKS = 1000;
     private static final ResourceLocation TAB_BACKGROUND = ResourceIds.of("minecraft", "textures/block/brown_wool.png");
 
     private InventoryAdvancements() {
@@ -45,7 +58,7 @@ public final class InventoryAdvancements {
     /** Every achievement in the tab. Call once items are registered (during data generation). */
     public static List<ImpactsAdvancementBuilder> all() {
         return List.of(
-                ImpactsAdvancementBuilder.of(HANDS_FULL, InventoryItems.satchel()).root(TAB_BACKGROUND)
+                ImpactsAdvancementBuilder.of(HANDS_FULL, InventoryItems.slingBag()).root(TAB_BACKGROUND)
                         .criterion("switched", SlotSwitchedTrigger.TriggerInstance.anySwitch()),
                 ImpactsAdvancementBuilder.of(QUICK_DRAW, Items.IRON_SWORD).parent(HANDS_FULL)
                         .criterion("hit_after_switch", InventoryTriggers.QUICK_DRAW.anyPlayer()),
@@ -59,24 +72,44 @@ public final class InventoryAdvancements {
                         .criterion("pockets_filled", InventoryTriggers.POCKETS_FILLED.anyPlayer()),
                 ImpactsAdvancementBuilder.of(NO_ROOM_AT_ALL, Items.COBBLESTONE).parent(POCKET_SPACE).hidden()
                         .criterion("pickup_refused", InventoryTriggers.PICKUP_REFUSED.anyPlayer()),
-                ImpactsAdvancementBuilder.of(PACKING_LIGHT, InventoryItems.satchel()).parent(POCKET_SPACE)
-                        .criterion("wore_satchel", PackWornTrigger.TriggerInstance.wearing(PackKind.SATCHEL)),
-                ImpactsAdvancementBuilder.of(PACK_MULE, InventoryItems.backpack()).parent(PACKING_LIGHT)
-                        .criterion("wore_backpack", PackWornTrigger.TriggerInstance.wearing(PackKind.BACKPACK)),
-                ImpactsAdvancementBuilder.of(HEAVY_LIFTING, InventoryItems.framePack()).parent(PACK_MULE).goal()
-                        .criterion("wore_frame_pack", PackWornTrigger.TriggerInstance.wearing(PackKind.FRAME_PACK)),
-                ImpactsAdvancementBuilder.of(LIGHT_ON_YOUR_FEET, InventoryItems.pack(PackKind.EXPLORERS_PACK)).parent(HEAVY_LIFTING)
-                        .criterion("wore_explorers_pack", PackWornTrigger.TriggerInstance.wearing(PackKind.EXPLORERS_PACK)),
-                ImpactsAdvancementBuilder.of(INTO_THE_WILD, InventoryItems.pack(PackKind.EXPEDITION_PACK)).parent(LIGHT_ON_YOUR_FEET).goal()
-                        .criterion("wore_expedition_pack", PackWornTrigger.TriggerInstance.wearing(PackKind.EXPEDITION_PACK)),
-                ImpactsAdvancementBuilder.of(FIREPROOF_LUGGAGE, InventoryItems.pack(PackKind.NETHERITE_PACK)).parent(INTO_THE_WILD).challenge()
-                        .criterion("wore_netherite_pack", PackWornTrigger.TriggerInstance.wearing(PackKind.NETHERITE_PACK)),
-                ImpactsAdvancementBuilder.of(POCKET_DIMENSION, InventoryItems.pack(PackKind.ENDER_PACK)).parent(PACK_MULE).goal()
-                        .criterion("wore_ender_pack", PackWornTrigger.TriggerInstance.wearing(PackKind.ENDER_PACK)),
+                ImpactsAdvancementBuilder.of(PACKING_LIGHT, InventoryItems.slingBag()).parent(POCKET_SPACE)
+                        .criterion("wore_sling_bag", PackWornTrigger.TriggerInstance.wearing(PackKind.SLING_BAG)),
+                ImpactsAdvancementBuilder.of(PACK_MULE, InventoryItems.leatherBackpack()).parent(PACKING_LIGHT).anyCriterion()
+                        .criterion("wore_leather_backpack", PackWornTrigger.TriggerInstance.wearing(PackKind.LEATHER_BACKPACK))
+                        .criterion("wore_wool_backpack", PackWornTrigger.TriggerInstance.wearing(PackKind.WOOL_BACKPACK)),
+                ImpactsAdvancementBuilder.of(HEAVY_LIFTING, InventoryItems.pack(PackKind.LEATHER_DUFFLE_BAG)).parent(PACK_MULE).goal().anyCriterion()
+                        .criterion("wore_leather_duffle_bag", PackWornTrigger.TriggerInstance.wearing(PackKind.LEATHER_DUFFLE_BAG))
+                        .criterion("wore_wool_duffle_bag", PackWornTrigger.TriggerInstance.wearing(PackKind.WOOL_DUFFLE_BAG)),
+                ImpactsAdvancementBuilder.of(INTO_THE_WILD, InventoryItems.pack(PackKind.LARGE_BACKPACK)).parent(HEAVY_LIFTING).goal()
+                        .criterion("wore_large_backpack", PackWornTrigger.TriggerInstance.wearing(PackKind.LARGE_BACKPACK)),
+                ImpactsAdvancementBuilder.of(POCKET_DIMENSION, InventoryItems.pack(PackKind.ENDERPACK)).parent(PACK_MULE).goal()
+                        .criterion("wore_enderpack", PackWornTrigger.TriggerInstance.wearing(PackKind.ENDERPACK)),
                 ImpactsAdvancementBuilder.of(HOME_AWAY_FROM_HOME, Items.CAMPFIRE).parent(PACKING_LIGHT)
                         .criterion("pack_placed", InventoryTriggers.PACK_PLACED.anyPlayer()),
                 ImpactsAdvancementBuilder.of(TRAVEL_LIGHT, Items.FEATHER).parent(HANDS_FULL).challenge()
-                        .criterion("entered_nether_light", InventoryTriggers.TRAVEL_LIGHT.anyPlayer()));
+                        .criterion("entered_nether_light", InventoryTriggers.TRAVEL_LIGHT.anyPlayer()),
+                ImpactsAdvancementBuilder.of(AND_SO_IT_BEGINS, Items.IRON_INGOT).parent(POCKET_SPACE)
+                        .criterion("became_encumbered", InventoryTriggers.BECAME_ENCUMBERED.anyPlayer()),
+                ImpactsAdvancementBuilder.of(COMIN_ROUND_THE_MOUNTAIN, Items.LEATHER_BOOTS).parent(AND_SO_IT_BEGINS)
+                        .criterion("walked_encumbered", CountTrigger.TriggerInstance.total(InventoryTriggers.ENCUMBERED_BLOCKS_COUNTER,
+                                COMIN_ROUND_THE_MOUNTAIN_BLOCKS)),
+                ImpactsAdvancementBuilder.of(IT_IS_NECESSARY, Items.IRON_BOOTS).parent(COMIN_ROUND_THE_MOUNTAIN).challenge()
+                        .criterion("walked_over_encumbered", CountTrigger.TriggerInstance.total(InventoryTriggers.OVER_ENCUMBERED_BLOCKS_COUNTER,
+                                IT_IS_NECESSARY_BLOCKS)),
+                ImpactsAdvancementBuilder.of(GRAVITY_KNOWS_YOUR_NAME, Items.FEATHER).parent(AND_SO_IT_BEGINS)
+                        .criterion("survived_heavy_fall", InventoryTriggers.SURVIVED_HEAVY_FALL.anyPlayer()),
+                ImpactsAdvancementBuilder.of(YOULL_BREAK_IT, Items.RED_BED).parent(AND_SO_IT_BEGINS)
+                        .criterion("slept_encumbered", InventoryTriggers.SLEPT_ENCUMBERED.anyPlayer()),
+                ImpactsAdvancementBuilder.of(CAPTAIN_GOES_DOWN, Items.WATER_BUCKET).parent(AND_SO_IT_BEGINS)
+                        .criterion("sank", InventoryTriggers.SANK.anyPlayer()),
+                ImpactsAdvancementBuilder.of(PLEASE_SPEED, Items.DIAMOND).parent(AND_SO_IT_BEGINS)
+                        .criterion("valuables_underground", InventoryTriggers.VALUABLES_UNDERGROUND.anyPlayer()),
+                ImpactsAdvancementBuilder.of(ITS_TOO_MUCH, Items.ANVIL).parent(AND_SO_IT_BEGINS)
+                        .criterion("hurt_by_load", InventoryTriggers.HURT_BY_LOAD.anyPlayer()),
+                ImpactsAdvancementBuilder.of(NEWTONS_THIRD_LAW, Items.DIAMOND_BLOCK).parent(ITS_TOO_MUCH).challenge()
+                        .criterion("dropped_valuables", InventoryTriggers.DROPPED_VALUABLES.anyPlayer()),
+                ImpactsAdvancementBuilder.of(WE_BROUGHT_OURSELVES, Items.BEDROCK).parent(ITS_TOO_MUCH).challenge()
+                        .criterion("deathly_at_bedrock", InventoryTriggers.DEATHLY_AT_BEDROCK.anyPlayer()));
     }
 
     // Vanilla's hurt-player trigger, for a blocked hit while the main hand holds a sword and the off hand a shield.

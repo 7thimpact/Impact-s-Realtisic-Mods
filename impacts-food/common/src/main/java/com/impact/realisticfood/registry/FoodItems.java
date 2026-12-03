@@ -20,6 +20,7 @@ import com.impact.realisticfood.item.KnifeItem;
 import com.impact.realisticfood.item.KnifeMaterial;
 import com.impact.realisticfood.item.PieceFoodItem;
 import com.impact.realisticfood.item.StyledFoodItem;
+import com.impact.realisticfood.slab.CookingSlabs;
 import com.impact.realisticfood.spit.Spits;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
@@ -144,6 +145,7 @@ public final class FoodItems {
     private static List<ItemLike> creativeTabItems() {
         Set<Item> items = new LinkedHashSet<>(knives());
         items.add(Spits.spitItem());
+        items.addAll(CookingSlabs.items());
         if (ImpactsLib.isLoaded(FoodMod.CRAFTING_MOD_ID)) {
             items.add(hotPebble());
         }

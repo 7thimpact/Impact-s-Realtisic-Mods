@@ -14,8 +14,11 @@ import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.data.ExistingFileHelper;
 
+import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -35,7 +38,10 @@ final class InventoryItemTags extends ItemTagsProvider {
     protected void addTags(HolderLookup.Provider lookup) {
         tag(InventoryTags.PACKS).add(InventoryItems.packs().toArray(Item[]::new));
         tag(CURIOS_BACK).addTag(InventoryTags.PACKS).addOptionalTag(BackSlot.BACK_SLOT_ITEMS.location());
-        // Only the small packs fit on the chest.
-        tag(CURIOS_BODY).add(InventoryItems.pack(PackKind.SATCHEL), InventoryItems.pack(PackKind.BACKPACK));
+        // Only the sling bag and backpacks fit on the chest.
+        tag(CURIOS_BODY).add(Arrays.stream(PackKind.values()).filter(PackKind::fitsOnChest).map(InventoryItems::pack).toArray(Item[]::new));
+        tag(InventoryTags.VALUABLES).addTags(Tags.Items.GEMS_DIAMOND, Tags.Items.GEMS_EMERALD, Tags.Items.INGOTS_GOLD, Tags.Items.INGOTS_NETHERITE,
+                Tags.Items.STORAGE_BLOCKS_DIAMOND, Tags.Items.STORAGE_BLOCKS_EMERALD, Tags.Items.STORAGE_BLOCKS_GOLD, Tags.Items.STORAGE_BLOCKS_NETHERITE)
+                .add(Items.ANCIENT_DEBRIS);
     }
 }

@@ -12,14 +12,18 @@ import com.impact.realisticinventory.client.InventoryKeys;
 import com.impact.realisticinventory.client.PackItemColors;
 import com.impact.realisticinventory.client.PackScreen;
 import com.impact.realisticinventory.client.PlacedPackRenderer;
+import com.impact.realisticinventory.client.PunchCutterScreen;
 import com.impact.realisticinventory.client.RealisticInventoryScreen;
 import com.impact.realisticinventory.client.WeightReadout;
+import com.impact.realisticinventory.client.WheelwrightScreen;
 import com.impact.realisticinventory.client.WornPackModels;
 import com.impact.realisticinventory.inventory.InventoryLocks;
+import com.impact.realisticinventory.lock.Locks;
 import com.impact.realisticinventory.pack.InventoryItems;
-import com.impact.realisticinventory.pack.PackKind;
+import com.impact.realisticinventory.pack.PackLook;
 import com.impact.realisticinventory.pack.PackMenus;
 import com.impact.realisticinventory.pack.PlacedPacks;
+import com.impact.realisticinventory.wheelwright.Wheelwright;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
@@ -65,7 +69,11 @@ public final class InventoryForgeClient {
 
     private static void onClientSetup(FMLClientSetupEvent event) {
         HudLayout.publishHotbarBounds(InventoryMod.MOD_ID, HandsHotbarRenderer::bounds);
-        event.enqueueWork(() -> MenuScreens.register(PackMenus.packMenuType(), PackScreen::new));
+        event.enqueueWork(() -> {
+            MenuScreens.register(PackMenus.packMenuType(), PackScreen::new);
+            MenuScreens.register(Locks.punchCutterMenuType(), PunchCutterScreen::new);
+            MenuScreens.register(Wheelwright.menuType(), WheelwrightScreen::new);
+        });
         PackCurioRenderer packRenderer = new PackCurioRenderer();
         InventoryItems.packs().forEach(pack -> CuriosRendererRegistry.register(pack, () -> packRenderer));
     }
@@ -80,8 +88,8 @@ public final class InventoryForgeClient {
     }
 
     private static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        for (PackKind kind : PackKind.values()) {
-            event.registerLayerDefinition(WornPackModels.layerFor(kind), () -> WornPackModels.definitionFor(kind));
+        for (PackLook look : PackLook.values()) {
+            event.registerLayerDefinition(WornPackModels.layerFor(look), () -> WornPackModels.definitionFor(look));
         }
         for (CartKind kind : CartKind.values()) {
             event.registerLayerDefinition(CartModels.layerFor(kind), () -> CartModels.definitionFor(kind));
@@ -103,7 +111,7 @@ public final class InventoryForgeClient {
         }
         event.setCanceled(true);
         HandsHotbarRenderer.render(event.getGuiGraphics(), event.getWindow().getGuiScaledWidth(), event.getWindow().getGuiScaledHeight());
-        WeightReadout.renderHeavyLoad(event.getGuiGraphics(), event.getWindow().getGuiScaledWidth(), event.getWindow().getGuiScaledHeight());
+        WeightReadout.renderOnHud(event.getGuiGraphics(), event.getWindow().getGuiScaledWidth(), event.getWindow().getGuiScaledHeight());
     }
 
     /** Vanilla's inventory screen becomes Inventory's while the locks apply (not in creative with creativeVanilla on). */
@@ -117,7 +125,7 @@ public final class InventoryForgeClient {
         event.setNewScreen(new RealisticInventoryScreen(player));
     }
 
-    /** Other containers' screens show the pockets as a 3 by 3 grid (creative mode's screen keeps vanilla's layout). */
+    /** Other containers' screens show the pockets as a 2 by 2 grid (creative mode's screen keeps vanilla's layout). */
     private static void onScreenInit(ScreenEvent.Init.Post event) {
         if (event.getScreen() instanceof AbstractContainerScreen<?> screen && !(screen instanceof CreativeModeInventoryScreen)) {
             ContainerPocketsLayout.applyTo(screen.getMenu(), Minecraft.getInstance().player);

@@ -50,9 +50,14 @@ public enum FoodPiece {
         };
     }
 
-    /** Raw meat and fish pieces that can give Hunger; a raw chicken piece keeps raw chicken's own vanilla risk instead. */
+    /** Raw meat and fish pieces, which spoil like raw meat and fish. */
     public boolean isRawRisky() {
-        return (isMeatCut() && this != RAW_CHICKEN_PIECE) || isFishFillet();
+        return isMeatCut() || isFishFillet();
+    }
+
+    /** Raw meat pieces make you sick like the meat they're cut from; raw fish is safe raw. */
+    public boolean isDangerouslyRaw() {
+        return isMeatCut();
     }
 
     public boolean isFishFillet() {

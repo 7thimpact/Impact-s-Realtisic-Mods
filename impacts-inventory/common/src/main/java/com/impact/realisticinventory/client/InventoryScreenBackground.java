@@ -13,8 +13,8 @@ final class InventoryScreenBackground {
     static void draw(GuiGraphics graphics, int left, int top) {
         GuiTexturePieces.drawInventoryTopHalfPanel(graphics, left, top, SCREEN_HEIGHT);
         for (int pocket = 0; pocket < InventoryLayout.POCKET_COUNT; pocket++) {
-            int column = pocket % InventoryScreenLayout.POCKET_COLUMNS;
-            int row = pocket / InventoryScreenLayout.POCKET_COLUMNS;
+            int column = pocket % InventoryLayout.POCKET_COLUMNS;
+            int row = pocket / InventoryLayout.POCKET_COLUMNS;
             GuiTexturePieces.drawSlotFrame(graphics, left + InventoryScreenLayout.pocketLeft(column), top + InventoryScreenLayout.pocketTop(row));
         }
         int mainHandLeft = left + InventoryScreenLayout.MAIN_HAND_LEFT;

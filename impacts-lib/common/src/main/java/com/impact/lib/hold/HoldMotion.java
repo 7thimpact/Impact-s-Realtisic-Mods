@@ -22,7 +22,13 @@ public enum HoldMotion {
     /** Wiping the brow with the main hand every few seconds, too hot. */
     WIPE_BROW(WorkingHands.MAIN, 60, Priority.FEELING),
     /** Arms hugged around the chest, trembling, too cold. */
-    SHIVER(WorkingHands.BOTH, 4, Priority.FEELING);
+    SHIVER(WorkingHands.BOTH, 4, Priority.FEELING),
+    /** Leaning a little into each step under a load: encumbered. */
+    STRAIN(WorkingHands.BOTH, 24, Priority.BURDEN),
+    /** Bent well forward, arms hanging low and heavy: over-encumbered. */
+    HEAVY_STRAIN(WorkingHands.BOTH, 32, Priority.BURDEN),
+    /** Doubled over and shaking, barely upright: deathly encumbered. */
+    BUCKLE(WorkingHands.BOTH, 6, Priority.BURDEN);
 
     /** Which hand does the work; the other one holds steady. */
     public final WorkingHands workingHands;
@@ -50,8 +56,11 @@ public enum HoldMotion {
         MAIN, OFF, BOTH
     }
 
-    /** Lowest first: a player's feelings give way to drinking, drinking to work, and everything to an item held in use. */
+    /**
+     * Lowest first: the load a player carries gives way to how they feel, feelings to drinking, drinking to work, and
+     * everything to an item held in use.
+     */
     public enum Priority {
-        FEELING, DRINKING, WORKING, HOLDING
+        BURDEN, FEELING, DRINKING, WORKING, HOLDING
     }
 }

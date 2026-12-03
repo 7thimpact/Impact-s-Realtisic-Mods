@@ -2,6 +2,8 @@
   "values": [
     "#impactsfood:dried_foods",
     "#impactsfood:toasted_foods",
-    "#impactsfood:boiled_foods"
+    "#impactsfood:boiled_foods",
+    "#impactsfood:baked_foods",
+    "#impactsfood:seared_foods"
   ]
 }

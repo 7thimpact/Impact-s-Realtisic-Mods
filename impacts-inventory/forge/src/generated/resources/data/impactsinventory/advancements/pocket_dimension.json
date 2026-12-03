@@ -1,9 +1,9 @@
 {
   "parent": "impactsinventory:pack_mule",
   "criteria": {
-    "wore_ender_pack": {
+    "wore_enderpack": {
       "conditions": {
-        "pack": "ender_pack"
+        "pack": "enderpack"
       },
       "trigger": "impactsinventory:pack_worn"
     }
@@ -16,7 +16,7 @@
     "frame": "goal",
     "hidden": false,
     "icon": {
-      "item": "impactsinventory:ender_pack"
+      "item": "impactsinventory:enderpack"
     },
     "show_toast": true,
     "title": {
@@ -25,7 +25,7 @@
   },
   "requirements": [
     [
-      "wore_ender_pack"
+      "wore_enderpack"
     ]
   ],
   "sends_telemetry_event": false

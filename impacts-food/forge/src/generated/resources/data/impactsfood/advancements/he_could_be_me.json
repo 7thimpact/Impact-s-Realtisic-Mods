@@ -1,0 +1,33 @@
+{
+  "parent": "impactsfood:well_done",
+  "criteria": {
+    "burnt_many_foods": {
+      "conditions": {},
+      "trigger": "impactsfood:burnt_foods_made_often"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsfood.he_could_be_me.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "impactsfood:burnt_food"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsfood.he_could_be_me.title"
+    }
+  },
+  "requirements": [
+    [
+      "burnt_many_foods"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": false
+}

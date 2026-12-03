@@ -1,0 +1,30 @@
+{
+  "parent": "impactsinventory:and_so_it_begins",
+  "criteria": {
+    "survived_heavy_fall": {
+      "conditions": {},
+      "trigger": "impactsinventory:survived_heavy_fall"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsinventory.gravity_knows_your_name.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:feather"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsinventory.gravity_knows_your_name.title"
+    }
+  },
+  "requirements": [
+    [
+      "survived_heavy_fall"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

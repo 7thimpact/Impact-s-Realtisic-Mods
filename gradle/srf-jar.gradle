@@ -1,0 +1,10 @@
+// Salty's Realistic Forging's jar in libs/ (git-ignored), under the plain name ForgeGradle's local repository reads,
+// libs/realisticforgingores-<version>.jar. SRF's own download name, "realisticforgingores - no tools -<version>-forge-<minecraft>.jar",
+// works too: it's copied to the plain name the first time a build finds it there.
+def srfJar = rootProject.file("libs/realisticforgingores-${srf_version}.jar")
+def srfDownload = rootProject.file("libs/realisticforgingores - no tools -${srf_version}-forge-${minecraft_version}.jar")
+if (!srfJar.exists() && srfDownload.exists()) {
+    java.nio.file.Files.copy(srfDownload.toPath(), srfJar.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    logger.lifecycle("Copied ${srfDownload.name} to ${srfJar.name}")
+}
+ext.srfJar = srfJar

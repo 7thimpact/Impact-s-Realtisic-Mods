@@ -13,12 +13,17 @@ public final class InventoryCommonConfig {
     private static volatile InventoryCommonConfig registered;
 
     public final FeatureSettings features;
+    public final ConfigValue<Boolean> isEncumbranceTextShown;
     public final DebugConfigSection debug;
     public final ConfigFile file;
 
     private InventoryCommonConfig(ConfigSpecBuilder builder) {
         builder.pushSection("packs", "Turning packs off also turns off their recipes (applies on /reload).");
         features = new FeatureSettings(builder);
+        builder.popSection();
+        builder.pushSection("encumbrance", "How encumbrance shows.");
+        isEncumbranceTextShown = builder.defineBoolean("debugText", false,
+                "Debug: show the encumbrance state and the carried weight as text beside its icon (always shown in creative mode).");
         builder.popSection();
         debug = DebugConfigSection.define(builder);
         file = builder.register();

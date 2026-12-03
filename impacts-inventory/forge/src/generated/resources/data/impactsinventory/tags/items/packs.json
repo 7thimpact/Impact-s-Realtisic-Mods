@@ -1,11 +1,11 @@
 {
   "values": [
-    "impactsinventory:satchel",
-    "impactsinventory:backpack",
-    "impactsinventory:frame_pack",
-    "impactsinventory:explorers_pack",
-    "impactsinventory:expedition_pack",
-    "impactsinventory:netherite_pack",
-    "impactsinventory:ender_pack"
+    "impactsinventory:sling_bag",
+    "impactsinventory:leather_backpack",
+    "impactsinventory:wool_backpack",
+    "impactsinventory:leather_duffle_bag",
+    "impactsinventory:wool_duffle_bag",
+    "impactsinventory:large_backpack",
+    "impactsinventory:enderpack"
   ]
 }

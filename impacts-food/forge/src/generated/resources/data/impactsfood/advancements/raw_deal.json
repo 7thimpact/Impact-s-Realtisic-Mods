@@ -1,9 +1,9 @@
 {
   "parent": "impactsfood:sharp_thinking",
   "criteria": {
-    "got_sick": {
+    "ate_raw_food": {
       "conditions": {},
-      "trigger": "impactsfood:raw_food_sickness"
+      "trigger": "impactsfood:ate_dangerously_raw"
     }
   },
   "display": {
@@ -23,7 +23,7 @@
   },
   "requirements": [
     [
-      "got_sick"
+      "ate_raw_food"
     ]
   ],
   "sends_telemetry_event": false

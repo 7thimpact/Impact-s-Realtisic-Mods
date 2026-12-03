@@ -7,6 +7,7 @@ import com.impact.lib.temperature.ItemTemperatures;
 import com.impact.realisticfood.FoodMod;
 import com.impact.realisticfood.food.BakingIngredient;
 import com.impact.realisticfood.food.FixedFood;
+import com.impact.realisticfood.food.FoodBase;
 import com.impact.realisticfood.food.FoodPiece;
 import com.impact.realisticfood.food.FoodStyle;
 import com.impact.realisticfood.ice.IceBowl;
@@ -15,6 +16,7 @@ import com.impact.realisticfood.registry.FoodTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.tags.IntrinsicHolderTagsProvider;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.tags.ItemTags;
@@ -28,6 +30,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
@@ -38,6 +41,8 @@ import java.util.function.Predicate;
  */
 final class FoodItemTags extends ItemTagsProvider {
     private static final String FORGE_NAMESPACE = "forge";
+    private static final List<FoodBase> UNSAFE_BASES = List.of(FoodBase.COOKED_PUFFERFISH, FoodBase.BAKED_POISONOUS_POTATO, FoodBase.COOKED_ROTTEN_FLESH,
+            FoodBase.COOKED_SPIDER_EYE);
     // Not in Forge itself, but the names other mods (Farmer's Delight, Create) use.
     private static final TagKey<Item> FORGE_KNIVES = forgeTag("tools/knives");
     private static final TagKey<Item> FORGE_FLOUR = forgeTag("flour");
@@ -61,16 +66,31 @@ final class FoodItemTags extends ItemTagsProvider {
         for (FoodStyle style : FoodStyle.values()) {
             tag(FoodTags.styledFoods(style)).add(FoodItems.styledFoods(style).toArray(Item[]::new));
         }
-        tag(FoodTags.STYLED_FOODS).addTag(FoodTags.DRIED_FOODS).addTag(FoodTags.TOASTED_FOODS).addTag(FoodTags.BOILED_FOODS);
+        Arrays.stream(FoodStyle.values()).forEach(style -> tag(FoodTags.STYLED_FOODS).addTag(FoodTags.styledFoods(style)));
         tag(FoodTags.FINISHED_FOODS).addTag(FoodTags.STYLED_FOODS)
                 .add(fixedFoods(FixedFood.FRIED_EGG, FixedFood.BOILED_EGG, FixedFood.DOUGH_BUN, FixedFood.FLATBREAD, FixedFood.DUMPLING,
                         FixedFood.BURNT_FOOD, FixedFood.MUSH));
         tag(FoodTags.SOUPS).add(fixedFoods(FixedFood.BONE_BROTH, FixedFood.HEARTY_STEW, FixedFood.FISH_SOUP, FixedFood.PORRIDGE, FixedFood.WATERY_SOUP));
         tag(FoodTags.BOWLS).add(Items.BOWL);
-        tag(FoodTags.RAW_RISKY).add(Items.BEEF, Items.PORKCHOP, Items.MUTTON, Items.RABBIT, Items.COD, Items.SALMON)
+        tag(FoodTags.RAW_RISKY).add(Items.BEEF, Items.PORKCHOP, Items.MUTTON, Items.CHICKEN, Items.RABBIT, Items.COD, Items.SALMON)
                 .add(piecesWhere(FoodPiece::isRawRisky));
+        unsafeFoodTags();
         spoilingTags();
         sharedTags();
+    }
+
+    // Mods.md's raw food lists: raw meat makes you sick until cooked; pufferfish, poisonous potatoes, rotten flesh and
+    // spider eyes make you sick however they're cooked. Raw cod, salmon and tropical fish are safe raw.
+    private void unsafeFoodTags() {
+        tag(FoodTags.DANGEROUSLY_RAW).add(Items.BEEF, Items.CHICKEN, Items.MUTTON, Items.PORKCHOP, Items.RABBIT)
+                .add(piecesWhere(FoodPiece::isDangerouslyRaw))
+                .add(Items.PUFFERFISH, Items.POISONOUS_POTATO, Items.ROTTEN_FLESH, Items.SPIDER_EYE);
+        IntrinsicHolderTagsProvider.IntrinsicTagAppender<Item> alwaysUnsafe = tag(FoodTags.ALWAYS_UNSAFE).add(Items.PUFFERFISH, Items.POISONOUS_POTATO, Items.ROTTEN_FLESH,
+                Items.SPIDER_EYE);
+        for (FoodBase base : UNSAFE_BASES) {
+            alwaysUnsafe.add(base.baseItem());
+            Arrays.stream(FoodStyle.values()).map(style -> FoodItems.styled(base, style)).flatMap(Optional::stream).forEach(alwaysUnsafe::add);
+        }
     }
 
     // What spoils into what. Everything edible spoils unless it's in never_spoils; spoils stays empty for other mods to add to.

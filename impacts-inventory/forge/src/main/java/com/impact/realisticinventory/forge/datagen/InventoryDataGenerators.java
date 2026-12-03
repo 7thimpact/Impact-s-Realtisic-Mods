@@ -26,8 +26,10 @@ public final class InventoryDataGenerators {
         generator.addProvider(event.includeClient(), new InventoryItemModels(output, event.getExistingFileHelper()));
         generator.addProvider(event.includeClient(), new InventoryBlockStates(output, event.getExistingFileHelper()));
         generator.addProvider(event.includeServer(), new InventoryBlockTags(output, event.getLookupProvider(), event.getExistingFileHelper()));
+        generator.addProvider(event.includeServer(), new InventoryEntityTypeTags(output, event.getLookupProvider(), event.getExistingFileHelper()));
         generator.addProvider(event.includeServer(), new InventoryItemTags(output, event.getLookupProvider(), event.getExistingFileHelper()));
         generator.addProvider(event.includeServer(), new InventoryRecipes(output));
+        generator.addProvider(event.includeServer(), InventoryLootTables.create(output));
         generator.addProvider(event.includeServer(), new InventoryAdvancementProvider(output));
         generator.addProvider(event.includeServer(), new InventoryCuriosData(output, event.getExistingFileHelper(), event.getLookupProvider()));
     }
