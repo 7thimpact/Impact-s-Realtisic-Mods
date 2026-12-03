@@ -6,8 +6,9 @@ import net.minecraft.world.entity.player.Player;
 import java.util.Optional;
 
 /**
- * A mod that lets players carry placed blocks in their arms (Carry On), seen from Inventory. Its Forge module supplies
- * the real one when that mod is installed; {@link #NONE} stands in otherwise.
+ * Carry On, which Inventory requires, seen from Inventory's loader-independent code: players carry placed blocks in
+ * their arms. The Forge module supplies the real one during mod construction; {@link #NONE} only stands in before then
+ * (and in code that runs without a loader).
  */
 public interface CarriedBlockBackend {
     CarriedBlockBackend NONE = new CarriedBlockBackend() {

@@ -1,6 +1,0 @@
-plugins {
-    id 'net.minecraftforge.gradle'
-    id 'org.parchmentmc.librarian.forgegradle'
-}
-
-apply from: rootProject.file('gradle/test-setup.gradle')

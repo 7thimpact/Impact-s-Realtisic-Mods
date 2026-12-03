@@ -1,6 +1,5 @@
 package com.impact.realisticinventory.forge.gametest;
 
-import com.impact.lib.ImpactsLib;
 import com.impact.lib.gametest.MockPlayers;
 import com.impact.lib.weight.ItemWeights;
 import com.impact.realisticinventory.InventoryMod;
@@ -13,7 +12,6 @@ import com.impact.realisticinventory.cart.DeckSpots;
 import com.impact.realisticinventory.config.InventoryServerConfig;
 import com.impact.realisticinventory.encumbrance.CarriedWeight;
 import com.impact.realisticinventory.encumbrance.ContainedItems;
-import com.impact.realisticinventory.forge.compat.carryon.CarryOnCompat;
 import com.impact.realisticinventory.lock.KeyCuts;
 import com.impact.realisticinventory.lock.KeyedChestBlockEntity;
 import com.impact.realisticinventory.lock.KeyedChestKind;
@@ -41,7 +39,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/** The Wagon's 4×2 block deck: what rides, loading and taking blocks off with what's stored in them, their weight, and Carry On. */
+/** The Wagon's 4×2 block deck: what rides, carrying blocks on and off with Carry On along with what's stored in them, and their weight. */
 @GameTestHolder(InventoryMod.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class InventoryWagonDeckGameTests {
@@ -65,20 +63,39 @@ public final class InventoryWagonDeckGameTests {
     }
 
     @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void aChestOnTheDeckWeighsWithWhatsInIt(GameTestHelper helper) {
+    public static void aCarriedChestWeighsAndRidesTheDeckWithWhatsInIt(GameTestHelper helper) {
         ServerPlayer player = InventoryCartGameTests.joinInSurvival(helper);
         CartEntity wagon = InventoryCartGameTests.placeCart(helper, CartKind.WAGON);
         try {
-            ItemStack fullChest = chestHolding(new ItemStack(Items.IRON_INGOT, IRON_IN_THE_CHEST));
-            player.setItemInHand(InteractionHand.MAIN_HAND, fullChest.copy());
+            DeckBlock fullChest = DeckBlock.fromItem((BlockItem) Items.CHEST, chestHolding(new ItemStack(Items.IRON_INGOT, IRON_IN_THE_CHEST)));
+            double emptyHanded = CarriedWeight.of(player);
             double emptyLoad = wagon.load();
+            helper.assertTrue(CarriedBlocks.canStartCarrying(player), "Empty hands can carry a block");
+            CarriedBlocks.startCarrying(player, fullChest);
+            helper.assertTrue(Math.abs(CarriedWeight.of(player) - emptyHanded - fullChest.weight()) < WEIGHT_TOLERANCE,
+                    "A carried chest weighs what it and its iron weigh");
             wagon.interact(player, InteractionHand.MAIN_HAND);
-            helper.assertTrue(player.getMainHandItem().isEmpty(), "Right-clicking the wagon with a chest puts it on the deck");
-            helper.assertTrue(wagon.deck().blockCount() == 1, "The deck holds one block");
+            helper.assertTrue(CarriedBlocks.carriedBlock(player).isEmpty() && wagon.deck().blockCount() == 1, "Right-clicking the wagon sets the carried chest on its deck");
             helper.assertTrue(wagon.puller().isEmpty(), "and the click didn't take hold of the wagon");
             double expected = ItemWeights.of(new ItemStack(Items.CHEST)) + ItemWeights.of(new ItemStack(Items.IRON_INGOT, IRON_IN_THE_CHEST));
             helper.assertTrue(Math.abs(wagon.load() - emptyLoad - expected) < WEIGHT_TOLERANCE, "The chest and the iron in it count toward the wagon's load");
             helper.assertTrue(expected > ItemWeights.of(new ItemStack(Items.CHEST)), "The iron weighs something");
+        } finally {
+            CarriedBlocks.stopCarrying(player);
+            wagon.discard();
+            MockPlayers.leaveWorld(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
+    public static void aHeldBlockItemStaysInHand(GameTestHelper helper) {
+        ServerPlayer player = InventoryCartGameTests.joinInSurvival(helper);
+        CartEntity wagon = InventoryCartGameTests.placeCart(helper, CartKind.WAGON);
+        try {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.OAK_LOG));
+            helper.assertFalse(DeckLoading.load(wagon, player), "Only a block carried with Carry On goes on the deck");
+            helper.assertTrue(wagon.deck().isEmpty() && player.getMainHandItem().is(Items.OAK_LOG), "The log stays in hand");
         } finally {
             wagon.discard();
             MockPlayers.leaveWorld(player);
@@ -87,24 +104,21 @@ public final class InventoryWagonDeckGameTests {
     }
 
     @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void aBlockTakenOffKeepsWhatsInItWhenPlaced(GameTestHelper helper) {
+    public static void liftingABlockOffNeedsEmptyHandsAndKeepsWhatsInIt(GameTestHelper helper) {
         ServerPlayer player = InventoryCartGameTests.joinInSurvival(helper);
         CartEntity wagon = InventoryCartGameTests.placeCart(helper, CartKind.WAGON);
-        BlockPos placedAt = helper.absolutePos(new BlockPos(0, 1, 0));
         try {
             wagon.putOnDeck(0, DeckBlock.fromItem((BlockItem) Items.CHEST, chestHolding(new ItemStack(Items.IRON_INGOT, IRON_IN_THE_CHEST))));
-            // A full hand: with Carry On and both hands empty, the chest would go into the player's arms instead.
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.STICK));
             wagon.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F);
-            ItemStack taken = player.getInventory().items.stream().filter(stack -> stack.is(Items.CHEST)).findFirst().orElse(ItemStack.EMPTY);
-            helper.assertTrue(!taken.isEmpty() && wagon.deck().isEmpty(), "A plain hit takes the chest off and gives it to the player");
-            helper.assertTrue(ContainedItems.of(taken).stream().mapToInt(ItemStack::getCount).sum() == IRON_IN_THE_CHEST, "The chest item still holds the iron");
-            helper.getLevel().setBlockAndUpdate(placedAt, Blocks.CHEST.defaultBlockState());
-            BlockItem.updateCustomBlockEntityTag(helper.getLevel(), player, placedAt, taken);
-            ChestBlockEntity placed = (ChestBlockEntity) helper.getLevel().getBlockEntity(placedAt);
-            helper.assertTrue(placed.countItem(Items.IRON_INGOT) == IRON_IN_THE_CHEST, "Placed again, the chest holds the iron");
+            helper.assertTrue(wagon.deck().blockCount() == 1 && CarriedBlocks.carriedBlock(player).isEmpty(), "With a stick in hand the chest stays on the deck");
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            wagon.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F);
+            helper.assertTrue(wagon.deck().isEmpty(), "With empty hands a plain hit lifts it off");
+            List<ItemStack> carriedContents = CarriedBlocks.carriedBlock(player).map(block -> ContainedItems.of(block.asItem())).orElse(List.of());
+            helper.assertTrue(carriedContents.stream().mapToInt(ItemStack::getCount).sum() == IRON_IN_THE_CHEST, "into the player's arms, iron and all");
         } finally {
-            helper.getLevel().setBlockAndUpdate(placedAt, Blocks.AIR.defaultBlockState());
+            CarriedBlocks.stopCarrying(player);
             wagon.discard();
             MockPlayers.leaveWorld(player);
         }
@@ -115,22 +129,35 @@ public final class InventoryWagonDeckGameTests {
     public static void aFullDeckTakesNoMoreAndABrokenWagonDropsItsBlocks(GameTestHelper helper) {
         ServerPlayer player = InventoryCartGameTests.joinInSurvival(helper);
         CartEntity wagon = InventoryCartGameTests.placeCart(helper, CartKind.WAGON);
+        BlockPos placedAt = helper.absolutePos(new BlockPos(0, 1, 0));
         try {
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.OAK_LOG, DeckSpots.SPOT_COUNT + 1));
-            for (int spot = 0; spot <= DeckSpots.SPOT_COUNT; spot++) {
+            DeckBlock log = new DeckBlock(Blocks.OAK_LOG.defaultBlockState(), new CompoundTag());
+            for (int spot = 0; spot < DeckSpots.SPOT_COUNT; spot++) {
+                CarriedBlocks.startCarrying(player, log);
                 wagon.interact(player, InteractionHand.MAIN_HAND);
             }
+            CarriedBlocks.startCarrying(player, log);
+            wagon.interact(player, InteractionHand.MAIN_HAND);
             helper.assertTrue(wagon.deck().blockCount() == DeckSpots.SPOT_COUNT, "The deck holds 8 blocks");
-            helper.assertTrue(player.getMainHandItem().getCount() == 1, "The ninth log stays in hand");
-            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            helper.assertTrue(CarriedBlocks.carriedBlock(player).isPresent(), "The ninth log stays in the player's arms");
+            CarriedBlocks.stopCarrying(player);
+            wagon.takeFromDeck(0);
+            wagon.putOnDeck(0, DeckBlock.fromItem((BlockItem) Items.CHEST, chestHolding(new ItemStack(Items.IRON_INGOT, IRON_IN_THE_CHEST))));
             player.setShiftKeyDown(true);
             Set<UUID> itemsAlreadyNearby = DroppedItems.idsNear(player);
             for (int hit = 0; hit < InventoryServerConfig.get().carts.hitsToBreak.get(); hit++) {
                 wagon.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F);
             }
             int droppedLogs = DroppedItems.countNewNear(player, Items.OAK_LOG, itemsAlreadyNearby);
-            helper.assertTrue(wagon.isRemoved() && droppedLogs == DeckSpots.SPOT_COUNT, "Breaking the wagon drops every block on its deck");
+            helper.assertTrue(wagon.isRemoved() && droppedLogs == DeckSpots.SPOT_COUNT - 1, "Breaking the wagon drops every block on its deck");
+            ItemStack droppedChest = DroppedItems.newNear(player, Items.CHEST, itemsAlreadyNearby);
+            helper.getLevel().setBlockAndUpdate(placedAt, Blocks.CHEST.defaultBlockState());
+            BlockItem.updateCustomBlockEntityTag(helper.getLevel(), player, placedAt, droppedChest);
+            ChestBlockEntity placed = (ChestBlockEntity) helper.getLevel().getBlockEntity(placedAt);
+            helper.assertTrue(placed.countItem(Items.IRON_INGOT) == IRON_IN_THE_CHEST, "The dropped chest, placed again, still holds the iron");
         } finally {
+            CarriedBlocks.stopCarrying(player);
+            helper.getLevel().setBlockAndUpdate(placedAt, Blocks.AIR.defaultBlockState());
             wagon.discard();
             MockPlayers.leaveWorld(player);
         }
@@ -153,37 +180,6 @@ public final class InventoryWagonDeckGameTests {
             helper.assertFalse(withKey.isCanceled(), "The key's holder may");
         } finally {
             helper.getLevel().setBlockAndUpdate(chestAt, Blocks.AIR.defaultBlockState());
-            MockPlayers.leaveWorld(player);
-        }
-        helper.succeed();
-    }
-
-    /** Runs only with Carry On installed (the {@code inventory-with-carryon} setup). */
-    @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
-    public static void carriedBlocksWeighAndRideTheDeck(GameTestHelper helper) {
-        if (!ImpactsLib.isLoaded(CarryOnCompat.MOD_ID)) {
-            helper.succeed();
-            return;
-        }
-        ServerPlayer player = InventoryCartGameTests.joinInSurvival(helper);
-        CartEntity wagon = InventoryCartGameTests.placeCart(helper, CartKind.WAGON);
-        try {
-            DeckBlock fullChest = DeckBlock.fromItem((BlockItem) Items.CHEST, chestHolding(new ItemStack(Items.IRON_INGOT, IRON_IN_THE_CHEST)));
-            double emptyHanded = CarriedWeight.of(player);
-            helper.assertTrue(CarriedBlocks.canStartCarrying(player), "Empty hands can carry a block");
-            CarriedBlocks.startCarrying(player, fullChest);
-            helper.assertTrue(Math.abs(CarriedWeight.of(player) - emptyHanded - fullChest.weight()) < WEIGHT_TOLERANCE,
-                    "A carried chest weighs what it and its iron weigh");
-            wagon.interact(player, InteractionHand.MAIN_HAND);
-            helper.assertTrue(CarriedBlocks.carriedBlock(player).isEmpty() && wagon.deck().blockCount() == 1, "Right-clicking the wagon sets the carried chest on its deck");
-            wagon.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F);
-            helper.assertTrue(wagon.deck().isEmpty(), "A plain hit takes it off");
-            List<ItemStack> carriedContents = CarriedBlocks.carriedBlock(player).map(block -> ContainedItems.of(block.asItem())).orElse(List.of());
-            helper.assertTrue(carriedContents.stream().mapToInt(ItemStack::getCount).sum() == IRON_IN_THE_CHEST, "into the player's arms, iron and all");
-            CarriedBlocks.stopCarrying(player);
-        } finally {
-            CarriedBlocks.stopCarrying(player);
-            wagon.discard();
             MockPlayers.leaveWorld(player);
         }
         helper.succeed();

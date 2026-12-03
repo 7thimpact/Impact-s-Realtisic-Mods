@@ -7,7 +7,8 @@ import java.util.Optional;
 
 /**
  * Blocks players carry in their arms with Carry On: they load onto a Wagon's deck, come off it into the player's arms,
- * and weigh what they and their contents weigh toward the player's load. Without Carry On nobody carries anything.
+ * and weigh what they and their contents weigh toward the player's load. Carry On is required; its Forge code sits
+ * behind {@link CarriedBlockBackend} so this module keeps compiling against vanilla alone.
  */
 public final class CarriedBlocks {
     private static volatile CarriedBlockBackend backend = CarriedBlockBackend.NONE;
@@ -15,7 +16,7 @@ public final class CarriedBlocks {
     private CarriedBlocks() {
     }
 
-    /** Called once by the Forge module, during mod construction, when Carry On is installed. */
+    /** Called once by the Forge module, during mod construction. */
     public static void useBackend(CarriedBlockBackend carryBackend) {
         backend = carryBackend;
     }

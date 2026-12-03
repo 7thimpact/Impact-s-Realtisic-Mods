@@ -63,6 +63,7 @@ public final class InventoryTranslations {
     public static final String CART_TOOLTIP = "tooltip.impactsinventory.cart";
     public static final String WAGON_DECK_TOOLTIP = "tooltip.impactsinventory.wagon_deck";
     public static final String DECK_FULL = "message.impactsinventory.deck_full";
+    public static final String DECK_HANDS_FULL = "message.impactsinventory.deck_hands_full";
     public static final String HARNESS_TOOLTIP = "tooltip.impactsinventory.harness";
     public static final String CUTS_TOOLTIP = "tooltip.impactsinventory.cuts";
     public static final String UNCUT_TOOLTIP = "tooltip.impactsinventory.uncut";
@@ -108,8 +109,9 @@ public final class InventoryTranslations {
         english.put("entity." + InventoryMod.MOD_ID + ".metal_wheelbarrow", "Iron Wheelbarrow");
         english.put("entity." + InventoryMod.MOD_ID + ".wagon", "Wooden Wagon");
         english.put(CART_TOOLTIP, "Right-click to walk with it, sneak-right-click to open it, sneak-attack a few times to break it");
-        english.put(WAGON_DECK_TOOLTIP, "Its deck holds 8 blocks: right-click it with a block (or one carried with Carry On), attack it to take one off");
+        english.put(WAGON_DECK_TOOLTIP, "Its deck holds 8 blocks: carry one to it with Carry On and right-click to set it down; attack it with empty hands to lift one off");
         english.put(DECK_FULL, "The wagon's deck is full");
+        english.put(DECK_HANDS_FULL, "Empty both hands to lift a block off the deck");
         english.put(HARNESS_TOOLTIP, "No longer needed: Wagons hitch to any saddled mob");
         english.put("block." + InventoryMod.MOD_ID + ".keyed_chest", "Keyed Chest");
         english.put("block." + InventoryMod.MOD_ID + ".netherite_keyed_chest", "Netherite Keyed Chest");

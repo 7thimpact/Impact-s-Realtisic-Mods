@@ -75,9 +75,10 @@ Made with AI: written in large part by Claude Code (Anthropic). Forks must discl
     ordering="NONE"
     side="BOTH"
 
+# Blocks are lifted, carried and set on the Wagon's deck with Carry On.
 [[dependencies.${mod_id}]]
     modId="carryon"
-    mandatory=false
+    mandatory=true
     versionRange="[2.1,)"
-    ordering="NONE"
+    ordering="AFTER"
     side="BOTH"

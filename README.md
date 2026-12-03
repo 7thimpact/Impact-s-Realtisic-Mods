@@ -7,7 +7,7 @@ A family of Minecraft mods that make survival more hands-on. Each mod works on i
 | Mod | Mod ID | What it adds | Status |
 | --- | --- | --- | --- |
 | [Impact's Lib](impacts-lib/SPEC.md) | `impactslib` | Shared systems every Impact mod needs. Required by all of them, and itself requires [playerAnimator](https://www.curseforge.com/minecraft/mc-mods/playeranimator) and [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) | Core done |
-| [Impact's Realistic Inventory](impacts-inventory/SPEC.md) | `impactsinventory` | Two hand slots, nine pockets, satchels and backpacks. | Working on its own; integrations come with the other mods |
+| [Impact's Realistic Inventory](impacts-inventory/SPEC.md) | `impactsinventory` | Two hand slots, four pockets, weight, bags, wheelbarrows, a wagon with a block deck and keyed chests. Also requires [Carry On](https://modrinth.com/mod/carry-on) | Done on 1.20.1 Forge |
 | [Impact's Realistic Food](impacts-food/SPEC.md) | `impactsfood` | Knives, boiling, soups, spit roasting, cooking styles and baking | Done on 1.20.1 Forge, with Vitality; Crafting integration comes with Crafting |
 | [Impact's Realistic Vitality](impacts-vitality/SPEC.md) | `impactsvitality` | Thirst, temperature and air | Done on 1.20.1 Forge, standalone; Crafting integration comes with Crafting |
 | [Impact's Realistic Crafting](impacts-crafting/SPEC.md) | `impactscrafting` | Multi-step crafting from shared parts, timed and tiered tables. Also requires Salty's Realistic Forging | Done on 1.20.1 Forge |
@@ -30,7 +30,7 @@ Minecraft 1.20.1 builds and runs on Java 17. Gradle itself can run on a newer Ja
 ./gradlew build
 ```
 
-Every mod's jar is collected in `build/mods/` at the top of the repository (each one is also in `<mod>/forge/build/libs/`). Every mod also needs playerAnimator and Curios API in your mods folder (Impact's Lib requires them), and Impact's Realistic Crafting needs Salty's Realistic Forging. To build and test Crafting, put SRF's jar in `libs/realisticforgingores-4.1.6.jar` (git-ignored). To run a mod's GameTests on a headless server:
+Every mod's jar is collected in `build/mods/` at the top of the repository (each one is also in `<mod>/forge/build/libs/`). Every mod also needs playerAnimator and Curios API in your mods folder (Impact's Lib requires them), Impact's Realistic Inventory needs Carry On, and Impact's Realistic Crafting needs Salty's Realistic Forging. To build and test Crafting, put SRF's jar in `libs/realisticforgingores-4.1.6.jar` (git-ignored). To run a mod's GameTests on a headless server:
 
 ```
 ./gradlew :impacts-lib:forge:runGameTestServer

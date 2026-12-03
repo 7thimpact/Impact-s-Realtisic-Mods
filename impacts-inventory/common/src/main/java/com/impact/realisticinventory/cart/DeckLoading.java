@@ -1,6 +1,5 @@
 package com.impact.realisticinventory.cart;
 
-import com.impact.lib.item.ImpactsItems;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.carry.CarriedBlocks;
@@ -10,8 +9,6 @@ import com.impact.realisticinventory.pack.InventoryTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.ChestBlock;
@@ -25,13 +22,12 @@ import java.util.OptionalInt;
 import java.util.function.IntPredicate;
 
 /**
- * Putting blocks on a Wagon's deck and taking them off:
+ * Putting blocks on a Wagon's deck and taking them off, always in the arms through Carry On (which Inventory requires):
  * <ul>
- *   <li>right-click the wagon while carrying a block with Carry On: the block, and whatever is stored in it, goes onto
- *       the spot you aim at, or the first free one;</li>
- *   <li>right-click the wagon holding a block item: one goes on the same way;</li>
- *   <li>attack the wagon without sneaking: the block you aim at (or the last one) comes off. With Carry On and both
- *       hands empty you carry it off in your arms; otherwise it comes off as its item, carrying what was stored in it.</li>
+ *   <li>right-click the wagon while carrying a block: the block, and whatever is stored in it, goes onto the spot you
+ *       aim at, or the first free one;</li>
+ *   <li>attack the wagon with both hands empty and without sneaking: the block you aim at (or the last one) comes off
+ *       into your arms. With something in your hands you're told to empty them.</li>
  * </ul>
  * Only solid, single-piece blocks with an item ride: no beds, doors or blocks in {@code #impactsinventory:wagon_deck_refuses}.
  */
@@ -42,13 +38,10 @@ public final class DeckLoading {
     private DeckLoading() {
     }
 
-    /** Right-click on a wagon. False when the player carries no block and holds no block item that can ride, so the click does what it usually does. */
+    /** Right-click on a wagon. False when the player carries no block that can ride, so the click does what it usually does. */
     public static boolean load(CartEntity wagon, Player player) {
         Optional<DeckBlock> carried = CarriedBlocks.carriedBlock(player).filter(block -> canRide(block.state()));
-        ItemStack held = player.getMainHandItem();
-        Optional<DeckBlock> fromHand = held.getItem() instanceof BlockItem blockItem ? Optional.of(DeckBlock.fromItem(blockItem, held)) : Optional.empty();
-        Optional<DeckBlock> loaded = carried.or(() -> fromHand.filter(block -> canRide(block.state())));
-        if (loaded.isEmpty()) {
+        if (carried.isEmpty()) {
             return false;
         }
         OptionalInt aimed = aimedSpot(wagon, player, wagon.deck()::isFree);
@@ -60,34 +53,29 @@ public final class DeckLoading {
         if (wagon.level().isClientSide) {
             return true;
         }
-        if (carried.isPresent()) {
-            CarriedBlocks.stopCarrying(player);
-        } else if (!player.getAbilities().instabuild) {
-            held.shrink(1);
-        }
-        DeckBlock block = new DeckBlock(standalone(loaded.get().state()), loaded.get().blockEntityData());
+        CarriedBlocks.stopCarrying(player);
+        DeckBlock block = new DeckBlock(standalone(carried.get().state()), carried.get().blockEntityData());
         wagon.putOnDeck(spot.getAsInt(), block);
         LOG.debug(InventoryLogCategories.CARTS, "block loaded onto deck", "block", block.state().getBlock().getDescriptionId(), "spot", spot.getAsInt(),
-                "carried", carried.isPresent(), "by", player.getScoreboardName());
+                "by", player.getScoreboardName());
         return true;
     }
 
-    /** A plain attack on a wagon: the aimed (or last) block comes off to the attacker. False when the deck is empty. */
+    /** A plain attack on a wagon: the aimed (or last) block comes off into the attacker's arms. False when the deck is empty. */
     public static boolean takeOff(CartEntity wagon, Player player) {
         OptionalInt aimed = aimedSpot(wagon, player, filled -> !wagon.deck().isFree(filled));
         OptionalInt spot = aimed.isPresent() ? aimed : wagon.deck().lastFilledSpot();
         if (spot.isEmpty()) {
             return false;
         }
-        boolean carriesIt = CarriedBlocks.canStartCarrying(player);
+        if (!CarriedBlocks.canStartCarrying(player)) {
+            player.displayClientMessage(Component.translatable(InventoryTranslations.DECK_HANDS_FULL), true);
+            return true;
+        }
         wagon.takeFromDeck(spot.getAsInt()).ifPresent(block -> {
-            if (carriesIt) {
-                CarriedBlocks.startCarrying(player, block);
-            } else {
-                ImpactsItems.giveOrDrop(player, block.asItem());
-            }
+            CarriedBlocks.startCarrying(player, block);
             LOG.debug(InventoryLogCategories.CARTS, "block taken off deck", "block", block.state().getBlock().getDescriptionId(), "spot", spot.getAsInt(),
-                    "carried", carriesIt, "by", player.getScoreboardName());
+                    "by", player.getScoreboardName());
         });
         return true;
     }

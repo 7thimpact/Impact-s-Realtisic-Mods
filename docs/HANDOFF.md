@@ -12,7 +12,7 @@ This file is for each AI session that picks up a piece of this project. Read it 
 - **Checks:**
   - The full build passes (`./gradlew build`).
   - Every mod's GameTests pass.
-  - All 15 family setups pass (`./gradlew runFamilyTestSetups`), log checks included.
+  - All 14 family setups pass (`./gradlew runFamilyTestSetups`), log checks included.
 - **Released (Dec 2026):** the multiplayer check (`tools/multiplayer-check.sh test-setups/all-four`) passes, and the
   current jars (Lib 2.2.a, Inventory 4.0.a, Food 4.0.a, Vitality 3.1.b, Crafting 3.0.a) are in `releases/1.20.1-forge/`
   with `impacts-mods-1.20.1-4.0.a.zip`. A mod that changes again gets a new version and new jars there.
@@ -101,7 +101,7 @@ release.
   Tool Belt is checked (its swap uses the main hand; the belt's tools weigh something) and has the setup
   `inventory-with-toolbelt`, which needs `libs/ToolBelt-1.20.1-1.20.03.jar`.
 - **4.1.a (Dec 2026)** is done on branch `claude`: the Wagon's 4×2 block deck (blocks weigh with their contents),
-  optional Carry On support (setup `inventory-with-carryon`, from Modrinth's Maven), and the Wheelwright's Bench, where
+  Carry On as a required mod (from Modrinth's Maven; blocks go on and off the deck only in the arms), and the Wheelwright's Bench, where
   wheels and carts are built. Keyed chests and the punch cutter have harder recipes, with versions from Crafting's
   parts. See the SPEC's last "Implementation changes" entry.
 - **Release jars** for Inventory 4.1.a and Food 4.0.b aren't in `releases/1.20.1-forge/` yet.

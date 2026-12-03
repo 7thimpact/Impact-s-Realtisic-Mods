@@ -10,7 +10,7 @@ Impact's Realistic Inventory (IRI) shrinks what a player carries to what two han
 
 - Minecraft **1.20.1**, **Forge** (Java 17), the same as the other Impact mods.
 - Mod ID: `impactsinventory`, package `com.impact.realisticinventory`. Display name: Impact's Realistic Inventory.
-- **Requires Impact's Lib** (`impactslib`) as a separate download, like every Impact mod.
+- **Requires Impact's Lib** (`impactslib`) as a separate download, like every Impact mod, and **Carry On** (`carryon`, since 4.1.a) for lifting and carrying blocks.
 - Optional: [Impact's Realistic Crafting](https://claude.ai/artifact/SaBQus4NifLnCSbvWYGWWL) (IRC), [Impact's Realistic Food](https://claude.ai/artifact/H85Ku1ujPuD8QUSVhTsUAF) (IRF), [Impact's Realistic Vitality](https://claude.ai/artifact/1MFojaKLikF4TDVS8HSyyS) (IRV), JEI, and Salty's Realistic Forging (SRF). It has to work with every vanilla and modded container screen.
 
 **Goals**
@@ -324,18 +324,17 @@ Changes made during implementation, following the handoff rule "follow the API a
 
 
 - **Wagon deck, Carry On and the Wheelwright's Bench (4.1.a, Dec 2026):**
-  - **Block deck:** the Wagon carries 8 blocks on a 4x2 deck (`cart.WagonDeck`, saved as `Deck`, with `Spot`, `State` and `BlockEntity` on each block), drawn at half size on its bed. Right-clicking the Wagon with a block item, or while carrying a block with Carry On, puts the block on the spot you aim at, or the first free one. A plain attack takes off the aimed (or last) block. With Carry On and empty hands you carry it off; otherwise it comes off as its item, with what was stored in it under vanilla's `BlockEntityTag`, so placing it restores the contents.
+  - **Block deck:** the Wagon carries 8 blocks on a 4x2 deck (`cart.WagonDeck`, saved as `Deck`, with `Spot`, `State` and `BlockEntity` on each block), drawn at half size on its bed. Blocks go on and come off only in the player's arms, through Carry On: right-clicking the Wagon while carrying a block sets it on the spot you aim at, or the first free one, and a plain attack with both hands empty lifts the aimed (or last) block off into your arms, with whatever is stored in it. With something in your hands you're told to empty them. A held block item does nothing.
     - Only solid, single-piece blocks with an item ride: no beds, doors or other two-part blocks, nothing unbreakable, and nothing in `#impactsinventory:wagon_deck_refuses` (budding amethyst, spawners). A double chest's half rides as a single chest, and nothing rides waterlogged.
     - `carts.deckEnabled` (SERVER, on) turns loading off. Blocks already on a deck stay and still weigh their share.
-    - Breaking the Wagon drops its deck blocks as items, contents included.
+    - Breaking the Wagon drops its deck blocks as items, contents included (under vanilla's `BlockEntityTag`, so placing one restores them).
   - **Weight:** a deck block weighs its item plus everything stored in it, through `PackWeights.weightOf`. A cart's load now counts nested containers too: a shulker box, a bundle, or a chest item holding items.
-  - **Carry On (optional, Tschipp's, Modrinth `carry-on` 2.1.2.7):**
-    - Inventory compiles against it (`mod_compiles_with_modrinth`), and `mods.toml` lists it as optional (`[2.1,)`).
-    - Its code is in `forge/compat/carryon`, behind `carry.CarriedBlockBackend` in `common`.
+  - **Carry On is required** (Tschipp's, Modrinth `carry-on` 2.1.2.7; decided by the user, Dec 2026, so Inventory uses its lifting and carrying for all of its block handling):
+    - `mod_requires_modrinth=carry-on:2.1.2.7`, so every run and family setup with Inventory loads it, and `mods.toml` makes `carryon` mandatory (`[2.1,)`).
+    - Its code is in `forge/carryon` (`CarryOnCarriedBlocks`), registered during mod construction behind `carry.CarriedBlockBackend` in `common`, so `common` still compiles against vanilla alone.
     - A carried block weighs on its carrier like a block item with its contents.
     - Carts are in `#carryon:entity_blacklist`, so they can't be picked up.
     - A locked Keyed Chest can't be broken, or lifted with Carry On (which posts a break event first), by anyone without its Key (`InventoryForgeEvents.onBreakBlock`).
-    - The family setup `inventory-with-carryon` loads it from Modrinth's Maven.
   - **Wheelwright's Bench** (`wheelwright` package; block and item `wheelwrights_bench`):
     - A 3x3 grid with its own recipe type, `impactsinventory:wheelwright`: a shaped recipe that crafting tables never see and the recipe book leaves out. JEI has its own page for it, with a recipe transfer.
     - The bench's own result slot takes each ingredient's remainder from the bench's recipe. Vanilla's result slot would look up crafting-table recipes for remainders, and these aren't crafting-table recipes.
@@ -349,4 +348,4 @@ Changes made during implementation, following the handoff rule "follow the API a
     - Obsidian Keyed Chest: 8 obsidian around the chest.
     - Iron Punch Cutter: a piston press with iron over smooth stone, or with Crafting, iron rods, plates and an iron chisel.
   - Recipes written through Lib's `ForeignRecipeBuilder` have no recipe-book unlock advancement. The bench's recipes aren't in the recipe book anyway, and JEI shows them all.
-  - **Checked by** `InventoryWagonDeckGameTests` (what rides, contents' weight, contents kept when placed, a full deck, the broken wagon's drops, locked chests, Carry On when it's loaded) and `InventoryWheelwrightGameTests` (bench-only recipes on wheels, using up ingredients, giving back the grid).
+  - **Checked by** `InventoryWagonDeckGameTests` (what rides, a carried chest's weight on the player and the wagon, held items staying in hand, lifting off with empty hands, a full deck, the broken wagon's drops and their contents, locked chests) and `InventoryWheelwrightGameTests` (bench-only recipes on wheels, using up ingredients, giving back the grid).

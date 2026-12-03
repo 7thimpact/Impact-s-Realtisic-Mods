@@ -67,7 +67,7 @@ These come from `impacts-lib/SPEC.md` ("Integration API and rules").
   | Mod | Requires |
   | --- | --- |
   | Lib | playerAnimator, Curios |
-  | Inventory | Lib (so also playerAnimator and Curios) |
+  | Inventory | Lib (so also playerAnimator and Curios) and Carry On |
   | Crafting | Lib and Salty's Realistic Forging |
   | Food | Lib and Crafting (so also SRF) |
   | Vitality | Lib, Cold Sweat, Thin Air (with Puzzles Lib) and Thirst Was Taken 2 |

@@ -3,8 +3,9 @@ package com.impact.realisticinventory.forge;
 import com.impact.lib.forge.ForgeModConstruction;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.InventoryStartup;
+import com.impact.realisticinventory.carry.CarriedBlocks;
+import com.impact.realisticinventory.forge.carryon.CarryOnCarriedBlocks;
 import com.impact.realisticinventory.forge.client.InventoryForgeClient;
-import com.impact.realisticinventory.forge.compat.carryon.CarryOnCompat;
 import com.impact.realisticinventory.forge.condition.BackSlotEnabledCondition;
 import com.impact.realisticinventory.forge.condition.ChestSlotEnabledCondition;
 import com.impact.realisticinventory.forge.condition.PacksEnabledCondition;
@@ -13,7 +14,6 @@ import com.impact.realisticinventory.forge.datagen.InventoryDataGenerators;
 import com.impact.realisticinventory.forge.enchantment.InventoryEnchantments;
 import com.impact.realisticinventory.inventory.SlotLocks;
 import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
@@ -28,9 +28,7 @@ public final class ImpactsInventoryForge {
         InventoryEnchantments.register();
         InventoryCurios.register(context.getModEventBus());
         InventoryForgeEvents.register();
-        if (ModList.get().isLoaded(CarryOnCompat.MOD_ID)) {
-            CarryOnCompat.register();
-        }
+        CarriedBlocks.useBackend(new CarryOnCarriedBlocks());
         SlotLocks.registerLockedSlotRule(ForgeSlotLocks::isLockedItemHandlerSlot);
         context.getModEventBus().addListener(InventoryDataGenerators::onGatherData);
         context.getModEventBus().addListener(ImpactsInventoryForge::onRegister);

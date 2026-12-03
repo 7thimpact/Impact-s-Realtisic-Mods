@@ -259,7 +259,7 @@ The user's Mods.md replaces the earlier design where they differ (features it do
 
 ## Wagon deck and Wheelwright's Bench (Dec 2026)
 
-- [x] Inventory 4.1.a: the Wagon's 4×2 block deck (blocks weigh with what's stored in them; nested containers count); Carry On support (carried blocks weigh and ride the deck; the `inventory-with-carryon` setup); the Wheelwright's Bench with wheels, where carts are built; harder Keyed Chest and Iron Punch Cutter recipes
+- [x] Inventory 4.1.a: the Wagon's 4×2 block deck (blocks weigh with what's stored in them; nested containers count); Carry On required (carried blocks weigh and are how blocks get on and off the deck); the Wheelwright's Bench with wheels, where carts are built; harder Keyed Chest and Iron Punch Cutter recipes
 - [x] Food 4.0.b: harder Cooking Slab recipes
 - [ ] Release jars for Inventory 4.1.a and Food 4.0.b
 

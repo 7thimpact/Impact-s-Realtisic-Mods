@@ -1,4 +1,4 @@
-package com.impact.realisticinventory.forge.compat.carryon;
+package com.impact.realisticinventory.forge.carryon;
 
 import com.impact.realisticinventory.carry.CarriedBlockBackend;
 import com.impact.realisticinventory.cart.DeckBlock;
