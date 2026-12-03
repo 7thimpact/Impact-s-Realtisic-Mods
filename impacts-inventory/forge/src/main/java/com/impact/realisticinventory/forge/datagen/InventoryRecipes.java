@@ -10,6 +10,8 @@ import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.cart.CartKind;
 import com.impact.realisticinventory.cart.Carts;
 import com.impact.realisticinventory.forge.condition.PacksEnabledCondition;
+import com.impact.realisticinventory.lock.KeyedChestKind;
+import com.impact.realisticinventory.lock.Locks;
 import com.impact.realisticinventory.pack.InventoryItems;
 import com.impact.realisticinventory.pack.PackItem;
 import com.impact.realisticinventory.pack.PackKind;
@@ -19,11 +21,13 @@ import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.crafting.conditions.ICondition;
 
 import java.util.function.Consumer;
@@ -55,6 +59,26 @@ final class InventoryRecipes extends RecipeProvider {
         buildRecipesAlone(output);
         buildRecipesWithCrafting(output);
         buildCartRecipes(output);
+        buildLockRecipes(output);
+    }
+
+    // The same with or without Crafting: an iron latch on a chest, then netherite or obsidian over it, and the cutter's iron press on smooth stone.
+    private void buildLockRecipes(Consumer<FinishedRecipe> output) {
+        Block woodenChest = Locks.keyedChest(KeyedChestKind.WOODEN);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, woodenChest)
+                .requires(Items.CHEST).requires(Items.IRON_INGOT)
+                .unlockedBy("has_chest", has(Items.CHEST)).save(output);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, Locks.keyedChest(KeyedChestKind.NETHERITE))
+                .requires(woodenChest).requires(Items.NETHERITE_INGOT)
+                .unlockedBy("has_netherite_ingot", has(Items.NETHERITE_INGOT)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, Locks.keyedChest(KeyedChestKind.OBSIDIAN))
+                .pattern(" O ").pattern("OKO").pattern(" O ")
+                .define('O', Items.OBSIDIAN).define('K', woodenChest)
+                .unlockedBy("has_obsidian", has(Items.OBSIDIAN)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, Locks.punchCutter())
+                .pattern(" I ").pattern("III").pattern("SSS")
+                .define('I', Items.IRON_INGOT).define('S', Items.SMOOTH_STONE)
+                .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT)).save(output);
     }
 
     // The same with or without Crafting: wood, copper or iron trays on a wheel, and a chest on a wheeled bed.

@@ -20,6 +20,7 @@ public final class InventoryServerConfig {
     public final PackSettings packs;
     public final EncumbranceSettings encumbrance;
     public final CartSettings carts;
+    public final LockSettings locks;
     public final PackEnchantmentSettings packEnchantments;
     public final FirstJoinSettings firstJoin;
     public final ConfigFile file;
@@ -46,6 +47,9 @@ public final class InventoryServerConfig {
         builder.popSection();
         builder.pushSection("carts", "Wheelbarrows and wagons.");
         carts = new CartSettings(builder);
+        builder.popSection();
+        builder.pushSection("locks", "Keyed Chests and the Iron Punch Cutter.");
+        locks = new LockSettings(builder);
         builder.popSection();
         builder.pushSection("firstJoin", "Joining a world with items in now-locked slots.");
         firstJoin = new FirstJoinSettings(builder);
@@ -297,6 +301,18 @@ public final class InventoryServerConfig {
                     "Levels of Slowness (15% each) a player pulling a Wagon by hand gets on top of its weight; a saddled mob doesn't.");
             hitsToBreak = builder.defineInteger("hitsToBreak", 3, 1, 100, "Sneak-attacks it takes to break a cart back into its item.");
             letGoDistance = builder.defineDouble("letGoDistance", 8.0, 2.0, 64.0, "A cart further than this from whoever pulls it is let go.");
+        }
+    }
+
+    public static final class LockSettings {
+        private static final int MAXIMUM_IRON_COST = 64;
+
+        public final ConfigValue<Integer> keyIronCost;
+        public final ConfigValue<Integer> lockIronCost;
+
+        private LockSettings(ConfigSpecBuilder builder) {
+            keyIronCost = builder.defineInteger("keyIronCost", 1, 1, MAXIMUM_IRON_COST, "Iron ingots the Iron Punch Cutter uses for a Key.");
+            lockIronCost = builder.defineInteger("lockIronCost", 4, 1, MAXIMUM_IRON_COST, "Iron ingots the Iron Punch Cutter uses for a Lock (a 2x2 plate).");
         }
     }
 }

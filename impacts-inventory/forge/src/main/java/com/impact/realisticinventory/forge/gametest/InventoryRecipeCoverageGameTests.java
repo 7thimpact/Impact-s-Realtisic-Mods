@@ -23,8 +23,11 @@ import java.util.stream.Stream;
 @PrefixGameTestTemplate(false)
 public final class InventoryRecipeCoverageGameTests {
     private static final String RETIRED_HARNESS = "harness";
-    /** Items with no recipe on purpose: the retired packs and Harness, which only old worlds hold. */
-    private static final Set<String> HAND_MADE = Stream.concat(Arrays.stream(RetiredPack.values()).map(RetiredPack::itemPath), Stream.of(RETIRED_HARNESS))
+    // Keys and Locks are punched at the Iron Punch Cutter instead.
+    private static final String KEY = "key";
+    private static final String LOCK = "lock";
+    /** Items with no recipe on purpose: the retired packs and Harness, which only old worlds hold, and what the punch cutter makes. */
+    private static final Set<String> HAND_MADE = Stream.concat(Arrays.stream(RetiredPack.values()).map(RetiredPack::itemPath), Stream.of(RETIRED_HARNESS, KEY, LOCK))
             .collect(Collectors.toSet());
 
     private InventoryRecipeCoverageGameTests() {

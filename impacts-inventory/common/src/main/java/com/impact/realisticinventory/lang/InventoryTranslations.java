@@ -62,6 +62,14 @@ public final class InventoryTranslations {
 
     public static final String CART_TOOLTIP = "tooltip.impactsinventory.cart";
     public static final String HARNESS_TOOLTIP = "tooltip.impactsinventory.harness";
+    public static final String CUTS_TOOLTIP = "tooltip.impactsinventory.cuts";
+    public static final String UNCUT_TOOLTIP = "tooltip.impactsinventory.uncut";
+    public static final String LOCK_TOOLTIP = "tooltip.impactsinventory.lock";
+    public static final String CHEST_LOCKED = "message.impactsinventory.chest_locked";
+    public static final String LOCK_UNCUT = "message.impactsinventory.lock_uncut";
+    public static final String PUNCH_CUTTER_TITLE = "container.impactsinventory.iron_punch_cutter";
+    public static final String CUT_KEY_BUTTON = "button.impactsinventory.cut_key";
+    public static final String CUT_LOCK_BUTTON = "button.impactsinventory.cut_lock";
 
     public static final Map<String, String> ENGLISH = englishText();
 
@@ -96,6 +104,20 @@ public final class InventoryTranslations {
         english.put("entity." + InventoryMod.MOD_ID + ".wagon", "Wooden Wagon");
         english.put(CART_TOOLTIP, "Right-click to walk with it, sneak-right-click to open it, sneak-attack a few times to break it");
         english.put(HARNESS_TOOLTIP, "No longer needed: Wagons hitch to any saddled mob");
+        english.put("block." + InventoryMod.MOD_ID + ".keyed_chest", "Keyed Chest");
+        english.put("block." + InventoryMod.MOD_ID + ".netherite_keyed_chest", "Netherite Keyed Chest");
+        english.put("block." + InventoryMod.MOD_ID + ".obsidian_keyed_chest", "Obsidian Keyed Chest");
+        english.put("block." + InventoryMod.MOD_ID + ".iron_punch_cutter", "Iron Punch Cutter");
+        english.put("item." + InventoryMod.MOD_ID + ".key", "Key");
+        english.put("item." + InventoryMod.MOD_ID + ".lock", "Lock");
+        english.put(CUTS_TOOLTIP, "Cut %s");
+        english.put(UNCUT_TOOLTIP, "Not cut yet");
+        english.put(LOCK_TOOLTIP, "Use on a Keyed Chest to lock it to the Key cut the same way");
+        english.put(CHEST_LOCKED, "It's locked. You need its key in your hand.");
+        english.put(LOCK_UNCUT, "Cut this lock at an Iron Punch Cutter first");
+        english.put(PUNCH_CUTTER_TITLE, "Iron Punch Cutter");
+        english.put(CUT_KEY_BUTTON, "Key");
+        english.put(CUT_LOCK_BUTTON, "Lock");
         english.put(packName(PackKind.SLING_BAG), "Leather Sling Bag");
         english.put(packName(PackKind.LEATHER_BACKPACK), "Leather Backpack");
         english.put(packName(PackKind.WOOL_BACKPACK), "Wool Backpack");

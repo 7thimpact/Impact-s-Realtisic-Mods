@@ -5,6 +5,7 @@ import com.impact.lib.registry.CreativeTabs;
 import com.impact.lib.registry.ModRegistrar;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.cart.Carts;
+import com.impact.realisticinventory.lock.Locks;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -60,6 +61,7 @@ public final class InventoryItems {
     public static List<Item> creativeTabItems() {
         List<Item> items = new ArrayList<>(packs());
         items.addAll(Carts.items());
+        items.addAll(Locks.items());
         return items;
     }
 

@@ -2,10 +2,13 @@ package com.impact.realisticinventory.forge.datagen;
 
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.cart.Carts;
+import com.impact.realisticinventory.lock.KeyedChestKind;
+import com.impact.realisticinventory.lock.Locks;
 import com.impact.realisticinventory.pack.PackKind;
 import com.impact.realisticinventory.pack.RetiredPack;
 import net.minecraft.data.PackOutput;
 import net.minecraftforge.client.model.generators.ItemModelProvider;
+import net.minecraftforge.client.model.generators.ModelFile;
 import net.minecraftforge.common.data.ExistingFileHelper;
 
 /** Item models: each bag (and each retired pack) is a flat item with a dyed leather layer and an undyed layer for buckles and the frame; carts and the old Harness are flat items. */
@@ -28,6 +31,17 @@ final class InventoryItemModels extends ItemModelProvider {
         }
         Carts.items().forEach(this::basicItem);
         basicItem(Carts.harness());
+        basicItem(Locks.key());
+        basicItem(Locks.lock());
+        for (KeyedChestKind kind : KeyedChestKind.values()) {
+            blockItem(kind.path);
+        }
+        blockItem("iron_punch_cutter");
+    }
+
+    // The block models come from the block state provider, which may run after this one, so they're named unchecked.
+    private void blockItem(String path) {
+        getBuilder(path).parent(new ModelFile.UncheckedModelFile(modLoc("block/" + path)));
     }
 
     private void layeredItem(String itemPath, String textureName) {

@@ -12,10 +12,12 @@ import com.impact.realisticinventory.client.InventoryKeys;
 import com.impact.realisticinventory.client.PackItemColors;
 import com.impact.realisticinventory.client.PackScreen;
 import com.impact.realisticinventory.client.PlacedPackRenderer;
+import com.impact.realisticinventory.client.PunchCutterScreen;
 import com.impact.realisticinventory.client.RealisticInventoryScreen;
 import com.impact.realisticinventory.client.WeightReadout;
 import com.impact.realisticinventory.client.WornPackModels;
 import com.impact.realisticinventory.inventory.InventoryLocks;
+import com.impact.realisticinventory.lock.Locks;
 import com.impact.realisticinventory.pack.InventoryItems;
 import com.impact.realisticinventory.pack.PackLook;
 import com.impact.realisticinventory.pack.PackMenus;
@@ -65,7 +67,10 @@ public final class InventoryForgeClient {
 
     private static void onClientSetup(FMLClientSetupEvent event) {
         HudLayout.publishHotbarBounds(InventoryMod.MOD_ID, HandsHotbarRenderer::bounds);
-        event.enqueueWork(() -> MenuScreens.register(PackMenus.packMenuType(), PackScreen::new));
+        event.enqueueWork(() -> {
+            MenuScreens.register(PackMenus.packMenuType(), PackScreen::new);
+            MenuScreens.register(Locks.punchCutterMenuType(), PunchCutterScreen::new);
+        });
         PackCurioRenderer packRenderer = new PackCurioRenderer();
         InventoryItems.packs().forEach(pack -> CuriosRendererRegistry.register(pack, () -> packRenderer));
     }
