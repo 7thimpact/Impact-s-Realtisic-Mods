@@ -246,7 +246,7 @@ Plan: `docs/plans/playtest-3.md`.
 - [x] P2 Crafting: SRF's tongs hold hot items (#3)
 - [x] Changes #1, #2, #3, #6, #7, #8, #9, #10, #11 (wagons with their own inventory; the block deck later) and bugs B2, B3, B4, B5, B6
 - Split between several AI sessions from here (Dec 2026): see `docs/HANDOFF.md` for branches, file ownership and the open work by area. Every family setup already passes on the base branch.
-- [ ] Finish: every family setup passes, screenshots, Inventory, Food, Vitality and Crafting at 3.0.a, Lib at 2.1.a, release jars
+- [x] Finish: replaced by the 4.0.a release below (every family setup passes, release jars); screenshots stay with the release session
 
 ## Mods.md overhaul, 4.0.a (Dec 2026)
 

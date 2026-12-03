@@ -122,7 +122,8 @@ release.
   4.1.6 jar). See `impacts-crafting/docs/srf-notes.md` and `impacts-lib/docs/srf-notes.md`.
 
 ### Food (`impacts-food/`)
-- No open items from the third playtest.
+- **Mods.md overhaul (4.0.a, Dec 2026)** is done on branch `claude`; see the SPEC's last "Implementation changes" entry.
+  Food still requires Crafting (the user kept it, Dec 2026). No open items.
 
 ### Release (one session, after every branch is merged)
 1. Run `./gradlew build` and `./gradlew runFamilyTestSetups --continue` on the merged base branch.
