@@ -6,8 +6,8 @@ This file is for each AI session that picks up a piece of this project. Read it 
 ## Where things stand
 
 - Base branch: `claude/minecraft-mods-dev-tz2j7p`, at commit `c52db75` or later. Everything below is on it.
-- **Versions:** Inventory and Food are 4.0.a (the user's Mods.md overhaul, Dec 2026); Lib is 2.2.a; Vitality and
-  Crafting are 3.0.a (the third playtest's add-on pivot, `docs/plans/playtest-3.md`).
+- **Versions:** Inventory and Food are 4.0.a (the user's Mods.md overhaul, Dec 2026); Lib is 2.2.a; Vitality is
+  3.1.b; Crafting is 3.0.a (the third playtest's add-on pivot, `docs/plans/playtest-3.md`).
 - **Checks:**
   - The full build passes (`./gradlew build`).
   - Every mod's GameTests pass.
