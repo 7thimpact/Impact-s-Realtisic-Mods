@@ -23,7 +23,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -40,6 +42,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /** Weight and Heavy Loads: what packs weigh and slow, the levels, and the pack enchantments that lighten them. */
@@ -52,6 +55,7 @@ public final class InventoryEncumbranceGameTests {
     private static final double SPEED_TOLERANCE = 1.0E-4;
     private static final int TICKS_TO_WATCH = 30;
     private static final int TICKS_PER_SECOND = 20;
+    private static final String TOOL_BELT_MOD_ID = "toolbelt";
     private static final int FOLD_SECONDS = 40;
 
     private InventoryEncumbranceGameTests() {
@@ -128,6 +132,25 @@ public final class InventoryEncumbranceGameTests {
             PackEffects.tick(player);
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - normalSpeed * 0.975) < SPEED_TOLERANCE, "Feathering I halves it");
         });
+    }
+
+    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
+    public static void otherModsContainersWeighWhatsInside(GameTestHelper helper) {
+        ItemStack cobblestone = new ItemStack(Items.COBBLESTONE, 64);
+        ItemStack shulkerBox = new ItemStack(Items.SHULKER_BOX);
+        CompoundTag blockEntity = new CompoundTag();
+        ContainerHelper.saveAllItems(blockEntity, NonNullList.of(ItemStack.EMPTY, cobblestone.copy()));
+        shulkerBox.getOrCreateTag().put("BlockEntityTag", blockEntity);
+        double emptyBox = ItemWeights.of(new ItemStack(Items.SHULKER_BOX));
+        helper.assertTrue(Math.abs(PackWeights.weightOf(shulkerBox) - (emptyBox + ItemWeights.of(cobblestone))) < CLOSE,
+                "A filled shulker box weighs itself and what's inside");
+        Optional<Item> toolBelt = ResourceIds.item(ResourceIds.of(TOOL_BELT_MOD_ID, "belt"));
+        toolBelt.ifPresent(belt -> {
+            ItemStack filledBelt = new ItemStack(belt);
+            ContainerHelper.saveAllItems(filledBelt.getOrCreateTag(), NonNullList.of(ItemStack.EMPTY, new ItemStack(Items.IRON_PICKAXE)));
+            helper.assertTrue(PackWeights.weightOf(filledBelt) > PackWeights.weightOf(new ItemStack(belt)), "A Tool Belt weighs its tools too");
+        });
+        helper.succeed();
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)

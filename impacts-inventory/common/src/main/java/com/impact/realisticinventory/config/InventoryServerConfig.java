@@ -151,6 +151,7 @@ public final class InventoryServerConfig {
         public final ConfigValue<Double> capacity;
         public final ConfigValue<Double> strengthBonus;
         public final ConfigValue<Boolean> isArmorCounted;
+        public final ConfigValue<Boolean> isOtherWornCounted;
         public final ConfigValue<Double> packContentsReduction;
         public final StateSettings encumbered;
         public final StateSettings overEncumbered;
@@ -162,6 +163,8 @@ public final class InventoryServerConfig {
             capacity = builder.defineDouble("capacity", 25.0, 0.1, 100000.0, "Your weight limit: what you carry without being encumbered.");
             strengthBonus = builder.defineDouble("strengthBonus", 5.0, 0.0, 100000.0, "Capacity each level of Strength adds.");
             isArmorCounted = builder.defineBoolean("armorCounts", false, "Worn armor counts toward the carried weight.");
+            isOtherWornCounted = builder.defineBoolean("otherWornCounts", true,
+                    "What's worn in other mods' Curios slots (a Tool Belt's belt and its tools, rings, charms) counts toward the carried weight.");
             packContentsReduction = builder.defineDouble("packContentsReduction", 0.05, 0.0, 1.0,
                     "A pack carries its contents better: they weigh this much less (0.05 = 5%). Enchantments lighten them further.");
             encumbered = StateSettings.define(builder, "encumbered", "Encumbered: past your weight limit.",

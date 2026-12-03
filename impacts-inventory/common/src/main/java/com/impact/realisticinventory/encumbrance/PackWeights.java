@@ -44,7 +44,7 @@ public final class PackWeights {
     /** The whole pack's weight: itself and what's inside, the contents lightened by being packed, and each by its enchantments. */
     public static double weightOf(ItemStack pack) {
         if (!(pack.getItem() instanceof PackItem packItem)) {
-            return ItemWeights.of(pack);
+            return ItemWeights.of(pack) + ContainedItems.of(pack).stream().mapToDouble(PackWeights::weightOf).sum();
         }
         double own = ownWeight(packItem.kind()) * PackEnchantments.ownShare(pack) * pack.getCount();
         double packedShare = 1.0 - InventoryServerConfig.get().encumbrance.packContentsReduction.get();
