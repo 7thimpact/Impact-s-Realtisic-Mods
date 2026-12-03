@@ -100,7 +100,7 @@ public final class ContainerFillingRecipe extends CustomRecipe {
         if (!isWaterBottle(poured)) {
             return Optional.empty();
         }
-        return contents.withWater(1, WaterGrades.of(poured).orElseThrow(), false, false);
+        return Optional.of(contents.withWater(1, WaterGrades.of(poured).orElseThrow()));
     }
 
     private static ItemStack emptiedVessel(ItemStack poured) {

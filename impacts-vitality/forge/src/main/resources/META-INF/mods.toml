@@ -32,7 +32,9 @@ Made with AI: written in large part by Claude Code (Anthropic). Forks must discl
     ordering="AFTER"
     side="BOTH"
 
-# Vitality is an add-on: Cold Sweat runs temperature, Thin Air runs air and Thirst Was Taken 2 runs thirst.
+# Vitality is an add-on: Cold Sweat runs temperature, Thin Air runs air, and either Thirst Was Taken runs thirst.
+# Forge cannot require "one of these two", so both thirst mods are optional and the mod refuses to start if neither is loaded.
+# When both are installed, Thirst Was Taken 2 is the one Vitality talks to.
 [[dependencies.${mod_id}]]
     modId="cold_sweat"
     mandatory=true
@@ -49,8 +51,15 @@ Made with AI: written in large part by Claude Code (Anthropic). Forks must discl
 
 [[dependencies.${mod_id}]]
     modId="thirstwastaken2"
-    mandatory=true
+    mandatory=false
     versionRange="[1.12,2)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="thirst"
+    mandatory=false
+    versionRange="[1.3,2)"
     ordering="AFTER"
     side="BOTH"
 

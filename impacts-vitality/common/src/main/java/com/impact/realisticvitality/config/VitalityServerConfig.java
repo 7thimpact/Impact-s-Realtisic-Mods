@@ -48,7 +48,7 @@ public final class VitalityServerConfig {
         counters = new CounterSettings(builder);
         builder.popSection();
         builder.pushSection("players", "Who Vitality applies to. Spectators are always left alone.");
-        isCreativeExempt = builder.defineBoolean("exemptCreative", true, "Creative-mode players get no water-grade effects.");
+        isCreativeExempt = builder.defineBoolean("exemptCreative", true, "Creative-mode players get no water-grade effects and show no condition motions.");
         builder.popSection();
         file = builder.register();
     }
