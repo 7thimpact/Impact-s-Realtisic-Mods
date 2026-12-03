@@ -6,15 +6,17 @@ This file is for each AI session that picks up a piece of this project. Read it 
 ## Where things stand
 
 - Base branch: `claude/minecraft-mods-dev-tz2j7p`, at commit `c52db75` or later. Everything below is on it.
-- **Versions:** Inventory, Food, Vitality and Crafting are 3.0.a; Lib is 2.1.a. This is the third playtest's add-on
-  pivot (`docs/plans/playtest-3.md`).
+- **Versions:** Inventory and Food are 4.0.a (the user's Mods.md overhaul, Dec 2026); Lib is 2.2.a; Vitality is
+  3.1.b; Crafting is 3.0.a (the third playtest's add-on pivot, `docs/plans/playtest-3.md`).
 - **Checks:**
   - The full build passes (`./gradlew build`).
   - Every mod's GameTests pass.
   - All 13 family setups pass (`./gradlew runFamilyTestSetups`), log checks included.
-- **Not done yet:** screenshots, the multiplayer check (`tools/multiplayer-check.sh`) and the 3.0.a release jars in
-  `releases/1.20.1-forge/`. These are one session's job, at the very end (see "Release" below).
-- **What changed in 3.0.a:** each mod's `SPEC.md`, under "Implementation changes" (the last entries, "Third playtest").
+- **Released (Dec 2026):** the multiplayer check (`tools/multiplayer-check.sh test-setups/all-four`) passes, and the
+  current jars (Lib 2.2.a, Inventory 4.0.a, Food 4.0.a, Vitality 3.1.b, Crafting 3.0.a) are in `releases/1.20.1-forge/`
+  with `impacts-mods-1.20.1-4.0.a.zip`. A mod that changes again gets a new version and new jars there.
+- **What changed in 3.0.a and 4.0.a:** each mod's `SPEC.md`, under "Implementation changes" (the last entries,
+  "Third playtest" and "Mods.md overhaul").
 
 ## Setting up a session
 
