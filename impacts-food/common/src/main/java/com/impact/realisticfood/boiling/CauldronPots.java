@@ -87,6 +87,9 @@ public final class CauldronPots extends SavedData {
             potsByPosition.remove(position);
             return;
         }
+        if (pot.isHot(host)) {
+            HotCauldrons.hurtTouching(level, position);
+        }
         if (isStateUpdateTick && (pot.isBoiling() || pot.holdsSoup())) {
             FoodNetwork.sendPotState(level, position, host.surfaceCenter(), pot);
         }

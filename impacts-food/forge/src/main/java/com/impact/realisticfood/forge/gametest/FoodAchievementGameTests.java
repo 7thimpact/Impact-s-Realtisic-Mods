@@ -30,11 +30,11 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** Food milestone 12: the 38 achievements load, and the world events behind them grant them. */
+/** Food milestone 12: the 39 achievements load ("Cutting Corners" since the fourth playtest), and the world events behind them grant them. */
 @GameTestHolder(FoodMod.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class FoodAchievementGameTests {
-    private static final int SPEC_ACHIEVEMENTS = 38;
+    private static final int SPEC_ACHIEVEMENTS = 39;
     private static final String RECIPE_UNLOCKS_FOLDER = "recipes/";
 
     private FoodAchievementGameTests() {
@@ -48,7 +48,7 @@ public final class FoodAchievementGameTests {
                 .count();
         boolean hasCrafting = ImpactsLib.isLoaded(FoodMod.CRAFTING_MOD_ID);
         long expected = hasCrafting ? SPEC_ACHIEVEMENTS : SPEC_ACHIEVEMENTS - FoodAdvancements.NEEDS_CRAFTING.size();
-        helper.assertTrue(FoodAdvancements.all().size() == SPEC_ACHIEVEMENTS, "Food defines 38 achievements");
+        helper.assertTrue(FoodAdvancements.all().size() == SPEC_ACHIEVEMENTS, "Food defines 39 achievements");
         helper.assertTrue(loaded == expected, "All of them load (Stone Soup only with Crafting): expected " + expected + ", found " + loaded);
         helper.succeed();
     }

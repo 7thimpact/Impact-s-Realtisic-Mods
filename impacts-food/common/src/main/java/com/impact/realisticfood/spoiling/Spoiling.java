@@ -85,6 +85,17 @@ public final class Spoiling implements ItemAging {
         return OptionalLong.of(tag.getLong(EXPIRES_KEY));
     }
 
+    /**
+     * Starts the food's shelf life now, kept to the hour like Lib's first aging, unless it has already started. Food
+     * made at once (a Cooking Slab's batch) then carries one spoiling time, so its stacks merge.
+     */
+    public static void startShelfLife(ItemStack stack, long gameTime) {
+        if (!spoils(stack) || expiresAt(stack).isPresent()) {
+            return;
+        }
+        setExpiresAt(stack, toHour(gameTime + ShelfLives.ticksFor(stack)));
+    }
+
     public static void setExpiresAt(ItemStack stack, long gameTime) {
         stack.getOrCreateTag().putLong(EXPIRES_KEY, gameTime);
     }
