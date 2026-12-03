@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Follows Thirst Was Taken 2's fill sampling (it samples the water a bottle or bucket is filled from, then stamps the
- * filled item) so Vitality can mark Filthy water. Vitality requires Thirst Was Taken 2, so the target is always there.
+ * filled item) so Vitality can mark Filthy water. Applied only when Thirst Was Taken 2 is installed.
  */
 @Mixin(targets = "com.thirstwastaken2.purity.FillCapture", remap = false)
 abstract class ThirstFillCaptureMixin {
