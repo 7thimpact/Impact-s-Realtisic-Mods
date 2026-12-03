@@ -1,0 +1,30 @@
+{
+  "parent": "impactsinventory:and_so_it_begins",
+  "criteria": {
+    "valuables_underground": {
+      "conditions": {},
+      "trigger": "impactsinventory:valuables_underground"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsinventory.please_speed.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:diamond"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsinventory.please_speed.title"
+    }
+  },
+  "requirements": [
+    [
+      "valuables_underground"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

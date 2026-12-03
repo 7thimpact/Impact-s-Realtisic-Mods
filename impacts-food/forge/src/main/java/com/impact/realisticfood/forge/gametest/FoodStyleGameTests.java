@@ -8,6 +8,7 @@ import com.impact.realisticfood.food.FixedFood;
 import com.impact.realisticfood.food.FoodBase;
 import com.impact.realisticfood.food.FoodPiece;
 import com.impact.realisticfood.food.FoodStyle;
+import com.impact.realisticfood.lang.FoodTranslations;
 import com.impact.realisticfood.registry.FoodItems;
 import com.impact.realisticfood.registry.FoodTags;
 import net.minecraft.gametest.framework.GameTest;
@@ -67,11 +68,11 @@ public final class FoodStyleGameTests {
         helper.assertTrue(cookingResult(helper, RecipeType.SMELTING, Items.COOKED_BEEF).orElseThrow() == styled(FoodBase.COOKED_BEEF, FoodStyle.DRIED),
                 "Cooked beef in a furnace gives Beef Jerky");
         helper.assertTrue(cookingResult(helper, RecipeType.CAMPFIRE_COOKING, Items.COOKED_BEEF).orElseThrow() == styled(FoodBase.COOKED_BEEF, FoodStyle.TOASTED),
-                "Cooked beef on a campfire gives Fire-Roasted Beef");
+                "Cooked beef on a campfire gives Roasted Beef");
         helper.assertTrue(cookingRecipe(helper, RecipeType.CAMPFIRE_COOKING, Items.COOKED_BEEF).orElseThrow().getCookingTime() == 300,
-                "Toasting takes 300 ticks");
+                "Roasting takes 300 ticks");
         helper.assertTrue(cookingRecipe(helper, RecipeType.SMOKING, Items.COOKED_BEEF).orElseThrow().getCookingTime() == 100,
-                "Drying in a smoker takes 100 ticks");
+                "Baking in a smoker takes 100 ticks");
         BoilingRecipe rawBoiling = boilingRecipe(helper, Items.BEEF).orElseThrow();
         helper.assertTrue(rawBoiling.result().is(styled(FoodBase.COOKED_BEEF, FoodStyle.BOILED)) && BoilingRecipes.boilTicks(rawBoiling, new ItemStack(Items.BEEF)) == 300,
                 "Raw beef boils straight into Boiled Beef in 300 ticks");
@@ -79,6 +80,28 @@ public final class FoodStyleGameTests {
                 "Cooked beef boils into Boiled Beef");
         helper.assertTrue(cookingResult(helper, RecipeType.CAMPFIRE_COOKING, FoodItems.piece(FoodPiece.COOKED_BEEF_CUT)).orElseThrow()
                 == styled(FoodBase.COOKED_BEEF_CUT, FoodStyle.TOASTED), "A Cooked Beef Cut toasts too");
+        helper.succeed();
+    }
+
+    // Mods.md's cooking tree: furnace dries, smoker bakes, campfire roasts; roasted and baked food dries with more heat.
+    @GameTest(templateNamespace = FoodSkeletonGameTests.LIB_NAMESPACE, template = FoodSkeletonGameTests.EMPTY_TEMPLATE)
+    public static void cookedFoodFollowsTheCookingTree(GameTestHelper helper) {
+        Item cookedBeef = Items.COOKED_BEEF;
+        Item driedBeef = styled(FoodBase.COOKED_BEEF, FoodStyle.DRIED);
+        Item roastedBeef = styled(FoodBase.COOKED_BEEF, FoodStyle.TOASTED);
+        Item bakedBeef = styled(FoodBase.COOKED_BEEF, FoodStyle.BAKED);
+        helper.assertTrue(cookingResult(helper, RecipeType.SMELTING, cookedBeef).orElseThrow() == driedBeef, "A furnace skips straight to dried");
+        helper.assertTrue(cookingResult(helper, RecipeType.SMOKING, cookedBeef).orElseThrow() == bakedBeef, "A smoker bakes cooked food");
+        helper.assertTrue(cookingResult(helper, RecipeType.CAMPFIRE_COOKING, cookedBeef).orElseThrow() == roastedBeef, "A campfire roasts it");
+        helper.assertTrue(cookingResult(helper, RecipeType.CAMPFIRE_COOKING, roastedBeef).orElseThrow() == driedBeef, "Roasted again, it dries");
+        helper.assertTrue(cookingResult(helper, RecipeType.SMOKING, bakedBeef).orElseThrow() == driedBeef, "Baked again, it dries");
+        helper.assertTrue(cookingResult(helper, RecipeType.SMELTING, styled(FoodBase.COOKED_BEEF, FoodStyle.SEARED)).isEmpty(),
+                "Seared food only burns on a Cooking Slab");
+        helper.assertTrue(cookingResult(helper, RecipeType.SMOKING, driedBeef).orElseThrow() == FoodItems.fixedFood(FixedFood.BURNT_FOOD),
+                "Dried food burns with any more heat");
+        helper.assertTrue(FoodTranslations.ENGLISH.get(roastedBeef.getDescriptionId()).equals("Roasted Beef"), "The toasted style shows as Roasted");
+        helper.assertTrue(FoodTranslations.ENGLISH.get(FoodItems.piece(FoodPiece.RAW_BEEF_CUT).getDescriptionId()).equals("Raw Beef Fillet"),
+                "Meat cuts are fillets now");
         helper.succeed();
     }
 
@@ -99,8 +122,10 @@ public final class FoodStyleGameTests {
         Item burntFood = FoodItems.fixedFood(FixedFood.BURNT_FOOD);
         helper.assertTrue(cookingResult(helper, RecipeType.SMELTING, styled(FoodBase.BREAD, FoodStyle.DRIED)).orElseThrow() == burntFood,
                 "Dry Bread in a furnace burns");
-        helper.assertTrue(cookingResult(helper, RecipeType.CAMPFIRE_COOKING, styled(FoodBase.BREAD, FoodStyle.TOASTED)).orElseThrow() == burntFood,
-                "Toasted Bread on a campfire burns");
+        helper.assertTrue(cookingResult(helper, RecipeType.CAMPFIRE_COOKING, styled(FoodBase.BREAD, FoodStyle.DRIED)).orElseThrow() == burntFood,
+                "Dry Bread on a campfire burns");
+        helper.assertTrue(cookingResult(helper, RecipeType.CAMPFIRE_COOKING, styled(FoodBase.DRIED_KELP, FoodStyle.TOASTED)).orElseThrow() == burntFood,
+                "Roasted Kelp has no dried version, so more heat burns it");
         helper.assertTrue(cookingResult(helper, RecipeType.SMELTING, Items.DRIED_KELP).orElseThrow() == burntFood, "Dried kelp is already dried: it burns");
         helper.assertTrue(cookingResult(helper, RecipeType.CAMPFIRE_COOKING, Items.DRIED_KELP).orElseThrow() == styled(FoodBase.DRIED_KELP, FoodStyle.TOASTED),
                 "Dried kelp roasts on a campfire");
@@ -134,7 +159,7 @@ public final class FoodStyleGameTests {
     public static void styledFoodsHaveTheirTags(GameTestHelper helper) {
         Item toastedCod = styled(FoodBase.COOKED_COD, FoodStyle.TOASTED);
         helper.assertTrue(new ItemStack(toastedCod).is(FoodTags.TOASTED_FOODS) && new ItemStack(toastedCod).is(FoodTags.STYLED_FOODS),
-                "Fire-Roasted Cod is a toasted, styled food");
+                "Roasted Cod is a toasted (roasted), styled food");
         helper.assertTrue(new ItemStack(toastedCod).is(ItemTags.FISHES), "It joins its base food's tags, like minecraft:fishes");
         helper.assertTrue(new ItemStack(FoodItems.fixedFood(FixedFood.MUSH)).is(FoodTags.FINISHED_FOODS), "Mush is a finished food");
         helper.assertTrue(FoodItems.styledFoods(FoodStyle.DRIED).size() == FoodBase.values().length - 1, "Every base but dried kelp has a dried version");

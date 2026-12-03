@@ -1,9 +1,9 @@
 {
-  "parent": "impactsinventory:light_on_your_feet",
+  "parent": "impactsinventory:heavy_lifting",
   "criteria": {
-    "wore_expedition_pack": {
+    "wore_large_backpack": {
       "conditions": {
-        "pack": "expedition_pack"
+        "pack": "large_backpack"
       },
       "trigger": "impactsinventory:pack_worn"
     }
@@ -16,7 +16,7 @@
     "frame": "goal",
     "hidden": false,
     "icon": {
-      "item": "impactsinventory:expedition_pack"
+      "item": "impactsinventory:large_backpack"
     },
     "show_toast": true,
     "title": {
@@ -25,7 +25,7 @@
   },
   "requirements": [
     [
-      "wore_expedition_pack"
+      "wore_large_backpack"
     ]
   ],
   "sends_telemetry_event": false

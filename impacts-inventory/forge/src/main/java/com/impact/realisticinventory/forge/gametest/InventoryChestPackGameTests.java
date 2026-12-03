@@ -1,7 +1,9 @@
 package com.impact.realisticinventory.forge.gametest;
 
+import com.impact.lib.gametest.ConfigOverrides;
 import com.impact.lib.gametest.MockPlayers;
 import com.impact.realisticinventory.InventoryMod;
+import com.impact.realisticinventory.config.InventoryServerConfig;
 import com.impact.realisticinventory.forge.curios.CuriosWornSlots;
 import com.impact.realisticinventory.pack.InventoryItems;
 import com.impact.realisticinventory.pack.PackContents;
@@ -33,6 +35,7 @@ public final class InventoryChestPackGameTests {
     private static final boolean IS_COSMETIC = false;
     private static final boolean IS_VISIBLE = true;
     private static final int SATCHEL_SLOTS = 3;
+    private static final int FOUR_ROWS_OF_SLOTS = 36;
     private static final int FULL_STACK = 64;
     private static final int COBBLESTONE_COUNT = 5 * FULL_STACK;
 
@@ -44,16 +47,16 @@ public final class InventoryChestPackGameTests {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
             helper.assertTrue(WornSlots.hasSlot(player, WornOn.CHEST), "Inventory's data gives every player Curios's body slot");
-            WornSlots.set(player, WornOn.CHEST, new ItemStack(InventoryItems.backpack()));
+            WornSlots.set(player, WornOn.CHEST, new ItemStack(InventoryItems.leatherBackpack()));
             ItemStack inCurios = CuriosApi.getCuriosInventory(player).resolve()
                     .flatMap(curios -> curios.getStacksHandler(CuriosWornSlots.CHEST_SLOT_TYPE))
                     .map(handler -> handler.getStacks().getStackInSlot(FIRST_SLOT))
                     .orElse(ItemStack.EMPTY);
-            helper.assertTrue(inCurios.is(InventoryItems.backpack()), "The chest pack is in Curios's body slot");
+            helper.assertTrue(inCurios.is(InventoryItems.leatherBackpack()), "The chest pack is in Curios's body slot");
             SlotContext chest = new SlotContext(CuriosWornSlots.CHEST_SLOT_TYPE, player, FIRST_SLOT, IS_COSMETIC, IS_VISIBLE);
-            helper.assertTrue(CuriosApi.isStackValid(chest, new ItemStack(InventoryItems.satchel())), "A Satchel fits the chest in Curios's screen");
-            helper.assertTrue(CuriosApi.isStackValid(chest, new ItemStack(InventoryItems.backpack())), "and so does a Backpack");
-            helper.assertFalse(CuriosApi.isStackValid(chest, new ItemStack(InventoryItems.framePack())), "A Frame Pack is too big for the chest");
+            helper.assertTrue(CuriosApi.isStackValid(chest, new ItemStack(InventoryItems.slingBag())), "A Satchel fits the chest in Curios's screen");
+            helper.assertTrue(CuriosApi.isStackValid(chest, new ItemStack(InventoryItems.leatherBackpack())), "and so does a Backpack");
+            helper.assertFalse(CuriosApi.isStackValid(chest, new ItemStack(InventoryItems.pack(PackKind.LEATHER_DUFFLE_BAG))), "A Frame Pack is too big for the chest");
             helper.assertFalse(CuriosApi.isStackValid(chest, new ItemStack(Items.STONE)), "Stone doesn't");
         } finally {
             MockPlayers.leaveWorld(player);
@@ -66,13 +69,13 @@ public final class InventoryChestPackGameTests {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
             player.setShiftKeyDown(true);
-            useInMainHand(player, new ItemStack(InventoryItems.backpack()));
-            helper.assertTrue(WornSlots.get(player, WornOn.CHEST).is(InventoryItems.backpack()), "Sneak-right-click puts the pack on the chest");
+            useInMainHand(player, new ItemStack(InventoryItems.leatherBackpack()));
+            helper.assertTrue(WornSlots.get(player, WornOn.CHEST).is(InventoryItems.leatherBackpack()), "Sneak-right-click puts the pack on the chest");
             helper.assertTrue(WornSlots.get(player, WornOn.BACK).isEmpty(), "and leaves the back alone");
             player.setShiftKeyDown(false);
-            useInMainHand(player, new ItemStack(InventoryItems.satchel()));
-            helper.assertTrue(WornSlots.get(player, WornOn.BACK).is(InventoryItems.satchel()), "A plain right-click still wears it on the back");
-            helper.assertTrue(WornSlots.get(player, WornOn.CHEST).is(InventoryItems.backpack()), "with the chest pack still on");
+            useInMainHand(player, new ItemStack(InventoryItems.slingBag()));
+            helper.assertTrue(WornSlots.get(player, WornOn.BACK).is(InventoryItems.slingBag()), "A plain right-click still wears it on the back");
+            helper.assertTrue(WornSlots.get(player, WornOn.CHEST).is(InventoryItems.leatherBackpack()), "with the chest pack still on");
             helper.assertTrue(WornPack.worn(player).size() == 2, "Two packs are worn at once");
         } finally {
             MockPlayers.leaveWorld(player);
@@ -84,8 +87,8 @@ public final class InventoryChestPackGameTests {
     public static void pickupsFillTheBackPackThenTheChestPack(GameTestHelper helper) {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
-            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.satchel()));
-            WornSlots.set(player, WornOn.CHEST, new ItemStack(InventoryItems.backpack()));
+            WornSlots.set(player, WornOn.BACK, new ItemStack(InventoryItems.slingBag()));
+            WornSlots.set(player, WornOn.CHEST, new ItemStack(InventoryItems.leatherBackpack()));
             ItemStack cobblestone = new ItemStack(Items.COBBLESTONE, COBBLESTONE_COUNT);
             int movedCount = WornPack.placeInEmptySlots(player, cobblestone);
             int inBack = countIn(WornSlots.get(player, WornOn.BACK));
@@ -103,9 +106,9 @@ public final class InventoryChestPackGameTests {
     public static void bothPacksOpenTogetherAndKeepTheirOwnItems(GameTestHelper helper) {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
-            ItemStack backPack = new ItemStack(InventoryItems.satchel());
+            ItemStack backPack = new ItemStack(InventoryItems.slingBag());
             WornSlots.set(player, WornOn.BACK, backPack);
-            ItemStack chestPack = new ItemStack(InventoryItems.backpack());
+            ItemStack chestPack = new ItemStack(InventoryItems.leatherBackpack());
             WornSlots.set(player, WornOn.CHEST, chestPack);
             PackMenus.openWornPack(player, WornOn.CHEST);
             helper.assertTrue(player.containerMenu instanceof PackMenu, "N opens the pack screen");
@@ -132,25 +135,27 @@ public final class InventoryChestPackGameTests {
     public static void manyRowsScrollAndShiftClickFillsTheBackPackFirst(GameTestHelper helper) {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
-            ItemStack backPack = new ItemStack(InventoryItems.pack(PackKind.NETHERITE_PACK));
-            WornSlots.set(player, WornOn.BACK, backPack);
-            ItemStack chestPack = new ItemStack(InventoryItems.backpack());
-            WornSlots.set(player, WornOn.CHEST, chestPack);
-            PackMenus.openWornPack(player, WornOn.BACK);
-            PackMenu menu = (PackMenu) player.containerMenu;
-            // Rows: divider, 4 rows of the Netherite Pack, divider, 1 row of the Backpack: 7, so the window scrolls one row.
-            helper.assertTrue(menu.rows().rowCount() == 7 && menu.rows().maximumScroll() == 1, "Seven rows scroll by one: " + menu.rows().rowCount());
-            menu.sections().get(0).container().setItem(0, new ItemStack(Items.DIAMOND));
-            helper.assertFalse(menu.getSlot(FIRST_SLOT).isActive(), "Before scrolling, the top row is the divider");
-            helper.assertTrue(menu.clickMenuButton(player, 1), "Scrolling is a menu button click");
-            helper.assertTrue(menu.getSlot(FIRST_SLOT).getItem().is(Items.DIAMOND), "After scrolling, the top row shows the Netherite Pack's first slot");
-            helper.assertFalse(menu.clickMenuButton(player, 2), "and it can't scroll past the end");
-            int pocketSlot = menu.viewSlotCount();
-            menu.getSlot(pocketSlot).set(new ItemStack(Items.COBBLESTONE, 64));
-            menu.quickMoveStack(player, pocketSlot);
-            helper.assertTrue(PackContents.stacksIn(backPack).stream().anyMatch(stack -> stack.is(Items.COBBLESTONE)), "Shift-click fills the back pack");
-            helper.assertTrue(PackContents.stacksIn(chestPack).isEmpty(), "before the chest pack");
-            player.closeContainer();
+            ConfigOverrides.withValue(InventoryServerConfig.get().packs.largeBackpackSlots, FOUR_ROWS_OF_SLOTS, () -> {
+                ItemStack backPack = new ItemStack(InventoryItems.pack(PackKind.LARGE_BACKPACK));
+                WornSlots.set(player, WornOn.BACK, backPack);
+                ItemStack chestPack = new ItemStack(InventoryItems.leatherBackpack());
+                WornSlots.set(player, WornOn.CHEST, chestPack);
+                PackMenus.openWornPack(player, WornOn.BACK);
+                PackMenu menu = (PackMenu) player.containerMenu;
+                // Rows: divider, 4 rows of a 36-slot Large Backpack, divider, 1 row of the Backpack: 7, so the window scrolls one row.
+                helper.assertTrue(menu.rows().rowCount() == 7 && menu.rows().maximumScroll() == 1, "Seven rows scroll by one: " + menu.rows().rowCount());
+                menu.sections().get(0).container().setItem(0, new ItemStack(Items.DIAMOND));
+                helper.assertFalse(menu.getSlot(FIRST_SLOT).isActive(), "Before scrolling, the top row is the divider");
+                helper.assertTrue(menu.clickMenuButton(player, 1), "Scrolling is a menu button click");
+                helper.assertTrue(menu.getSlot(FIRST_SLOT).getItem().is(Items.DIAMOND), "After scrolling, the top row shows the Large Backpack's first slot");
+                helper.assertFalse(menu.clickMenuButton(player, 2), "and it can't scroll past the end");
+                int pocketSlot = menu.viewSlotCount();
+                menu.getSlot(pocketSlot).set(new ItemStack(Items.COBBLESTONE, 64));
+                menu.quickMoveStack(player, pocketSlot);
+                helper.assertTrue(PackContents.stacksIn(backPack).stream().anyMatch(stack -> stack.is(Items.COBBLESTONE)), "Shift-click fills the back pack");
+                helper.assertTrue(PackContents.stacksIn(chestPack).isEmpty(), "before the chest pack");
+                player.closeContainer();
+            });
         } finally {
             MockPlayers.leaveWorld(player);
         }
@@ -161,15 +166,15 @@ public final class InventoryChestPackGameTests {
     public static void bigPacksDontGoOnTheChest(GameTestHelper helper) {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
-            helper.assertTrue(WornSlots.accepts(WornOn.CHEST, new ItemStack(InventoryItems.satchel())), "A Satchel fits the chest");
-            helper.assertTrue(WornSlots.accepts(WornOn.CHEST, new ItemStack(InventoryItems.backpack())), "A Backpack fits the chest");
-            for (PackKind kind : List.of(PackKind.FRAME_PACK, PackKind.EXPLORERS_PACK, PackKind.EXPEDITION_PACK, PackKind.NETHERITE_PACK, PackKind.ENDER_PACK)) {
+            helper.assertTrue(WornSlots.accepts(WornOn.CHEST, new ItemStack(InventoryItems.slingBag())), "A Sling Bag fits the chest");
+            helper.assertTrue(WornSlots.accepts(WornOn.CHEST, new ItemStack(InventoryItems.leatherBackpack())), "A Backpack fits the chest");
+            for (PackKind kind : List.of(PackKind.LEATHER_DUFFLE_BAG, PackKind.WOOL_DUFFLE_BAG, PackKind.LARGE_BACKPACK, PackKind.ENDERPACK)) {
                 helper.assertFalse(WornSlots.accepts(WornOn.CHEST, new ItemStack(InventoryItems.pack(kind))), kind + " is too big for the chest");
             }
             player.setShiftKeyDown(true);
-            useInMainHand(player, new ItemStack(InventoryItems.framePack()));
-            helper.assertTrue(WornSlots.get(player, WornOn.CHEST).isEmpty(), "Sneak-right-clicking a Frame Pack doesn't put it on the chest");
-            helper.assertTrue(player.getMainHandItem().is(InventoryItems.framePack()), "and it stays in the hand");
+            useInMainHand(player, new ItemStack(InventoryItems.pack(PackKind.LEATHER_DUFFLE_BAG)));
+            helper.assertTrue(WornSlots.get(player, WornOn.CHEST).isEmpty(), "Sneak-right-clicking a Duffle Bag doesn't put it on the chest");
+            helper.assertTrue(player.getMainHandItem().is(InventoryItems.pack(PackKind.LEATHER_DUFFLE_BAG)), "and it stays in the hand");
             player.setShiftKeyDown(false);
         } finally {
             MockPlayers.leaveWorld(player);

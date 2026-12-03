@@ -279,3 +279,7 @@ Changes made during implementation, following the handoff rule "follow the API a
     - It deals `grinder.shatterDamage` (3) with the damage type `impactslib:shattered_bowl` ("%1$s found out why glass is glass").
     - It fires the trigger `impactslib:bowl_shattered`.
   - The channel-version GameTest reads Lib's real version instead of expecting 1.0.
+- **Mods.md overhaul (Lib 2.2.a, Dec 2026):** the user's design doc (Mods.md) renames Lib and gives it the family's animations.
+  - **Display name: Impact's Realism** (was Impact's Lib). The mod ID (`impactslib`), package and every key stay the same, so nothing that depends on Lib changes.
+  - **Burden motions:** `HoldMotion` gains `STRAIN`, `HEAVY_STRAIN` and `BUCKLE`, under a new lowest priority `BURDEN`: a forward lean that deepens (and shakes at the last) with how much a player carries. They add to vanilla's walking arms instead of replacing them. Mods show them through `WorkMotions.show` like any other motion (Inventory does, for its encumbrance states); any feeling, drink, craft or held action outranks them. Each client can hide them with `holdToUse.hiddenWorkMotions` (`strain`, `heavy_strain`, `buckle`).
+  - The shared `impact_mod_version_range` is now `[3.0,5.0)`, so Inventory and Food 4.0.a still satisfy the other mods' optional dependencies; `lib_version_range` is `[2.2,3.0)`.

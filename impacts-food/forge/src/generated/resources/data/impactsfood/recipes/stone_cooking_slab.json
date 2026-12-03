@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "conditions": [
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "cooking_slabs"
+    }
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:smooth_stone_slab"
+    }
+  },
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "result": {
+    "item": "impactsfood:stone_cooking_slab"
+  },
+  "show_notification": true
+}

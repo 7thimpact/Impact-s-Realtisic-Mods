@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#forge:gems/diamond",
+    "#forge:gems/emerald",
+    "#forge:ingots/gold",
+    "#forge:ingots/netherite",
+    "#forge:storage_blocks/diamond",
+    "#forge:storage_blocks/emerald",
+    "#forge:storage_blocks/gold",
+    "#forge:storage_blocks/netherite",
+    "minecraft:ancient_debris"
+  ]
+}

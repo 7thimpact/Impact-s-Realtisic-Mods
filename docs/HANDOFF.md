@@ -94,16 +94,14 @@ release.
 - No open items. Take requests from the other areas.
 
 ### Inventory (`impacts-inventory/`)
-- **Tool Belt compatibility.** The user wants Inventory paired with Tool Belt (Tool Belt 1.20.03, Forge) for hotbar slots.
-  - The user will include Tool Belt in the final zip of mods; ask for it if you don't have it.
-  - Check that Tool Belt's belt slot and Inventory's two-slot hotbar and pockets don't fight.
-  - Add a test setup with Tool Belt; that needs the shared `test-setups/` folder, so ask first.
-  - Add Tool Belt to the shared-slots notes.
+- **Mods.md overhaul (4.0.a, Dec 2026)** is done on branch `claude`; see the SPEC's last "Implementation changes" entry.
+  Tool Belt is checked (its swap uses the main hand; the belt's tools weigh something) and has the setup
+  `inventory-with-toolbelt`, which needs `libs/ToolBelt-1.20.1-1.20.03.jar`.
 - **The Wagon's 4×2 block deck.** The user chose "own inventory first, block deck later". It needs blocks drawn on
   the cart, plus their collision. Start only when the user asks.
-- **Cart recipes with Crafting.** Carts, the Harness and their recipes are new in 3.0.a. Their recipes use vanilla
+- **Cart and keyed chest recipes with Crafting.** Carts, Keyed Chests and the Iron Punch Cutter use vanilla
   materials with or without Crafting. Versions made from Crafting's parts (its Iron Wheel, Wooden Panels) would match
-  the packs.
+  the bags.
 
 ### Vitality (`impacts-vitality/`)
 - **Thin Air Create.** The user said Thin Air Create shouldn't need its own support if base Thin Air works. Check it

@@ -27,6 +27,7 @@ import com.impact.realisticfood.item.HotPebbleItem;
 import com.impact.realisticfood.network.FoodNetwork;
 import com.impact.realisticfood.registry.FoodItems;
 import com.impact.realisticfood.registry.FoodSounds;
+import com.impact.realisticfood.slab.CookingSlabs;
 import com.impact.realisticfood.soup.SoupRecipes;
 import com.impact.realisticfood.spit.Spits;
 import com.impact.realisticfood.spoiling.Spoiling;
@@ -66,6 +67,7 @@ public final class FoodStartup {
         CampfireBuckets.register();
         StoneBoilingPots.register();
         Spits.register();
+        CookingSlabs.register();
         FoodNetwork.create();
         ImpactsLib.registerBoilingProvider(FoodMod.MOD_ID, PotBoiling::isBoiling);
         WaterVessels.registerProvider(FoodMod.MOD_ID, new CampfireBucketWaterVessel());

@@ -42,7 +42,7 @@ public final class DebugConfigSection implements DebugSettings {
 
     /** Defines the three keys inside their own {@code debug} section. */
     public static DebugConfigSection define(ConfigSpecBuilder builder) {
-        builder.pushSection(SECTION_NAME, "Debug logging. See Impact's Lib, \"Debug logging\".");
+        builder.pushSection(SECTION_NAME, "Debug logging. See Impact's Realism (Lib), \"Debug logging\".");
         DebugConfigSection section = defineInCurrentSection(builder);
         builder.popSection();
         return section;

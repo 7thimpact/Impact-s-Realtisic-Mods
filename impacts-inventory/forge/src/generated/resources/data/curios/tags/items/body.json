@@ -1,6 +1,7 @@
 {
   "values": [
-    "impactsinventory:satchel",
-    "impactsinventory:backpack"
+    "impactsinventory:sling_bag",
+    "impactsinventory:leather_backpack",
+    "impactsinventory:wool_backpack"
   ]
 }

@@ -1,0 +1,38 @@
+{
+  "parent": "impactsinventory:comin_round_the_mountain",
+  "criteria": {
+    "walked_over_encumbered": {
+      "conditions": {
+        "counter": "impactsinventory:over_encumbered_blocks",
+        "measure": "total",
+        "value": 1000
+      },
+      "trigger": "impactslib:count"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsinventory.it_is_necessary.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:iron_boots",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsinventory.it_is_necessary.title"
+    }
+  },
+  "requirements": [
+    [
+      "walked_over_encumbered"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": false
+}

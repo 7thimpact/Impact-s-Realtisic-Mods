@@ -1,0 +1,36 @@
+{
+  "parent": "impactsfood:toast_of_the_town",
+  "criteria": {
+    "has_dried_food": {
+      "conditions": {
+        "items": [
+          {
+            "tag": "impactsfood:dried_foods"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsfood.medium_rare.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "impactsfood:dried_cooked_porkchop"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsfood.medium_rare.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_dried_food"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

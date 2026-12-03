@@ -108,7 +108,8 @@ public final class PlacedPackBlockEntity extends BlockEntity implements Containe
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        pack = ItemStack.of(tag.getCompound(PACK_KEY));
+        // A pack set down before the 4.0.a overhaul comes back as its new bag.
+        pack = RetiredPacks.converted(ItemStack.of(tag.getCompound(PACK_KEY)));
         contents = NonNullList.withSize(tag.getInt(SIZE_KEY), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, contents);
     }

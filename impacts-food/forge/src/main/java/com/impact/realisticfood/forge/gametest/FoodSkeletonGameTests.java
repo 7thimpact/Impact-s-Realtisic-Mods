@@ -72,7 +72,7 @@ public final class FoodSkeletonGameTests {
         helper.assertTrue(config.soup.maxBowls.defaultValue() == 6, "soup.maxBowls should default to 6");
         helper.assertTrue(config.spit.speed.defaultValue() == 1.25, "spit.speed should default to 1.25");
         helper.assertTrue(config.spit.turnSpeed.defaultValue() == 1.5, "spit.turnSpeed should default to 1.5");
-        helper.assertTrue(config.rawFood.chance.defaultValue() == 0.3, "rawFood.chance should default to 0.3");
+        helper.assertTrue(config.rawFood.chance.defaultValue() == 1.0, "rawFood.chance should default to 1.0");
         helper.assertTrue(config.rawFood.durationTicks.defaultValue() == 300, "rawFood.durationTicks should default to 300");
         helper.assertTrue(config.styles.dried.eatTicks.defaultValue() == 16, "Dried food eats in 16 ticks");
         helper.assertTrue(config.styles.toasted.hungerBonus.defaultValue() == 1, "Toasted food restores 1 more hunger");

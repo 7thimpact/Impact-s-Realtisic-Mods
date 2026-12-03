@@ -27,7 +27,10 @@ public enum FoodFeature {
     OVERCOOKING("overcooking", config -> config.cooking.isOvercookingOn),
     DRIED("dried", config -> config.cooking.isDriedOn),
     TOASTED("toasted", config -> config.cooking.isToastedOn),
-    BOILED("boiled", config -> config.cooking.isBoiledOn);
+    BOILED("boiled", config -> config.cooking.isBoiledOn),
+    BAKED("baked", config -> config.cooking.isBakedOn),
+    SEARED("seared", config -> config.cooking.isSearedOn),
+    COOKING_SLABS("cooking_slabs", config -> config.overhaul.areCookingSlabsOn);
 
     public final String conditionName;
     private final Function<FoodCommonConfig, ConfigValue<Boolean>> configSwitch;

@@ -1,0 +1,30 @@
+{
+  "parent": "impactsinventory:and_so_it_begins",
+  "criteria": {
+    "slept_encumbered": {
+      "conditions": {},
+      "trigger": "impactsinventory:slept_encumbered"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsinventory.youll_break_it.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:red_bed"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsinventory.youll_break_it.title"
+    }
+  },
+  "requirements": [
+    [
+      "slept_encumbered"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

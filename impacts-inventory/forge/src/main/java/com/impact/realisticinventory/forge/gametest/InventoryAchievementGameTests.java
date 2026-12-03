@@ -10,6 +10,7 @@ import com.impact.realisticinventory.hotbar.HandSwitch;
 import com.impact.realisticinventory.inventory.InventoryLayout;
 import com.impact.realisticinventory.inventory.PickupRefusal;
 import com.impact.realisticinventory.pack.InventoryItems;
+import com.impact.realisticinventory.pack.PackKind;
 import com.impact.realisticinventory.pack.PackWearing;
 import com.impact.realisticinventory.pack.WornOn;
 import net.minecraft.advancements.Advancement;
@@ -55,13 +56,13 @@ public final class InventoryAchievementGameTests {
     public static void wearingEachPackEarnsItsAchievement(GameTestHelper helper) {
         ServerPlayer player = InventoryTestPlayers.joinInSurvival(helper);
         try {
-            PackWearing.onWornItemChanged(player, WornOn.BACK, ItemStack.EMPTY, new ItemStack(InventoryItems.satchel()));
-            helper.assertTrue(isDone(player, InventoryAdvancements.PACKING_LIGHT), "A satchel earns Packing Light");
-            helper.assertFalse(isDone(player, InventoryAdvancements.PACK_MULE), "A satchel isn't a backpack");
-            PackWearing.onWornItemChanged(player, WornOn.BACK, new ItemStack(InventoryItems.satchel()), new ItemStack(InventoryItems.backpack()));
+            PackWearing.onWornItemChanged(player, WornOn.BACK, ItemStack.EMPTY, new ItemStack(InventoryItems.slingBag()));
+            helper.assertTrue(isDone(player, InventoryAdvancements.PACKING_LIGHT), "A Sling Bag earns Packing Light");
+            helper.assertFalse(isDone(player, InventoryAdvancements.PACK_MULE), "A Sling Bag isn't a backpack");
+            PackWearing.onWornItemChanged(player, WornOn.BACK, new ItemStack(InventoryItems.slingBag()), new ItemStack(InventoryItems.leatherBackpack()));
             helper.assertTrue(isDone(player, InventoryAdvancements.PACK_MULE), "A backpack earns Pack Mule");
-            PackWearing.onWornItemChanged(player, WornOn.BACK, new ItemStack(InventoryItems.backpack()), new ItemStack(InventoryItems.framePack()));
-            helper.assertTrue(isDone(player, InventoryAdvancements.HEAVY_LIFTING), "A frame pack earns Heavy Lifting");
+            PackWearing.onWornItemChanged(player, WornOn.BACK, new ItemStack(InventoryItems.leatherBackpack()), new ItemStack(InventoryItems.pack(PackKind.LEATHER_DUFFLE_BAG)));
+            helper.assertTrue(isDone(player, InventoryAdvancements.HEAVY_LIFTING), "A Duffle Bag earns Heavy Lifting");
         } finally {
             MockPlayers.leaveWorld(player);
         }

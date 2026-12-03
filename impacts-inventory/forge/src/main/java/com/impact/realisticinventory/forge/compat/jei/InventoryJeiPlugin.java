@@ -32,9 +32,10 @@ public final class InventoryJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         info(registration, InventoryItems.packs().stream().map(ItemStack::new).toList(), InventoryTranslations.JEI_PACKS_INFO);
-        info(registration, List.of(new ItemStack(InventoryItems.pack(PackKind.ENDER_PACK))), InventoryTranslations.JEI_ENDER_PACK_INFO);
-        info(registration, List.of(new ItemStack(InventoryItems.pack(PackKind.NETHERITE_PACK))), InventoryTranslations.JEI_NETHERITE_PACK_INFO);
-        info(registration, List.of(new ItemStack(InventoryItems.framePack())), InventoryTranslations.JEI_FRAME_PACK_INFO);
+        info(registration, List.of(new ItemStack(InventoryItems.pack(PackKind.ENDERPACK))), InventoryTranslations.JEI_ENDER_PACK_INFO);
+        info(registration, List.of(new ItemStack(InventoryItems.pack(PackKind.WOOL_BACKPACK)), new ItemStack(InventoryItems.pack(PackKind.WOOL_DUFFLE_BAG))),
+                InventoryTranslations.JEI_WOOL_BAGS_INFO);
+        info(registration, List.of(new ItemStack(InventoryItems.pack(PackKind.LARGE_BACKPACK))), InventoryTranslations.JEI_LARGE_BACKPACK_INFO);
     }
 
     private static void info(IRecipeRegistration registration, List<ItemStack> stacks, String translationKey) {

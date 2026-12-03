@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:recipes/root",
+  "conditions": [
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "styles"
+    },
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "baked"
+    }
+  ],
+  "criteria": {
+    "has_baked_poisonous_potato": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "impactsfood:baked_poisonous_potato"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "impactsfood:styles/baked_baked_poisonous_potato_from_smoking"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_baked_poisonous_potato",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "impactsfood:styles/baked_baked_poisonous_potato_from_smoking"
+    ]
+  },
+  "sends_telemetry_event": false
+}

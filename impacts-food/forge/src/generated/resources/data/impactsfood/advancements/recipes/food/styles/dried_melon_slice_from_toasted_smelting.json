@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:recipes/root",
+  "conditions": [
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "styles"
+    },
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "dried"
+    }
+  ],
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "impactsfood:styles/dried_melon_slice_from_toasted_smelting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_toasted_melon_slice": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "impactsfood:toasted_melon_slice"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_toasted_melon_slice",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "impactsfood:styles/dried_melon_slice_from_toasted_smelting"
+    ]
+  },
+  "sends_telemetry_event": false
+}

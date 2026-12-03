@@ -25,7 +25,7 @@ public final class FoodCommonConfig {
         builder.pushSection("overhaul", "Each feature can be switched off on its own, along with its recipes (applies on /reload).");
         overhaul = new OverhaulSettings(builder);
         builder.popSection();
-        builder.pushSection("rawFood", "Eating raw meat or fish can make you sick. Chance and length are in the server file.");
+        builder.pushSection("rawFood", "Eating dangerously raw or unsafe food makes you sick. Chance and length are in the server file.");
         rawFood = new RawFoodSwitch(builder);
         builder.popSection();
         builder.pushSection("cooking", "Cooking styles and overcooking. Their food values are in the server file.");
@@ -60,6 +60,7 @@ public final class FoodCommonConfig {
         public final ConfigValue<Boolean> isStewOverhaulOn;
         public final ConfigValue<Boolean> isSpoilingOn;
         public final ConfigValue<Boolean> areIceCubesOn;
+        public final ConfigValue<Boolean> areCookingSlabsOn;
 
         private OverhaulSettings(ConfigSpecBuilder builder) {
             isCuttingOn = builder.defineBoolean("cutting", true, "Knives, and cutting raw food into pieces.");
@@ -73,6 +74,7 @@ public final class FoodCommonConfig {
             isStewOverhaulOn = builder.defineBoolean("stews", true, "Vanilla's grid stew and soup recipes are off; stews are cooked in pots instead.");
             isSpoilingOn = builder.defineBoolean("spoiling", true, "Food spoils over time into Rotten Food, Rotten Flesh or a Spoiled Stew.");
             areIceCubesOn = builder.defineBoolean("iceCubes", true, "Bowls of water freeze into ice cubes, which chill containers and food.");
+            areCookingSlabsOn = builder.defineBoolean("cookingSlabs", true, "Cooking Slabs: stone and iron slabs over heat that sear food.");
         }
     }
 
@@ -80,7 +82,7 @@ public final class FoodCommonConfig {
         public final ConfigValue<Boolean> isOn;
 
         private RawFoodSwitch(ConfigSpecBuilder builder) {
-            isOn = builder.defineBoolean("enabled", true, "Raw meat and fish in #impactsfood:raw_risky can give Hunger.");
+            isOn = builder.defineBoolean("enabled", true, "Dangerously raw food (#impactsfood:dangerously_raw) and always unsafe food (#impactsfood:always_unsafe) make you sick.");
         }
     }
 
@@ -90,13 +92,17 @@ public final class FoodCommonConfig {
         public final ConfigValue<Boolean> isDriedOn;
         public final ConfigValue<Boolean> isToastedOn;
         public final ConfigValue<Boolean> isBoiledOn;
+        public final ConfigValue<Boolean> isBakedOn;
+        public final ConfigValue<Boolean> isSearedOn;
 
         private CookingSwitches(ConfigSpecBuilder builder) {
-            areStylesOn = builder.defineBoolean("styles", true, "Dried, toasted and boiled versions of cooked food.");
+            areStylesOn = builder.defineBoolean("styles", true, "Roasted, baked, seared, dried and boiled versions of cooked food.");
             isOvercookingOn = builder.defineBoolean("overcooking", true, "Burnt Food and Mush.");
-            isDriedOn = builder.defineBoolean("dried", true, "Dried food, from a furnace or smoker.");
-            isToastedOn = builder.defineBoolean("toasted", true, "Toasted food, from a campfire or spit.");
+            isDriedOn = builder.defineBoolean("dried", true, "Dried food, from a furnace, or more heat on roasted or baked food.");
+            isToastedOn = builder.defineBoolean("toasted", true, "Roasted food, from a campfire or spit.");
             isBoiledOn = builder.defineBoolean("boiled", true, "Boiled food, from a cauldron or campfire bucket.");
+            isBakedOn = builder.defineBoolean("baked", true, "Baked food, from a smoker.");
+            isSearedOn = builder.defineBoolean("seared", true, "Seared food, from a Cooking Slab.");
         }
     }
 }

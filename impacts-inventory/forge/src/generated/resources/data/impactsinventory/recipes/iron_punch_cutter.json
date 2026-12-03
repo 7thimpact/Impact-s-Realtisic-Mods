@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "minecraft:smooth_stone"
+    }
+  },
+  "pattern": [
+    " I ",
+    "III",
+    "SSS"
+  ],
+  "result": {
+    "item": "impactsinventory:iron_punch_cutter"
+  },
+  "show_notification": true
+}

@@ -20,12 +20,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -38,16 +36,17 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A wheelbarrow or wagon: a placed cart with its own inventory. Use it to open it; sneak-use it with an empty hand to
- * take hold of it (or let go). A wheelbarrow rides in front of the player who holds it; the Wagon rides behind them,
- * or behind the horse when they ride a horse in a Harness. Hit it to pick it up, dropping what's inside. The first few
- * stacks inside are synced to clients, so the tray shows them.
+ * A wheelbarrow or wagon: a placed cart with its own inventory. Right-click takes hold of it (or lets go); sneak-right-click
+ * opens it; enough sneak-attacks break it back into its item, dropping what's inside. A wheelbarrow rides in front of
+ * the player who holds it; the Wagon rides behind them, or behind the saddled mob they ride. Whoever moves a cart slows
+ * with the weight inside ({@link CartSlowness}). The first few stacks inside are synced to clients, so the tray shows them.
  */
 public final class CartEntity extends Entity {
     public static final int SHOWN_STACKS = 4;
     private static final String CONTENTS_KEY = "Items";
     private static final int NO_PULLER = -1;
     private static final int SLOWNESS_REFRESH_TICKS = 20;
+    private static final int HIT_MEMORY_TICKS = 40;
     private static final double FOLLOW_SHARE = 0.6;
     private static final double GRAVITY = 0.04;
     private static final double FRICTION = 0.5;
@@ -61,6 +60,9 @@ public final class CartEntity extends Entity {
     private static final ImpactsLog LOG = ImpactsLog.of(InventoryMod.MOD_ID);
 
     private final CartKind kind;
+    private int hitsTaken;
+    private int lastHitTick;
+    private Optional<Entity> slowedMover = Optional.empty();
     private final SimpleContainer contents = new SimpleContainer(CartKind.MAXIMUM_SLOTS) {
         @Override
         public boolean stillValid(Player player) {
@@ -93,6 +95,8 @@ public final class CartEntity extends Entity {
     }
 
     public void setPuller(Optional<Entity> puller) {
+        slowedMover.ifPresent(CartSlowness::clear);
+        slowedMover = Optional.empty();
         entityData.set(PULLER, puller.map(Entity::getId).orElse(NO_PULLER));
         LOG.debug(InventoryLogCategories.CARTS, puller.isPresent() ? "cart taken hold of" : "cart let go", "cart", kind.path,
                 "by", puller.map(entity -> entity.getName().getString()).orElse("nobody"));
@@ -123,9 +127,9 @@ public final class CartEntity extends Entity {
         setDeltaMovement(getDeltaMovement().multiply(FRICTION, 1.0, FRICTION));
     }
 
-    // Rides at its place in front of or behind whoever moves it, turned the way they face. A player pulling a Wagon slows down.
+    // Rides at its place in front of or behind whoever moves it, turned the way they face, slowing them with its load.
     private void follow(Entity puller) {
-        boolean isHorsePulling = puller instanceof AbstractHorse;
+        boolean isHorsePulling = !(puller instanceof Player);
         float yaw = puller.getYRot();
         Vec3 facing = Vec3.directionFromRotation(0.0F, yaw);
         Vec3 target = puller.position().add(facing.scale(kind.offset(isHorsePulling)));
@@ -133,10 +137,10 @@ public final class CartEntity extends Entity {
         setPos(next.x, target.y, next.z);
         setYRot(yaw);
         setDeltaMovement(Vec3.ZERO);
-        boolean slowsPlayer = kind.isPulled && puller instanceof Player && tickCount % SLOWNESS_REFRESH_TICKS == 0;
-        int slowness = InventoryServerConfig.get().carts.playerPullSlowness.get();
-        if (slowsPlayer && slowness > 0 && !level().isClientSide) {
-            ((Player) puller).addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SLOWNESS_REFRESH_TICKS * 2, slowness - 1, true, false, true));
+        boolean isSlownessDue = slowedMover.isEmpty() || tickCount % SLOWNESS_REFRESH_TICKS == 0;
+        if (isSlownessDue && !level().isClientSide) {
+            CartSlowness.apply(puller, CartSlowness.shareFor(kind, CartSlowness.loadOf(contents), puller));
+            slowedMover = Optional.of(puller);
         }
     }
 
@@ -147,7 +151,7 @@ public final class CartEntity extends Entity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        if (player.isSecondaryUseActive() && player.getItemInHand(hand).isEmpty()) {
+        if (!player.isSecondaryUseActive()) {
             return toggleHold(player);
         }
         if (level().isClientSide) {
@@ -159,7 +163,7 @@ public final class CartEntity extends Entity {
         return InteractionResult.CONSUME;
     }
 
-    // A rider on a harnessed horse hitches the Wagon to the horse; anyone else takes hold of the cart themselves.
+    // A rider on a saddled mob hitches the Wagon to it; anyone else takes hold of the cart themselves.
     private InteractionResult toggleHold(Player player) {
         if (level().isClientSide) {
             return InteractionResult.SUCCESS;
@@ -169,16 +173,29 @@ public final class CartEntity extends Entity {
             return InteractionResult.CONSUME;
         }
         Entity mount = player.getVehicle();
-        boolean hitchesToHorse = kind.isPulled && mount instanceof AbstractHorse horse && Harnesses.isHarnessed(horse);
-        setPuller(Optional.of(hitchesToHorse ? mount : player));
+        boolean hitchesToMount = kind.isPulled && mount instanceof Saddleable saddleable && saddleable.isSaddled();
+        setPuller(Optional.of(hitchesToMount ? mount : player));
         return InteractionResult.CONSUME;
     }
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (level().isClientSide || isRemoved() || !(source.getEntity() instanceof Player player)) {
+        if (level().isClientSide || isRemoved() || !(source.getEntity() instanceof Player player) || !player.isShiftKeyDown()) {
             return false;
         }
+        boolean isNewRound = tickCount - lastHitTick > HIT_MEMORY_TICKS;
+        hitsTaken = isNewRound ? 1 : hitsTaken + 1;
+        lastHitTick = tickCount;
+        int hitsToBreak = InventoryServerConfig.get().carts.hitsToBreak.get();
+        if (hitsTaken < hitsToBreak && !player.getAbilities().instabuild) {
+            LOG.debug(InventoryLogCategories.CARTS, "cart hit", "cart", kind.path, "hits", hitsTaken, "of", hitsToBreak);
+            return true;
+        }
+        breakApart(player);
+        return true;
+    }
+
+    private void breakApart(Player player) {
         if (!player.getAbilities().instabuild) {
             spawnAtLocation(new ItemStack(Carts.item(kind)));
         }
@@ -188,9 +205,15 @@ public final class CartEntity extends Entity {
                 spawnAtLocation(stack);
             }
         }
-        LOG.debug(InventoryLogCategories.CARTS, "cart picked up", "cart", kind.path, "by", player.getScoreboardName());
+        LOG.debug(InventoryLogCategories.CARTS, "cart broken", "cart", kind.path, "by", player.getScoreboardName());
         discard();
-        return true;
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        slowedMover.ifPresent(CartSlowness::clear);
+        slowedMover = Optional.empty();
+        super.remove(reason);
     }
 
     @Override

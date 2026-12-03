@@ -9,17 +9,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Where Inventory's screen puts the player's slots, in vanilla's own inventory menu: the pockets in a 3 by 3 grid like
- * a crafting table's, centered, and the main hand below them. Every moved slot goes back to where it was when the
+ * Where Inventory's screen puts the player's slots, in vanilla's own inventory menu: the pockets in a 2 by 2 grid,
+ * centered, and the main hand below them. Every moved slot goes back to where it was when the
  * screen closes. The off hand, the armor, the 2 by 2 grid and its output stay in vanilla's places.
  */
 public final class InventoryScreenLayout {
     public static final int SLOT_SPACING = 18;
-    public static final int POCKET_COLUMNS = 3;
-    public static final int POCKETS_LEFT = 62;
-    public static final int POCKETS_TOP = 84;
+    public static final int POCKETS_LEFT = 71;
+    public static final int POCKETS_TOP = 88;
     public static final int MAIN_HAND_LEFT = 80;
-    public static final int MAIN_HAND_TOP = 142;
+    public static final int MAIN_HAND_TOP = 134;
     // In vanilla's inventory menu, slots 9 to 35 show inventory indexes 9 to 35, so the pockets are menu slots 9 to 17.
     private static final int MENU_FIRST_POCKET_SLOT = InventoryMenu.INV_SLOT_START;
     private static final int MENU_SLOTS_NEEDED = InventoryLayout.MENU_OFF_HAND_SLOT + 1;
@@ -32,8 +31,8 @@ public final class InventoryScreenLayout {
             return;
         }
         for (int pocket = 0; pocket < InventoryLayout.POCKET_COUNT; pocket++) {
-            int column = pocket % POCKET_COLUMNS;
-            int row = pocket / POCKET_COLUMNS;
+            int column = pocket % InventoryLayout.POCKET_COLUMNS;
+            int row = pocket / InventoryLayout.POCKET_COLUMNS;
             move(menu.slots.get(MENU_FIRST_POCKET_SLOT + pocket), pocketLeft(column), pocketTop(row));
         }
         move(menu.slots.get(InventoryLayout.MENU_MAIN_HAND_SLOT), MAIN_HAND_LEFT, MAIN_HAND_TOP);

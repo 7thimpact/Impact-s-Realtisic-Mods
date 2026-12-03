@@ -20,7 +20,6 @@ import java.util.List;
  * filling the back pack first.
  */
 public final class PackMenu extends AbstractContainerMenu {
-    private static final int POCKET_COLUMNS = 3;
     private static final int VIEW_SLOTS = PackRows.VISIBLE_ROWS * PackRows.COLUMNS;
 
     private final List<PackSection> sections;
@@ -148,8 +147,8 @@ public final class PackMenu extends AbstractContainerMenu {
     // The hands start in hotbar order for slot 1 active; the screen moves them to match the real active slot.
     private void addPlayerSlots(Inventory playerInventory) {
         for (int pocket = 0; pocket < InventoryLayout.POCKET_COUNT; pocket++) {
-            int column = pocket % POCKET_COLUMNS;
-            int row = pocket / POCKET_COLUMNS;
+            int column = pocket % InventoryLayout.POCKET_COLUMNS;
+            int row = pocket / InventoryLayout.POCKET_COLUMNS;
             addSlot(new Slot(playerInventory, InventoryLayout.FIRST_POCKET_INDEX + pocket, layout.pocketX(column), layout.pocketY(row)));
         }
         addSlot(new Slot(playerInventory, InventoryLayout.MAIN_HAND_INDEX, layout.mainHandX(), layout.handsTop()));

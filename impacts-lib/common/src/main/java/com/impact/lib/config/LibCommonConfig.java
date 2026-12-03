@@ -17,7 +17,7 @@ public final class LibCommonConfig {
     public final ConfigFile file;
 
     private LibCommonConfig(ConfigSpecBuilder builder) {
-        builder.pushSection(DebugConfigSection.SECTION_NAME, "Debug logging. See Impact's Lib, \"Debug logging\".");
+        builder.pushSection(DebugConfigSection.SECTION_NAME, "Debug logging. See Impact's Realism (Lib), \"Debug logging\".");
         debug = DebugConfigSection.defineInCurrentSection(builder);
         isFamilyDebugOn = builder.defineBoolean("allMods", true,
                 "Master switch over every Impact mod's debug lines. When false, no Impact mod writes debug lines.",

@@ -1,0 +1,16 @@
+{
+  "type": "impactsfood:searing",
+  "category": "food",
+  "conditions": [
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "cooking_slabs"
+    }
+  ],
+  "cookingtime": 300,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "impactsfood:raw_salmon_fillet"
+  },
+  "result": "impactsfood:cooked_salmon_fillet"
+}

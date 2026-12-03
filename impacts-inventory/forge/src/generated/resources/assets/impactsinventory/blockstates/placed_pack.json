@@ -1,171 +1,171 @@
 {
   "variants": {
-    "facing=east,kind=backpack,waterlogged=false": {
+    "facing=east,kind=enderpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=east,kind=backpack,waterlogged=true": {
+    "facing=east,kind=enderpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=east,kind=ender_pack,waterlogged=false": {
+    "facing=east,kind=large_backpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=east,kind=ender_pack,waterlogged=true": {
+    "facing=east,kind=large_backpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=east,kind=expedition_pack,waterlogged=false": {
+    "facing=east,kind=leather_backpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=east,kind=expedition_pack,waterlogged=true": {
+    "facing=east,kind=leather_backpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=east,kind=explorers_pack,waterlogged=false": {
+    "facing=east,kind=leather_duffle_bag,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=east,kind=explorers_pack,waterlogged=true": {
+    "facing=east,kind=leather_duffle_bag,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=east,kind=frame_pack,waterlogged=false": {
+    "facing=east,kind=sling_bag,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=east,kind=frame_pack,waterlogged=true": {
+    "facing=east,kind=sling_bag,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=east,kind=netherite_pack,waterlogged=false": {
+    "facing=east,kind=wool_backpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=east,kind=netherite_pack,waterlogged=true": {
+    "facing=east,kind=wool_backpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=east,kind=satchel,waterlogged=false": {
+    "facing=east,kind=wool_duffle_bag,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=east,kind=satchel,waterlogged=true": {
+    "facing=east,kind=wool_duffle_bag,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=north,kind=backpack,waterlogged=false": {
+    "facing=north,kind=enderpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=north,kind=backpack,waterlogged=true": {
+    "facing=north,kind=enderpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=north,kind=ender_pack,waterlogged=false": {
+    "facing=north,kind=large_backpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=north,kind=ender_pack,waterlogged=true": {
+    "facing=north,kind=large_backpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=north,kind=expedition_pack,waterlogged=false": {
+    "facing=north,kind=leather_backpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=north,kind=expedition_pack,waterlogged=true": {
+    "facing=north,kind=leather_backpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=north,kind=explorers_pack,waterlogged=false": {
+    "facing=north,kind=leather_duffle_bag,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=north,kind=explorers_pack,waterlogged=true": {
+    "facing=north,kind=leather_duffle_bag,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=north,kind=frame_pack,waterlogged=false": {
+    "facing=north,kind=sling_bag,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=north,kind=frame_pack,waterlogged=true": {
+    "facing=north,kind=sling_bag,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=north,kind=netherite_pack,waterlogged=false": {
+    "facing=north,kind=wool_backpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=north,kind=netherite_pack,waterlogged=true": {
+    "facing=north,kind=wool_backpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=north,kind=satchel,waterlogged=false": {
+    "facing=north,kind=wool_duffle_bag,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=north,kind=satchel,waterlogged=true": {
+    "facing=north,kind=wool_duffle_bag,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=south,kind=backpack,waterlogged=false": {
+    "facing=south,kind=enderpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=south,kind=backpack,waterlogged=true": {
+    "facing=south,kind=enderpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=south,kind=ender_pack,waterlogged=false": {
+    "facing=south,kind=large_backpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=south,kind=ender_pack,waterlogged=true": {
+    "facing=south,kind=large_backpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=south,kind=expedition_pack,waterlogged=false": {
+    "facing=south,kind=leather_backpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=south,kind=expedition_pack,waterlogged=true": {
+    "facing=south,kind=leather_backpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=south,kind=explorers_pack,waterlogged=false": {
+    "facing=south,kind=leather_duffle_bag,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=south,kind=explorers_pack,waterlogged=true": {
+    "facing=south,kind=leather_duffle_bag,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=south,kind=frame_pack,waterlogged=false": {
+    "facing=south,kind=sling_bag,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=south,kind=frame_pack,waterlogged=true": {
+    "facing=south,kind=sling_bag,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=south,kind=netherite_pack,waterlogged=false": {
+    "facing=south,kind=wool_backpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=south,kind=netherite_pack,waterlogged=true": {
+    "facing=south,kind=wool_backpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=south,kind=satchel,waterlogged=false": {
+    "facing=south,kind=wool_duffle_bag,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=south,kind=satchel,waterlogged=true": {
+    "facing=south,kind=wool_duffle_bag,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=west,kind=backpack,waterlogged=false": {
+    "facing=west,kind=enderpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=west,kind=backpack,waterlogged=true": {
+    "facing=west,kind=enderpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=west,kind=ender_pack,waterlogged=false": {
+    "facing=west,kind=large_backpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=west,kind=ender_pack,waterlogged=true": {
+    "facing=west,kind=large_backpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=west,kind=expedition_pack,waterlogged=false": {
+    "facing=west,kind=leather_backpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=west,kind=expedition_pack,waterlogged=true": {
+    "facing=west,kind=leather_backpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=west,kind=explorers_pack,waterlogged=false": {
+    "facing=west,kind=leather_duffle_bag,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=west,kind=explorers_pack,waterlogged=true": {
+    "facing=west,kind=leather_duffle_bag,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=west,kind=frame_pack,waterlogged=false": {
+    "facing=west,kind=sling_bag,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=west,kind=frame_pack,waterlogged=true": {
+    "facing=west,kind=sling_bag,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=west,kind=netherite_pack,waterlogged=false": {
+    "facing=west,kind=wool_backpack,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=west,kind=netherite_pack,waterlogged=true": {
+    "facing=west,kind=wool_backpack,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=west,kind=satchel,waterlogged=false": {
+    "facing=west,kind=wool_duffle_bag,waterlogged=false": {
       "model": "impactsinventory:block/placed_pack"
     },
-    "facing=west,kind=satchel,waterlogged=true": {
+    "facing=west,kind=wool_duffle_bag,waterlogged=true": {
       "model": "impactsinventory:block/placed_pack"
     }
   }

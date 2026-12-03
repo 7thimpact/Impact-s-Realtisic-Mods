@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "impactsinventory:block/iron_punch_cutter",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "impactsinventory:block/iron_punch_cutter"
+    },
+    "facing=south": {
+      "model": "impactsinventory:block/iron_punch_cutter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "impactsinventory:block/iron_punch_cutter",
+      "y": 270
+    }
+  }
+}

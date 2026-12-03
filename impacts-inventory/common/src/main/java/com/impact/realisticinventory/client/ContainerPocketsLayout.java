@@ -6,6 +6,7 @@ import com.impact.realisticinventory.debug.InventoryLogCategories;
 import com.impact.realisticinventory.inventory.InventoryLayout;
 import com.impact.realisticinventory.inventory.InventoryLocks;
 import com.impact.realisticinventory.mixin.SlotPositionAccessor;
+import com.impact.realisticinventory.lock.PunchCutterMenu;
 import com.impact.realisticinventory.pack.PackMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.player.Inventory;
@@ -22,15 +23,15 @@ import java.util.Optional;
 import java.util.WeakHashMap;
 
 /**
- * Other containers' screens (chests, furnaces, crafting tables, modded machines): the player's part shows the 9 pockets
- * as a 3 by 3 grid with the main hand beside it and the off hand above that, drawn over a plain panel that covers
+ * Other containers' screens (chests, furnaces, crafting tables, modded machines): the player's part shows the 4 pockets
+ * as a 2 by 2 grid with the main hand beside it and the off hand above that, drawn over a plain panel that covers
  * vanilla's 36-slot background.
  * Only the client's slot positions move; clicks still go by slot index.
  */
 public final class ContainerPocketsLayout {
     private static final int SLOT_SPACING = 18;
     private static final int SLOT_SIZE = 16;
-    private static final int POCKET_COLUMNS = 3;
+    private static final int POCKET_COLUMNS = InventoryLayout.POCKET_COLUMNS;
     private static final int GRID_SIZE = SLOT_SPACING * (POCKET_COLUMNS - 1) + SLOT_SIZE;
     private static final int MAIN_HAND_GAP = 8;
     private static final int PANEL_COLOR = 0xFFC6C6C6;
@@ -51,7 +52,7 @@ public final class ContainerPocketsLayout {
 
     /** Lays the player's slots out in the menu, once per menu. Nothing for Inventory's own screens or while the locks are off. */
     public static Optional<ContainerPocketsLayout> applyTo(AbstractContainerMenu menu, Player player) {
-        boolean hasOwnLayout = menu.getClass() == InventoryMenu.class || menu instanceof PackMenu;
+        boolean hasOwnLayout = menu.getClass() == InventoryMenu.class || menu instanceof PackMenu || menu instanceof PunchCutterMenu;
         if (hasOwnLayout || player == null || !InventoryLocks.isActiveFor(player)) {
             return Optional.empty();
         }

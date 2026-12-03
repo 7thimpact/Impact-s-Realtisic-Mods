@@ -1,9 +1,15 @@
 {
   "parent": "impactsinventory:packing_light",
   "criteria": {
-    "wore_backpack": {
+    "wore_leather_backpack": {
       "conditions": {
-        "pack": "backpack"
+        "pack": "leather_backpack"
+      },
+      "trigger": "impactsinventory:pack_worn"
+    },
+    "wore_wool_backpack": {
+      "conditions": {
+        "pack": "wool_backpack"
       },
       "trigger": "impactsinventory:pack_worn"
     }
@@ -16,7 +22,7 @@
     "frame": "task",
     "hidden": false,
     "icon": {
-      "item": "impactsinventory:backpack"
+      "item": "impactsinventory:leather_backpack"
     },
     "show_toast": true,
     "title": {
@@ -25,7 +31,8 @@
   },
   "requirements": [
     [
-      "wore_backpack"
+      "wore_leather_backpack",
+      "wore_wool_backpack"
     ]
   ],
   "sends_telemetry_event": false

@@ -1,6 +1,8 @@
 package com.impact.realisticinventory.forge.datagen;
 
 import com.impact.realisticinventory.InventoryMod;
+import com.impact.realisticinventory.lock.KeyedChestKind;
+import com.impact.realisticinventory.lock.Locks;
 import com.impact.realisticinventory.pack.PlacedPacks;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -18,6 +20,9 @@ final class InventoryBlockTags extends BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider lookup) {
-        tag(BlockTags.GUARDED_BY_PIGLINS).add(PlacedPacks.block());
+        tag(BlockTags.GUARDED_BY_PIGLINS).add(PlacedPacks.block(), Locks.keyedChest(KeyedChestKind.WOODEN));
+        tag(BlockTags.MINEABLE_WITH_AXE).add(Locks.keyedChest(KeyedChestKind.WOODEN));
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(Locks.keyedChest(KeyedChestKind.NETHERITE), Locks.keyedChest(KeyedChestKind.OBSIDIAN), Locks.punchCutter());
+        tag(BlockTags.NEEDS_DIAMOND_TOOL).add(Locks.keyedChest(KeyedChestKind.NETHERITE), Locks.keyedChest(KeyedChestKind.OBSIDIAN));
     }
 }

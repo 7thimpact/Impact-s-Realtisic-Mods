@@ -23,6 +23,28 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
+    "baked_poisonous_potato": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "impactsfood:dried_baked_poisonous_potato"
+            ]
+          },
+          {
+            "items": [
+              "impactsfood:toasted_baked_poisonous_potato"
+            ]
+          },
+          {
+            "items": [
+              "impactsfood:boiled_baked_poisonous_potato"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "baked_potato": {
       "conditions": {
         "items": [
@@ -353,6 +375,28 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
+    "cooked_pufferfish": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "impactsfood:dried_cooked_pufferfish"
+            ]
+          },
+          {
+            "items": [
+              "impactsfood:toasted_cooked_pufferfish"
+            ]
+          },
+          {
+            "items": [
+              "impactsfood:boiled_cooked_pufferfish"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "cooked_rabbit": {
       "conditions": {
         "items": [
@@ -457,6 +501,28 @@
           {
             "items": [
               "impactsfood:boiled_cooked_salmon_fillet"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "cooked_spider_eye": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "impactsfood:dried_cooked_spider_eye"
+            ]
+          },
+          {
+            "items": [
+              "impactsfood:toasted_cooked_spider_eye"
+            ]
+          },
+          {
+            "items": [
+              "impactsfood:boiled_cooked_spider_eye"
             ]
           }
         ]
@@ -645,6 +711,9 @@
       "cooked_salmon",
       "cooked_tropical_fish",
       "cooked_rotten_flesh",
+      "cooked_pufferfish",
+      "baked_poisonous_potato",
+      "cooked_spider_eye",
       "cooked_beef_cut",
       "cooked_pork_cut",
       "cooked_mutton_cut",
