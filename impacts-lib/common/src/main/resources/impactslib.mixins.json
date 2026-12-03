@@ -6,17 +6,22 @@
   "refmap": "impactslib.refmap.json",
   "mixins": [
     "CompoundContainerAccessor",
+    "InventoryBookToolMixin",
     "ItemEntityTemperatureMixin",
     "ItemStackMergeMixin",
     "ItemStackWearMixin",
     "PlayerAttachmentsMixin",
+    "RecipePickerBookMixin",
     "ServerPlayerAttachmentsMixin",
     "ServerPlayerSpawnProtectionAccessor",
-    "SmithingTransformRecipeAccessor"
+    "SmithingTransformRecipeAccessor",
+    "StackedContentsToolMixin"
   ],
   "client": [
     "client.HumanoidModelHoldMotionMixin",
-    "client.ItemInHandRendererHoldMotionMixin"
+    "client.ItemInHandRendererHoldMotionMixin",
+    "client.OverlayRecipeButtonMixin",
+    "client.RecipeBookGhostMixin"
   ],
   "injectors": {
     "defaultRequire": 1
