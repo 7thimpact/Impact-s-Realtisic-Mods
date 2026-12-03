@@ -75,7 +75,7 @@ public final class InventoryRetiredPackGameTests {
         try {
             ItemStack netheritePack = new ItemStack(InventoryItems.retired(RetiredPack.NETHERITE_PACK));
             NonNullList<ItemStack> slots = NonNullList.withSize(PackRules.MAXIMUM_SLOTS, ItemStack.EMPTY);
-            IntStream.range(0, NETHERITE_PACK_SLOTS).forEach(slot -> slots.set(slot, new ItemStack(Items.COBBLESTONE)));
+            IntStream.range(0, NETHERITE_PACK_SLOTS).forEach(slot -> slots.set(slot, new ItemStack(Items.ECHO_SHARD)));
             PackContents.write(netheritePack, slots);
             WornSlots.set(player, WornOn.BACK, netheritePack);
             RetiredPacks.convertWorn(player);
@@ -83,7 +83,7 @@ public final class InventoryRetiredPackGameTests {
             helper.assertTrue(worn.is(InventoryItems.pack(PackKind.LARGE_BACKPACK)), "The worn Netherite Pack is now a Large Backpack");
             int keptStacks = PackContents.stacksIn(worn).size();
             helper.assertTrue(keptStacks == PackKind.LARGE_BACKPACK.slotCount(), "It keeps as many stacks as it holds: " + keptStacks);
-            int handedOut = player.getInventory().countItem(Items.COBBLESTONE) + countDroppedNear(helper, player);
+            int handedOut = player.getInventory().countItem(Items.ECHO_SHARD) + countDroppedNear(helper, player);
             helper.assertTrue(keptStacks + handedOut == NETHERITE_PACK_SLOTS, "and nothing is lost: " + handedOut + " handed out");
         } finally {
             MockPlayers.leaveWorld(player);
@@ -93,7 +93,7 @@ public final class InventoryRetiredPackGameTests {
 
     private static int countDroppedNear(GameTestHelper helper, ServerPlayer player) {
         List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(DROP_SEARCH_BLOCKS),
-                drop -> drop.getItem().is(Items.COBBLESTONE));
+                drop -> drop.getItem().is(Items.ECHO_SHARD));
         int count = drops.stream().mapToInt(drop -> drop.getItem().getCount()).sum();
         drops.forEach(ItemEntity::discard);
         return count;

@@ -57,12 +57,16 @@ final class InventoryRecipes extends RecipeProvider {
         buildCartRecipes(output);
     }
 
-    // The same with or without Crafting: wood or iron trays on a wheel, a chest on a wheeled bed, and a leather Harness.
+    // The same with or without Crafting: wood, copper or iron trays on a wheel, and a chest on a wheeled bed.
     private void buildCartRecipes(Consumer<FinishedRecipe> output) {
         ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.item(CartKind.WOODEN_WHEELBARROW))
                 .pattern("P P").pattern("PPP").pattern("SLS")
                 .define('P', ItemTags.PLANKS).define('S', Items.STICK).define('L', ItemTags.LOGS)
                 .unlockedBy("has_planks", has(ItemTags.PLANKS)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.item(CartKind.COPPER_WHEELBARROW))
+                .pattern("C C").pattern("CCC").pattern("SLS")
+                .define('C', Items.COPPER_INGOT).define('S', Items.STICK).define('L', ItemTags.LOGS)
+                .unlockedBy("has_copper_ingot", has(Items.COPPER_INGOT)).save(output);
         ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.item(CartKind.METAL_WHEELBARROW))
                 .pattern("I I").pattern("III").pattern("SLS")
                 .define('I', Items.IRON_INGOT).define('S', Items.STICK).define('L', ItemTags.LOGS)
@@ -71,10 +75,6 @@ final class InventoryRecipes extends RecipeProvider {
                 .pattern("PCP").pattern("PPP").pattern("L L")
                 .define('P', ItemTags.PLANKS).define('C', Items.CHEST).define('L', ItemTags.LOGS)
                 .unlockedBy("has_chest", has(Items.CHEST)).save(output);
-        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, Carts.harness())
-                .pattern("L L").pattern("LIL").pattern(" D ")
-                .define('L', Items.LEATHER).define('I', Items.IRON_INGOT).define('D', Items.LEAD)
-                .unlockedBy("has_leather", has(Items.LEATHER)).save(output);
     }
 
     private void buildRecipesAlone(Consumer<FinishedRecipe> output) {

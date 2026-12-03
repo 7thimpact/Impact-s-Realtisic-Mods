@@ -261,19 +261,41 @@ public final class InventoryServerConfig {
 
     public static final class CartSettings {
         private static final int MAXIMUM_ROWS = 6;
+        private static final double MAXIMUM_STRENGTH = 100000.0;
 
         public final ConfigValue<Integer> woodenWheelbarrowRows;
+        public final ConfigValue<Integer> copperWheelbarrowRows;
         public final ConfigValue<Integer> metalWheelbarrowRows;
         public final ConfigValue<Integer> wagonRows;
+        public final ConfigValue<Double> woodenWheelbarrowStrength;
+        public final ConfigValue<Double> copperWheelbarrowStrength;
+        public final ConfigValue<Double> metalWheelbarrowStrength;
+        public final ConfigValue<Double> wagonStrength;
+        public final ConfigValue<Double> slownessPerWeight;
+        public final ConfigValue<Double> maximumSlowness;
         public final ConfigValue<Integer> playerPullSlowness;
+        public final ConfigValue<Integer> hitsToBreak;
         public final ConfigValue<Double> letGoDistance;
 
         private CartSettings(ConfigSpecBuilder builder) {
             woodenWheelbarrowRows = builder.defineInteger("woodenWheelbarrowRows", 1, 1, MAXIMUM_ROWS, "Rows of 9 slots in a Wooden Wheelbarrow.");
-            metalWheelbarrowRows = builder.defineInteger("metalWheelbarrowRows", 2, 1, MAXIMUM_ROWS, "Rows of 9 slots in a Metal Wheelbarrow.");
-            wagonRows = builder.defineInteger("wagonRows", 3, 1, MAXIMUM_ROWS, "Rows of 9 slots in a Wagon.");
+            copperWheelbarrowRows = builder.defineInteger("copperWheelbarrowRows", 2, 1, MAXIMUM_ROWS, "Rows of 9 slots in a Copper Wheelbarrow.");
+            metalWheelbarrowRows = builder.defineInteger("metalWheelbarrowRows", 3, 1, MAXIMUM_ROWS, "Rows of 9 slots in an Iron Wheelbarrow.");
+            wagonRows = builder.defineInteger("wagonRows", 6, 1, MAXIMUM_ROWS, "Rows of 9 slots in a Wagon.");
+            woodenWheelbarrowStrength = builder.defineDouble("woodenWheelbarrowStrength", 10.0, 0.1, MAXIMUM_STRENGTH,
+                    "Weight in a Wooden Wheelbarrow that slows its pusher by one slownessPerWeight step. Higher tiers move easier.");
+            copperWheelbarrowStrength = builder.defineDouble("copperWheelbarrowStrength", 15.0, 0.1, MAXIMUM_STRENGTH,
+                    "Weight in a Copper Wheelbarrow that slows its pusher by one slownessPerWeight step.");
+            metalWheelbarrowStrength = builder.defineDouble("metalWheelbarrowStrength", 20.0, 0.1, MAXIMUM_STRENGTH,
+                    "Weight in an Iron Wheelbarrow that slows its pusher by one slownessPerWeight step.");
+            wagonStrength = builder.defineDouble("wagonStrength", 30.0, 0.1, MAXIMUM_STRENGTH,
+                    "Weight in a Wagon that slows the mob pulling it by one slownessPerWeight step.");
+            slownessPerWeight = builder.defineDouble("slownessPerWeight", 0.1, 0.0, 1.0,
+                    "How much slower a cart's mover gets per strength's worth of weight inside (0.1 = 10%).");
+            maximumSlowness = builder.defineDouble("maximumSlowness", 0.7, 0.0, 1.0, "The most a full cart slows whoever moves it.");
             playerPullSlowness = builder.defineInteger("playerPullSlowness", 2, 0, 10,
-                    "Levels of Slowness a player pulling a Wagon by hand gets (a horse in a Harness pulls it at full speed).");
+                    "Levels of Slowness (15% each) a player pulling a Wagon by hand gets on top of its weight; a saddled mob doesn't.");
+            hitsToBreak = builder.defineInteger("hitsToBreak", 3, 1, 100, "Sneak-attacks it takes to break a cart back into its item.");
             letGoDistance = builder.defineDouble("letGoDistance", 8.0, 2.0, 64.0, "A cart further than this from whoever pulls it is let go.");
         }
     }

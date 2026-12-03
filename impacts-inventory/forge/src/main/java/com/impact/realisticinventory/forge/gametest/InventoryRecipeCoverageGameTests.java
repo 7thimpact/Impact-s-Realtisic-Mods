@@ -13,6 +13,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Every Inventory item has a recipe, with or without Impact's Realistic Crafting, except the ones made by hand in the world
@@ -21,8 +22,10 @@ import java.util.stream.Collectors;
 @GameTestHolder(InventoryMod.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class InventoryRecipeCoverageGameTests {
-    /** Items with no recipe on purpose: the retired packs, which only old worlds hold and which turn into new bags. */
-    private static final Set<String> HAND_MADE = Arrays.stream(RetiredPack.values()).map(RetiredPack::itemPath).collect(Collectors.toSet());
+    private static final String RETIRED_HARNESS = "harness";
+    /** Items with no recipe on purpose: the retired packs and Harness, which only old worlds hold. */
+    private static final Set<String> HAND_MADE = Stream.concat(Arrays.stream(RetiredPack.values()).map(RetiredPack::itemPath), Stream.of(RETIRED_HARNESS))
+            .collect(Collectors.toSet());
 
     private InventoryRecipeCoverageGameTests() {
     }

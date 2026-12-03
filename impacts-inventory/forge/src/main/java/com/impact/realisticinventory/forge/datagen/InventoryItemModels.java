@@ -8,7 +8,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraftforge.client.model.generators.ItemModelProvider;
 import net.minecraftforge.common.data.ExistingFileHelper;
 
-/** Item models: each bag (and each retired pack) is a flat item with a dyed leather layer and an undyed layer for buckles and the frame; carts and the Harness are flat items. */
+/** Item models: each bag (and each retired pack) is a flat item with a dyed leather layer and an undyed layer for buckles and the frame; carts and the old Harness are flat items. */
 final class InventoryItemModels extends ItemModelProvider {
     private static final String GENERATED_ITEM_PARENT = "item/generated";
     private static final String OVERLAY_SUFFIX = "_overlay";
@@ -27,6 +27,7 @@ final class InventoryItemModels extends ItemModelProvider {
             layeredItem(retired.itemPath(), retired.itemPath());
         }
         Carts.items().forEach(this::basicItem);
+        basicItem(Carts.harness());
     }
 
     private void layeredItem(String itemPath, String textureName) {
