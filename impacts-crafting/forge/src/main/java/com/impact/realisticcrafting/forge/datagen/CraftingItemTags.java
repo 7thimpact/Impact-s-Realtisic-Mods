@@ -1,9 +1,7 @@
 package com.impact.realisticcrafting.forge.datagen;
 
 import com.impact.lib.ResourceIds;
-import com.impact.lib.gloves.Gloves;
 import com.impact.realisticcrafting.CraftingMod;
-import com.impact.realisticcrafting.item.BucketMold;
 import com.impact.realisticcrafting.item.CraftingPart;
 import com.impact.realisticcrafting.item.CraftingTool;
 import com.impact.realisticcrafting.registry.CraftingItems;
@@ -41,8 +39,6 @@ final class CraftingItemTags extends ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider lookup) {
-        // A mold full of molten iron burns the hand that holds it without tongs.
-        tag(Gloves.HOT_ITEMS).add(CraftingItems.bucketMold(BucketMold.MOLTEN));
         tag(CraftingTags.TIER_STONE).add(CraftingItems.tool(CraftingTool.IRON_SAW), CraftingItems.tool(CraftingTool.IRON_HAMMER),
                 CraftingItems.tool(CraftingTool.IRON_TWEEZERS), CraftingItems.tool(CraftingTool.IRON_CHISEL), CraftingItems.part(CraftingPart.IRON_PLATE),
                 CraftingItems.part(CraftingPart.IRON_ROD), CraftingItems.part(CraftingPart.IRON_RIVETS), CraftingItems.part(CraftingPart.IRON_HINGE),
@@ -53,12 +49,15 @@ final class CraftingItemTags extends ItemTagsProvider {
                 Tags.Items.STORAGE_BLOCKS_RAW_COPPER, Tags.Items.DUSTS_REDSTONE, Tags.Items.STORAGE_BLOCKS_REDSTONE);
         tag(CraftingTags.PEBBLES).add(CraftingItems.pebbles().toArray(Item[]::new));
         tag(CraftingTags.TRIMMING_TOOLS).addTag(CraftingTags.PEBBLES).add(Items.FLINT, CraftingItems.tool(CraftingTool.IRON_SAW));
+        tag(CraftingTags.WOOD_TRIMMING_TOOLS).addTag(CraftingTags.TRIMMING_TOOLS).addTag(ItemTags.AXES);
+        // A pebble works like a tool: it wears with use and counts among Forge's tools.
+        tag(Tags.Items.TOOLS).addTag(CraftingTags.PEBBLES);
         tag(CraftingTags.HAMMERS).addTag(CraftingTags.PEBBLES).add(CraftingItems.tool(CraftingTool.IRON_HAMMER));
         // Other mods' iron plates and rods (Forge's shared tags) work as Crafting's, and are stone tier like them.
         tag(CraftingTags.IRON_PLATES).add(CraftingItems.part(CraftingPart.IRON_PLATE)).addTag(FORGE_IRON_PLATES);
         tag(CraftingTags.IRON_RODS).add(CraftingItems.part(CraftingPart.IRON_ROD)).addTag(FORGE_IRON_RODS);
         tag(CraftingTags.TIER_STONE).addTags(FORGE_IRON_PLATES, FORGE_IRON_RODS);
-        tag(CraftingTags.BASE_MATERIALS).addTags(ItemTags.LOGS, ItemTags.WOOL, Tags.Items.INGOTS, Tags.Items.GEMS, Tags.Items.RAW_MATERIALS,
+        tag(CraftingTags.BASE_MATERIALS).addTag(CraftingTags.PEBBLES).addTags(ItemTags.LOGS, ItemTags.WOOL, Tags.Items.INGOTS, Tags.Items.GEMS, Tags.Items.RAW_MATERIALS,
                 Tags.Items.LEATHER).add(Items.COBBLESTONE, Items.COBBLED_DEEPSLATE, Items.STONE, Items.STRING);
         tag(CraftingTags.LOOSE_TOOLS).add(CraftingItems.looseItems().toArray(Item[]::new));
         tag(CraftingTags.TIER_ADVANCED).addTags(Tags.Items.ORES, Tags.Items.RAW_MATERIALS, Tags.Items.INGOTS, Tags.Items.NUGGETS,

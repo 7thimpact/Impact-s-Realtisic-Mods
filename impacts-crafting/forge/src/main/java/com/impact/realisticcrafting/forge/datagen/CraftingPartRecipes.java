@@ -6,6 +6,7 @@ import com.impact.lib.wood.WoodKind;
 import com.impact.realisticcrafting.config.OverhaulCategory;
 import com.impact.realisticcrafting.item.CraftingPart;
 import com.impact.realisticcrafting.item.CraftingTool;
+import com.impact.realisticcrafting.item.PebbleKind;
 import com.impact.realisticcrafting.registry.CraftingItems;
 import com.impact.realisticcrafting.registry.CraftingTags;
 import net.minecraft.data.recipes.FinishedRecipe;
@@ -35,7 +36,10 @@ final class CraftingPartRecipes {
     private static final int STICKS_PER_TWO_PLANKS = 4;
     private static final int TRIMMED_STICKS_PER_PLANKS = 2;
     private static final int HINGES_PER_STONE = 2;
+    private static final int PEBBLES_PER_SHAPED_STONE = 4;
+    private static final int PEBBLES_FROM_STONE = 4;
     private static final Ingredient TRIMMING_TOOLS = Ingredient.of(CraftingTags.TRIMMING_TOOLS);
+    private static final Ingredient WOOD_TRIMMING_TOOLS = Ingredient.of(CraftingTags.WOOD_TRIMMING_TOOLS);
 
     private CraftingPartRecipes() {
     }
@@ -45,9 +49,7 @@ final class CraftingPartRecipes {
         sticks(output);
         trimmedSticks(output);
         Consumer<FinishedRecipe> partOutput = partRecipe(output);
-        trimming(ToolCraftingRecipeBuilder.of(CraftingItems.part(CraftingPart.SHAPED_STONE))
-                .requires(Ingredient.of(Items.COBBLESTONE, Items.COBBLED_DEEPSLATE)), false)
-                .save(partOutput, id(CraftingPart.SHAPED_STONE.path));
+        shapedStoneAndPebbles(partOutput);
         trimming(ToolCraftingRecipeBuilder.of(CraftingItems.part(CraftingPart.STONE_HINGE), HINGES_PER_STONE)
                 .requires(CraftingItems.part(CraftingPart.SHAPED_STONE)), false)
                 .save(partOutput, id(CraftingPart.STONE_HINGE.path));
@@ -73,6 +75,23 @@ final class CraftingPartRecipes {
                 .save(partOutput, id(CraftingPart.STRING_CLUMP.path));
     }
 
+    // Pebbles alone press into Shaped Stone. A pebble knocked against its stone chips off fresh pebbles: the pebble is
+    // used up into them, so they all come out whole and stack.
+    private static void shapedStoneAndPebbles(Consumer<FinishedRecipe> partOutput) {
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, CraftingItems.part(CraftingPart.SHAPED_STONE))
+                .requires(Ingredient.of(CraftingTags.PEBBLES), PEBBLES_PER_SHAPED_STONE)
+                .unlockedBy("has_pebble", has(CraftingTags.PEBBLES))
+                .save(partOutput, id(CraftingPart.SHAPED_STONE.path));
+        for (PebbleKind kind : PebbleKind.values()) {
+            Item pebble = CraftingItems.pebble(kind);
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, pebble, PEBBLES_FROM_STONE)
+                    .requires(Ingredient.of(CraftingTags.PEBBLES))
+                    .requires(kind.packedBlock())
+                    .unlockedBy("has_pebble", has(CraftingTags.PEBBLES))
+                    .save(partOutput, id(kind.itemPath + "s_from_stone"));
+        }
+    }
+
     // A bare log gives 1 planks by hand, so a new player is never stuck; with a trimming tool it gives 2.
     private static void planksAndTrimmedPlanks(Consumer<FinishedRecipe> output, ResourceLocation wood) {
         Item planks = WoodData.vanillaItem(wood, WoodKind.PLANKS).orElseThrow();
@@ -82,9 +101,9 @@ final class CraftingPartRecipes {
                 .group("planks")
                 .unlockedBy("has_logs", has(WoodData.logTag(wood)))
                 .save(woodOutput, id(wood.getPath() + "_planks_by_hand"));
-        trimming(ToolCraftingRecipeBuilder.of(planks, TRIMMED_PLANKS_PER_LOG).requires(Ingredient.of(WoodData.logTag(wood))), true)
+        woodTrimming(ToolCraftingRecipeBuilder.of(planks, TRIMMED_PLANKS_PER_LOG).requires(Ingredient.of(WoodData.logTag(wood))))
                 .save(woodOutput, id(wood.getPath() + "_planks"));
-        trimming(ToolCraftingRecipeBuilder.of(WoodData.of(CraftingItems.trimmedPlanks(), wood)).requires(planks), true)
+        woodTrimming(ToolCraftingRecipeBuilder.of(WoodData.of(CraftingItems.trimmedPlanks(), wood)).requires(planks))
                 .save(partRecipe(output), id("trimmed_" + wood.getPath() + "_planks"));
     }
 
@@ -101,6 +120,13 @@ final class CraftingPartRecipes {
         trimming(ToolCraftingRecipeBuilder.of(CraftingItems.part(CraftingPart.TRIMMED_STICK), TRIMMED_STICKS_PER_PLANKS)
                 .requires(CraftingItems.trimmedPlanks()), true)
                 .save(partRecipe(output), id(CraftingPart.TRIMMED_STICK.path));
+    }
+
+    // Wood also trims with an axe.
+    private static ToolCraftingRecipeBuilder woodTrimming(ToolCraftingRecipeBuilder recipe) {
+        recipe.tool(WOOD_TRIMMING_TOOLS);
+        recipe.byproduct(CraftingItems.part(CraftingPart.WOOD_SCRAPS), 1, 1.0F);
+        return recipe;
     }
 
     private static ToolCraftingRecipeBuilder trimming(ToolCraftingRecipeBuilder recipe, boolean givesWoodScraps) {

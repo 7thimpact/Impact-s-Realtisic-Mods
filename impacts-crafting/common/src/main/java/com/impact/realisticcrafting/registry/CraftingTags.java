@@ -19,6 +19,7 @@ public final class CraftingTags {
     /** Every kind of pebble. */
     public static final TagKey<Item> PEBBLES = item("pebbles");
     public static final TagKey<Item> TRIMMING_TOOLS = item("trimming_tools");
+    public static final TagKey<Item> WOOD_TRIMMING_TOOLS = item("wood_trimming_tools");
     public static final TagKey<Item> LOOSE_TOOLS = item("loose_tools");
     public static final TagKey<Item> TIER_STONE = item("tier/stone");
     public static final TagKey<Item> TIER_ADVANCED = item("tier/advanced");

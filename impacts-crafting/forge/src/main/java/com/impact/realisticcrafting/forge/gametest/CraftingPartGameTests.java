@@ -1,5 +1,7 @@
 package com.impact.realisticcrafting.forge.gametest;
 
+import com.impact.realisticcrafting.item.PebbleKind;
+
 import com.impact.lib.ResourceIds;
 import com.impact.lib.dump.DumpSection;
 import com.impact.lib.dump.ImpactsDump;
@@ -150,14 +152,33 @@ public final class CraftingPartGameTests {
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void stonePartsComeFromCobblestone(GameTestHelper helper) {
+    public static void stonePartsComeFromPebbles(GameTestHelper helper) {
         atTable(helper, MakeshiftTable.WOODEN, (player, table) -> {
-            ItemStack shapedStone = craft(table, player, new ItemStack(Items.COBBLESTONE), pebble());
-            helper.assertTrue(shapedStone.is(CraftingItems.part(CraftingPart.SHAPED_STONE)), "Cobblestone trims into Shaped Stone");
+            ItemStack shapedStone = craft(table, player, pebble(), pebble(), NO_ITEM, pebble(), pebble());
+            helper.assertTrue(shapedStone.is(CraftingItems.part(CraftingPart.SHAPED_STONE)), "4 pebbles alone make Shaped Stone");
             table.grid().clearContent();
             ItemStack hinges = craft(table, player, shapedStone, pebble());
             helper.assertTrue(hinges.is(CraftingItems.part(CraftingPart.STONE_HINGE)) && hinges.getCount() == 2, "Shaped Stone trims into 2 Stone Hinges");
             helper.assertTrue(player.getInventory().countItem(woodScraps()) == 0, "Stone gives no Wood Scraps");
+            table.grid().clearContent();
+            ItemStack wornPebble = pebble();
+            UsesDurability.use(wornPebble, 3);
+            ItemStack pebbles = craft(table, player, new ItemStack(Items.COBBLESTONE), wornPebble);
+            helper.assertTrue(pebbles.is(CraftingItems.pebble(PebbleKind.STONE)) && pebbles.getCount() == 4, "Cobblestone and a pebble make 4 pebbles");
+            helper.assertTrue(UsesDurability.isUnused(pebbles) && pebbles.getMaxStackSize() == 64, "The new pebbles are whole and stack");
+            helper.assertTrue(table.grid().isEmpty(), "The pebble used goes into them");
+        });
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
+    public static void axesTrimWood(GameTestHelper helper) {
+        atTable(helper, MakeshiftTable.WOODEN, (player, table) -> {
+            ItemStack planks = craft(table, player, new ItemStack(Items.OAK_LOG), new ItemStack(Items.STONE_AXE));
+            helper.assertTrue(planks.is(Items.OAK_PLANKS) && planks.getCount() == 2, "A log and an axe give 2 planks");
+            table.grid().clearContent();
+            ItemStack trimmed = craft(table, player, new ItemStack(Items.OAK_PLANKS), new ItemStack(Items.IRON_AXE));
+            helper.assertTrue(trimmed.is(CraftingItems.trimmedPlanks()), "Planks and an axe give Trimmed Planks");
         });
         helper.succeed();
     }

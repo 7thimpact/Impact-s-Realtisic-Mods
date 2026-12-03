@@ -17,7 +17,7 @@ public final class CraftingClientConfig {
 
     private CraftingClientConfig(ConfigSpecBuilder builder) {
         builder.pushSection("display", "How Crafting shows itself.");
-        areNextStepHintsOn = builder.defineBoolean("nextStepHints", true, "Tooltips name each part's next step.");
+        areNextStepHintsOn = builder.defineBoolean("nextStepHints", true, "Loose items' tooltips say how to finish them.");
         areHammeringEffectsOn = builder.defineBoolean("hammeringEffects", true, "Particles and sounds while hammering.");
         builder.popSection();
         file = builder.register();

@@ -150,12 +150,10 @@ public final class CraftingTranslations {
     }
 
     private static void addHints(Map<String, String> english) {
-        english.put(CraftingHints.NEXT_TITLE_KEY, "Next step:");
         english.put(LooseItem.UNFINISHED_KEY, "Unfinished");
         english.put(LooseItem.FINISHING_TITLE_KEY, "Finishing it:");
         english.put(MoltenBucketMoldItem.HOT_KEY, "Hot!");
         english.put(MoltenBucketMoldItem.COOLING_TITLE_KEY, "Cooling it:");
-        CraftingHints.ENGLISH.forEach((hintName, next) -> english.put(CraftingHints.nextKey(hintName), next));
     }
 
     private static void addJei(Map<String, String> english) {
