@@ -12,7 +12,10 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
+
+import java.util.Optional;
 
 /**
  * The open packs, laid out like a chest: 9-wide rows, the back pack's first and the chest pack's under a divider
@@ -35,10 +38,12 @@ public final class PackScreen extends AbstractContainerScreen<PackMenu> {
     private static final int TRACK_COLOR = 0xFF8B8B8B;
     private static final int THUMB_COLOR = 0xFFDBDBDB;
     private static final int WEIGHT_RIGHT_MARGIN = 8;
+    private static final int WEIGHT_LABEL_GAP = 4;
     private static final int SCROLL_STRIP_WIDTH = PackMenuLayout.SCROLL_BAR_WIDTH + 4;
     private static final ImpactsLog LOG = ImpactsLog.of(InventoryMod.MOD_ID);
 
     private boolean isDraggingThumb;
+    private Optional<Integer> weightIconLeft = Optional.empty();
 
     public PackScreen(PackMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -61,6 +66,7 @@ public final class PackScreen extends AbstractContainerScreen<PackMenu> {
         renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
+        renderWeightTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
@@ -79,11 +85,36 @@ public final class PackScreen extends AbstractContainerScreen<PackMenu> {
         graphics.drawString(font, title, titleLabelX, titleLabelY, LABEL_COLOR, false);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL_COLOR, false);
         if (minecraft != null && minecraft.player != null) {
-            int chestWidth = imageWidth - (menu.rows().isScrollable() ? PackMenuLayout.SCROLL_BAR_WIDTH : 0);
-            int readoutWidth = WeightReadout.widthInScreen(font, minecraft.player);
-            WeightReadout.renderInScreen(graphics, font, minecraft.player, chestWidth - WEIGHT_RIGHT_MARGIN - readoutWidth, inventoryLabelY);
+            renderWeight(graphics, minecraft.player);
         }
         drawDividers(graphics);
+    }
+
+    // Right of the inventory label: the icon and its text, or the icon alone (text on hover) when the text would run into the label.
+    private void renderWeight(GuiGraphics graphics, Player player) {
+        int chestWidth = imageWidth - (menu.rows().isScrollable() ? PackMenuLayout.SCROLL_BAR_WIDTH : 0);
+        int labelRight = inventoryLabelX + font.width(playerInventoryTitle) + WEIGHT_LABEL_GAP;
+        int readoutLeft = chestWidth - WEIGHT_RIGHT_MARGIN - WeightReadout.widthInScreen(font, player);
+        if (readoutLeft >= labelRight) {
+            WeightReadout.renderInScreen(graphics, font, player, readoutLeft, inventoryLabelY);
+            weightIconLeft = Optional.empty();
+            return;
+        }
+        int iconLeft = chestWidth - WEIGHT_RIGHT_MARGIN - WeightReadout.ICON_SIZE;
+        WeightReadout.renderIconInScreen(graphics, player, iconLeft, inventoryLabelY);
+        weightIconLeft = Optional.of(iconLeft);
+    }
+
+    private void renderWeightTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (weightIconLeft.isEmpty() || minecraft == null || minecraft.player == null) {
+            return;
+        }
+        int iconLeft = leftPos + weightIconLeft.get();
+        int iconTop = topPos + inventoryLabelY;
+        boolean isOverIcon = mouseX >= iconLeft && mouseX < iconLeft + WeightReadout.ICON_SIZE && mouseY >= iconTop && mouseY < iconTop + WeightReadout.ICON_SIZE;
+        if (isOverIcon) {
+            WeightReadout.hoverText(minecraft.player).ifPresent(text -> graphics.renderTooltip(font, text, mouseX, mouseY));
+        }
     }
 
     // Each pack's name on its divider row, over a thin line.

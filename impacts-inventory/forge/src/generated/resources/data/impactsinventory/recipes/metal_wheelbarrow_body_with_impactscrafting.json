@@ -1,0 +1,28 @@
+{
+  "type": "impactsinventory:wheelwright",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "impactscrafting"
+    }
+  ],
+  "key": {
+    "P": {
+      "tag": "impactscrafting:iron_plates"
+    },
+    "R": {
+      "tag": "impactscrafting:iron_rods"
+    },
+    "V": {
+      "item": "impactscrafting:iron_rivets"
+    }
+  },
+  "pattern": [
+    "P P",
+    "PVP",
+    "R R"
+  ],
+  "result": {
+    "item": "impactsinventory:metal_wheelbarrow_body"
+  }
+}

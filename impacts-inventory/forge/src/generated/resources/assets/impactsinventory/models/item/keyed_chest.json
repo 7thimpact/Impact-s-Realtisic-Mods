@@ -1,3 +1,6 @@
 {
-  "parent": "impactsinventory:block/keyed_chest"
+  "parent": "minecraft:item/chest",
+  "textures": {
+    "particle": "minecraft:block/oak_planks"
+  }
 }

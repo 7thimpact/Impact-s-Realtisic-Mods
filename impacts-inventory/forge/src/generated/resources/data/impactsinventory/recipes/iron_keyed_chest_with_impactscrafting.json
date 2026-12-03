@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "impactscrafting"
+    }
+  ],
+  "key": {
+    "C": {
+      "item": "impactsinventory:iron_chest"
+    },
+    "H": {
+      "item": "impactscrafting:iron_hinge"
+    },
+    "P": {
+      "tag": "impactscrafting:iron_plates"
+    },
+    "V": {
+      "item": "impactscrafting:iron_rivets"
+    }
+  },
+  "pattern": [
+    "VHV",
+    "PCP",
+    "VPV"
+  ],
+  "result": {
+    "item": "impactsinventory:iron_keyed_chest"
+  }
+}

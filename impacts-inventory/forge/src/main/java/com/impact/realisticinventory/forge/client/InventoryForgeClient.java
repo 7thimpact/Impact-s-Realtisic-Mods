@@ -4,6 +4,7 @@ import com.impact.lib.hud.HudLayout;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.cart.CartKind;
 import com.impact.realisticinventory.cart.Carts;
+import com.impact.realisticinventory.chest.Chests;
 import com.impact.realisticinventory.client.CartModels;
 import com.impact.realisticinventory.client.CartRenderer;
 import com.impact.realisticinventory.client.ContainerPocketsLayout;
@@ -28,6 +29,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
@@ -73,6 +75,7 @@ public final class InventoryForgeClient {
             MenuScreens.register(PackMenus.packMenuType(), PackScreen::new);
             MenuScreens.register(Locks.punchCutterMenuType(), PunchCutterScreen::new);
             MenuScreens.register(Wheelwright.menuType(), WheelwrightScreen::new);
+            MenuScreens.register(Chests.linedMenuType(), ContainerScreen::new);
         });
         PackCurioRenderer packRenderer = new PackCurioRenderer();
         InventoryItems.packs().forEach(pack -> CuriosRendererRegistry.register(pack, () -> packRenderer));
@@ -98,6 +101,9 @@ public final class InventoryForgeClient {
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(PlacedPacks.blockEntityType(), PlacedPackRenderer::new);
+        event.registerBlockEntityRenderer(Locks.keyedChestBlockEntityType(), MaterialChestRenderer::new);
+        event.registerBlockEntityRenderer(Chests.materialChestBlockEntityType(), MaterialChestRenderer::new);
+        event.registerBlockEntityRenderer(Chests.linedChestBlockEntityType(), MaterialChestRenderer::new);
         for (CartKind kind : CartKind.values()) {
             event.registerEntityRenderer(Carts.entityType(kind), context -> new CartRenderer(context, kind));
         }

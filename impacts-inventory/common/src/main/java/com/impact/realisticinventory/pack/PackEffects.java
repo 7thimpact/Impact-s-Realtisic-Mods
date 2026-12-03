@@ -79,6 +79,20 @@ public final class PackEffects {
             }
         });
         slowFall(player);
+        sinkWhileGliding(player);
+    }
+
+    // Gliding past the weight limit: the further past it, the faster the glide sinks, with no steps between states.
+    private static void sinkWhileGliding(Player player) {
+        if (!player.isFallFlying() || !Encumbrance.isTracked(player)) {
+            return;
+        }
+        double excessWeight = CarriedWeight.of(player) - Encumbrance.capacity(player);
+        if (excessWeight <= 0.0) {
+            return;
+        }
+        double extraSinking = excessWeight * InventoryServerConfig.get().encumbrance.elytraGravityPerExcessWeight.get();
+        player.setDeltaMovement(player.getDeltaMovement().add(0.0, -extraSinking, 0.0));
     }
 
     /** The share of a jump's upward speed the state leaves, so the jump peaks at its {@code jumpHeightBlocks}. */

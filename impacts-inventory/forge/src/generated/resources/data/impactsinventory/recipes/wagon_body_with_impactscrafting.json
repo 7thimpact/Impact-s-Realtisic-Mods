@@ -1,0 +1,31 @@
+{
+  "type": "impactsinventory:wheelwright",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "impactscrafting"
+    }
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "F": {
+      "item": "impactscrafting:wooden_frame"
+    },
+    "P": {
+      "item": "impactscrafting:wooden_panel"
+    },
+    "R": {
+      "tag": "impactscrafting:iron_rods"
+    }
+  },
+  "pattern": [
+    " C ",
+    "FRF",
+    "P P"
+  ],
+  "result": {
+    "item": "impactsinventory:wagon_body"
+  }
+}

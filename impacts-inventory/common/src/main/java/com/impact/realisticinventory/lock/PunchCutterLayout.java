@@ -3,7 +3,7 @@ package com.impact.realisticinventory.lock;
 import com.impact.realisticinventory.inventory.InventoryLayout;
 
 /**
- * Where the punch cutter screen puts things: the iron slot on the left, the five pins (each with a raise and a lower
+ * Where the punch cutter screen puts things: the pattern slot and under it the iron slot on the left, the five pins (each with a raise and a lower
  * button) in the middle, the cut piece on the right, the Key and Lock buttons under the pins, and the player's pockets
  * and hands below, where the inventory screen has them. Both the menu and the screen use these numbers.
  */
@@ -14,6 +14,8 @@ public final class PunchCutterLayout {
     public static final int INPUT_X = 14;
     public static final int RESULT_X = 146;
     public static final int PIECE_Y = 40;
+    /** The pattern slot, above the iron: a cut Key or Lock there sets the pins. */
+    public static final int PATTERN_Y = 18;
     public static final int FIRST_PIN_X = 40;
     public static final int PIN_SPACING = 20;
     public static final int RAISE_BUTTON_Y = 18;

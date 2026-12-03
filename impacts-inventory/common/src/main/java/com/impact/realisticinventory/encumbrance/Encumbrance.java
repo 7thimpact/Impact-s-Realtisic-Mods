@@ -59,6 +59,11 @@ public final class Encumbrance {
         return state(player).settings();
     }
 
+    /** Nobody sleeps while encumbered: the load has to come off first. */
+    public static boolean isTooHeavyToSleep(Player player) {
+        return state(player) != EncumbranceState.NONE;
+    }
+
     /** Whether weight matters for this player: encumbrance is on and they're in survival or adventure. */
     public static boolean isTracked(Player player) {
         return InventoryServerConfig.get().encumbrance.isEnabled.get() && !player.isCreative() && !player.isSpectator();

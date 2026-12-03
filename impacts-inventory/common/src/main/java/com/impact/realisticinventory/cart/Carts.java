@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/** The carts' entity types and items, and the retired Harness. */
+/** The carts' entity types, their items (finished carts and bodies), and the retired Harness. */
 public final class Carts {
     private static final float WHEELBARROW_WIDTH = 0.9F;
     private static final float WHEELBARROW_HEIGHT = 0.7F;
@@ -23,6 +23,7 @@ public final class Carts {
     private static final int TRACKING_RANGE_CHUNKS = 10;
     private static final Map<CartKind, Supplier<EntityType<CartEntity>>> ENTITY_TYPES = new EnumMap<>(CartKind.class);
     private static final Map<CartKind, Supplier<CartItem>> ITEMS = new EnumMap<>(CartKind.class);
+    private static final Map<CartKind, Supplier<CartItem>> BODIES = new EnumMap<>(CartKind.class);
     private static volatile Supplier<HarnessItem> harness;
 
     private Carts() {
@@ -33,7 +34,8 @@ public final class Carts {
         ModRegistrar registrar = LoaderPlatform.current().registrar(InventoryMod.MOD_ID);
         for (CartKind kind : CartKind.values()) {
             ENTITY_TYPES.put(kind, registrar.register(Registries.ENTITY_TYPE, kind.path, () -> newEntityType(kind)));
-            ITEMS.put(kind, registrar.register(Registries.ITEM, kind.path, () -> new CartItem(kind)));
+            ITEMS.put(kind, registrar.register(Registries.ITEM, kind.path, () -> new CartItem(kind, false)));
+            BODIES.put(kind, registrar.register(Registries.ITEM, kind.bodyPath(), () -> new CartItem(kind, true)));
         }
         harness = registrar.register(Registries.ITEM, "harness", HarnessItem::new);
     }
@@ -46,11 +48,20 @@ public final class Carts {
         return ITEMS.get(kind).get();
     }
 
+    /** A cart's body: placed, it waits for its wheels. */
+    public static CartItem body(CartKind kind) {
+        return BODIES.get(kind).get();
+    }
+
+    public static List<Item> bodies() {
+        return Arrays.stream(CartKind.values()).<Item>map(Carts::body).toList();
+    }
+
     public static HarnessItem harness() {
         return harness.get();
     }
 
-    /** The carts' items, for the creative tab. */
+    /** The finished carts' items: a finished cart breaks back into one, which places it whole. */
     public static List<Item> items() {
         return Arrays.stream(CartKind.values()).<Item>map(Carts::item).toList();
     }

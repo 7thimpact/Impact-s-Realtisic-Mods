@@ -1,0 +1,25 @@
+{
+  "type": "impactsinventory:wheelwright",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "impactscrafting"
+    }
+  ],
+  "key": {
+    "P": {
+      "item": "impactscrafting:wooden_panel"
+    },
+    "S": {
+      "item": "impactscrafting:trimmed_stick"
+    }
+  },
+  "pattern": [
+    "P P",
+    "PPP",
+    "S S"
+  ],
+  "result": {
+    "item": "impactsinventory:wooden_wheelbarrow_body"
+  }
+}

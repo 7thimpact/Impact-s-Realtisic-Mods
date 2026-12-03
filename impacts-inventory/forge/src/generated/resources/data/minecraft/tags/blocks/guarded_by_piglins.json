@@ -1,6 +1,16 @@
 {
   "values": [
     "impactsinventory:placed_pack",
-    "impactsinventory:keyed_chest"
+    "impactsinventory:leather_lined_chest",
+    "impactsinventory:leather_lined_barrel",
+    "impactsinventory:stone_chest",
+    "impactsinventory:iron_chest",
+    "impactsinventory:obsidian_chest",
+    "impactsinventory:netherite_chest",
+    "impactsinventory:keyed_chest",
+    "impactsinventory:stone_keyed_chest",
+    "impactsinventory:iron_keyed_chest",
+    "impactsinventory:netherite_keyed_chest",
+    "impactsinventory:obsidian_keyed_chest"
   ]
 }

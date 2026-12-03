@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "impactscrafting"
+    }
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "L": {
+      "item": "impactscrafting:leather_panel"
+    }
+  },
+  "pattern": [
+    " L ",
+    "LCL",
+    " L "
+  ],
+  "result": {
+    "item": "impactsinventory:leather_lined_chest"
+  }
+}

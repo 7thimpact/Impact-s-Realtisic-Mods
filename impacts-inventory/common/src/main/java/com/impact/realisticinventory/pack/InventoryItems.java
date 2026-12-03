@@ -5,6 +5,7 @@ import com.impact.lib.registry.CreativeTabs;
 import com.impact.lib.registry.ModRegistrar;
 import com.impact.realisticinventory.InventoryMod;
 import com.impact.realisticinventory.cart.Carts;
+import com.impact.realisticinventory.chest.Chests;
 import com.impact.realisticinventory.lock.Locks;
 import com.impact.realisticinventory.wheelwright.Wheelwright;
 import net.minecraft.core.registries.Registries;
@@ -61,7 +62,9 @@ public final class InventoryItems {
     /** The bags, then the carts and the rest. The old packs stay out of it. */
     public static List<Item> creativeTabItems() {
         List<Item> items = new ArrayList<>(packs());
+        items.addAll(Carts.bodies());
         items.addAll(Carts.items());
+        items.addAll(Chests.items());
         items.addAll(Locks.items());
         items.addAll(Wheelwright.items());
         return items;

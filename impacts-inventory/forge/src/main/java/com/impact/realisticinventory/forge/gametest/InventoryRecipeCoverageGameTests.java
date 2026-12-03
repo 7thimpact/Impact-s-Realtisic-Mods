@@ -2,6 +2,7 @@ package com.impact.realisticinventory.forge.gametest;
 
 import com.impact.lib.gametest.RecipeCoverage;
 import com.impact.realisticinventory.InventoryMod;
+import com.impact.realisticinventory.cart.CartKind;
 import com.impact.realisticinventory.pack.RetiredPack;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -26,8 +27,15 @@ public final class InventoryRecipeCoverageGameTests {
     // Keys and Locks are punched at the Iron Punch Cutter instead.
     private static final String KEY = "key";
     private static final String LOCK = "lock";
-    /** Items with no recipe on purpose: the retired packs and Harness, which only old worlds hold, and what the punch cutter makes. */
-    private static final Set<String> HAND_MADE = Stream.concat(Arrays.stream(RetiredPack.values()).map(RetiredPack::itemPath), Stream.of(RETIRED_HARNESS, KEY, LOCK))
+    /**
+     * Items with no recipe on purpose: the retired packs and Harness, which only old worlds hold, what the punch cutter
+     * makes, and the finished carts, built in place from a body and wheels (a broken finished cart gives its item back).
+     */
+    private static final Set<String> HAND_MADE = Stream.of(
+                    Arrays.stream(RetiredPack.values()).map(RetiredPack::itemPath),
+                    Stream.of(RETIRED_HARNESS, KEY, LOCK),
+                    Arrays.stream(CartKind.values()).map(kind -> kind.path))
+            .flatMap(paths -> paths)
             .collect(Collectors.toSet());
 
     private InventoryRecipeCoverageGameTests() {

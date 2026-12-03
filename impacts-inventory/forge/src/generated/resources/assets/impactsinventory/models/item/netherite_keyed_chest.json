@@ -1,3 +1,6 @@
 {
-  "parent": "impactsinventory:block/netherite_keyed_chest"
+  "parent": "minecraft:item/chest",
+  "textures": {
+    "particle": "minecraft:block/netherite_block"
+  }
 }

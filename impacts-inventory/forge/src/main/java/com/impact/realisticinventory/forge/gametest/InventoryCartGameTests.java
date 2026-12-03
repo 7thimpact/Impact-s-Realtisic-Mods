@@ -6,6 +6,8 @@ import com.impact.realisticinventory.cart.CartEntity;
 import com.impact.realisticinventory.cart.CartKind;
 import com.impact.realisticinventory.cart.CartSlowness;
 import com.impact.realisticinventory.cart.Carts;
+import com.impact.realisticinventory.wheelwright.WheelKind;
+import com.impact.realisticinventory.wheelwright.Wheelwright;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -81,18 +83,15 @@ public final class InventoryCartGameTests {
     }
 
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
-    public static void enoughSneakAttacksBreakACart(GameTestHelper helper) {
+    public static void enoughHitsBreakACart(GameTestHelper helper) {
         ServerPlayer player = joinInSurvival(helper);
         try {
             CartEntity cart = placeCart(helper, CartKind.METAL_WHEELBARROW);
             cart.contents().setItem(5, new ItemStack(Items.DIAMOND, 3));
-            cart.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F);
-            helper.assertFalse(cart.isRemoved(), "A plain hit doesn't break it");
-            player.setShiftKeyDown(true);
             for (int hit = 1; hit < HITS_TO_BREAK; hit++) {
                 cart.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F);
             }
-            helper.assertFalse(cart.isRemoved(), "Two sneak-attacks aren't enough");
+            helper.assertFalse(cart.isRemoved(), "Two hits aren't enough, sneaking or not");
             cart.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F);
             AABB around = cart.getBoundingBox().inflate(2.0);
             boolean droppedCart = !helper.getLevel().getEntitiesOfClass(ItemEntity.class, around,
@@ -154,6 +153,78 @@ public final class InventoryCartGameTests {
         } finally {
             player.stopRiding();
             pig.discard();
+            MockPlayers.leaveWorld(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
+    public static void aPlacedBodyIsFinishedWithItsWheelsOneByOne(GameTestHelper helper) {
+        ServerPlayer player = joinInSurvival(helper);
+        try {
+            CartEntity wagon = placeCart(helper, CartKind.WAGON);
+            wagon.setWheelsFitted(0);
+            wagon.interact(player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(wagon.puller().isEmpty(), "A body without wheels can't be taken hold of");
+            player.setShiftKeyDown(true);
+            wagon.interact(player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(player.containerMenu instanceof ChestMenu, "but it opens, and holds items");
+            player.closeContainer();
+            player.setShiftKeyDown(false);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Wheelwright.wheel(WheelKind.WOODEN)));
+            wagon.interact(player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(wagon.wheelsFitted() == 0, "The Wagon takes iron-rimmed wheels, not wooden ones");
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Wheelwright.wheel(WheelKind.IRON_RIMMED), 3));
+            for (int wheel = 0; wheel < 3; wheel++) {
+                wagon.interact(player, InteractionHand.MAIN_HAND);
+            }
+            helper.assertTrue(wagon.wheelsFitted() == 3 && player.getMainHandItem().isEmpty(), "Each use fits one wheel");
+            helper.assertFalse(wagon.isFinished(), "Three wheels aren't four");
+            wagon.contents().setItem(0, new ItemStack(Items.WHEAT, 5));
+            for (int hit = 0; hit < HITS_TO_BREAK; hit++) {
+                wagon.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F);
+            }
+            AABB around = wagon.getBoundingBox().inflate(2.0);
+            boolean droppedBody = !helper.getLevel().getEntitiesOfClass(ItemEntity.class, around, item -> item.getItem().is(Carts.body(CartKind.WAGON))).isEmpty();
+            int droppedWheels = helper.getLevel().getEntitiesOfClass(ItemEntity.class, around,
+                    item -> item.getItem().is(Wheelwright.wheel(WheelKind.IRON_RIMMED))).stream().mapToInt(item -> item.getItem().getCount()).sum();
+            boolean droppedCart = !helper.getLevel().getEntitiesOfClass(ItemEntity.class, around, item -> item.getItem().is(Carts.item(CartKind.WAGON))).isEmpty();
+            helper.assertTrue(wagon.isRemoved() && droppedBody && droppedWheels == 3 && !droppedCart,
+                    "Broken unfinished, it gives back its body and the three wheels: wheels " + droppedWheels);
+            CartEntity wheelbarrow = placeCart(helper, CartKind.COPPER_WHEELBARROW);
+            wheelbarrow.setWheelsFitted(0);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Wheelwright.wheel(WheelKind.COPPER_RIMMED)));
+            wheelbarrow.interact(player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(wheelbarrow.isFinished(), "One copper-rimmed wheel finishes a Copper Wheelbarrow");
+            wheelbarrow.interact(player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(wheelbarrow.puller().filter(player::equals).isPresent(), "and then it can be taken hold of");
+            wheelbarrow.discard();
+        } finally {
+            MockPlayers.leaveWorld(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
+    public static void theWagonTrailsItsPullerAndCanBeTurnedToAndLetGo(GameTestHelper helper) {
+        ServerPlayer player = joinInSurvival(helper);
+        try {
+            CartEntity wagon = placeCart(helper, CartKind.WAGON);
+            wagon.interact(player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(wagon.puller().filter(player::equals).isPresent(), "Right-click takes hold of the Wagon");
+            for (int tick = 0; tick < 10; tick++) {
+                wagon.tick();
+            }
+            Vec3 before = wagon.position();
+            player.setYRot(player.getYRot() + 180.0F);
+            wagon.tick();
+            helper.assertTrue(wagon.position().distanceTo(before) < 0.01, "Turning round doesn't swing the Wagon behind the player again");
+            Vec3 lookingAt = Vec3.directionFromRotation(0.0F, player.getYRot());
+            helper.assertTrue(wagon.position().subtract(player.position()).dot(lookingAt) > 0.0, "so the player now faces it");
+            wagon.interact(player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(wagon.puller().isEmpty(), "and right-clicking it lets go");
+            wagon.discard();
+        } finally {
             MockPlayers.leaveWorld(player);
         }
         helper.succeed();

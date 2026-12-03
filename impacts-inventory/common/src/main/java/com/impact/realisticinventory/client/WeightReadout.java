@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * How encumbered the player is, on screen: a kettlebell icon colored by the state (an empty outline when unencumbered).
@@ -66,6 +67,16 @@ public final class WeightReadout {
         Component text = text(player, state);
         graphics.drawString(font, text, x + ICON_SIZE + TEXT_GAP, y + 1, SCREEN_TEXT_COLOR, false);
         return ICON_SIZE + TEXT_GAP + font.width(text);
+    }
+
+    /** In a screen without room for the text: the icon alone. The text is then {@link #hoverText}, shown over the icon. */
+    public static void renderIconInScreen(GuiGraphics graphics, Player player, int x, int y) {
+        drawKettlebell(graphics, x, y, Encumbrance.potentialState(player));
+    }
+
+    /** The text beside the icon, when it's shown at all (creative mode, or debug text on). */
+    public static Optional<Component> hoverText(Player player) {
+        return isTextShown(player) ? Optional.of(text(player, Encumbrance.potentialState(player))) : Optional.empty();
     }
 
     /** The width {@link #renderInScreen} will take for this player. */

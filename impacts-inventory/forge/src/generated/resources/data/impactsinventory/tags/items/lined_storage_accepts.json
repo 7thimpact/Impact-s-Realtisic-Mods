@@ -1,0 +1,32 @@
+{
+  "values": [
+    "minecraft:potion",
+    "minecraft:milk_bucket",
+    "minecraft:water_bucket",
+    "minecraft:honey_bottle",
+    {
+      "id": "impactsvitality:tidebound_canteen",
+      "required": false
+    },
+    {
+      "id": "impactsvitality:wooden_cup",
+      "required": false
+    },
+    {
+      "id": "impactsvitality:wooden_water_bucket",
+      "required": false
+    },
+    {
+      "id": "thirstwastaken2:waterskin",
+      "required": false
+    },
+    {
+      "id": "thirstwastaken2:copper_canteen",
+      "required": false
+    },
+    {
+      "id": "thirstwastaken2:iron_flask",
+      "required": false
+    }
+  ]
+}

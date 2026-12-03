@@ -1,8 +1,5 @@
 {
-  "parent": "minecraft:block/orientable",
   "textures": {
-    "front": "impactsinventory:block/obsidian_keyed_chest_front",
-    "side": "minecraft:block/obsidian",
-    "top": "minecraft:block/obsidian"
+    "particle": "minecraft:block/obsidian"
   }
 }

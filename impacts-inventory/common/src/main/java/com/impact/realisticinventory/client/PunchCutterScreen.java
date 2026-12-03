@@ -1,18 +1,20 @@
 package com.impact.realisticinventory.client;
 
+import com.impact.realisticinventory.config.InventoryServerConfig;
 import com.impact.realisticinventory.lang.InventoryTranslations;
 import com.impact.realisticinventory.lock.KeyCuts;
 import com.impact.realisticinventory.lock.PunchCutterLayout;
 import com.impact.realisticinventory.lock.PunchCutterMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
 /**
- * The Iron Punch Cutter's screen: the iron slot, five pins each with a raise (+) and lower (-) button and its depth
+ * The Iron Punch Cutter's screen: the pattern slot (a cut Key or Lock sets the pins), the iron slot, five pins each with a raise (+) and lower (-) button and its depth
  * between them, the cut piece's slot, the Key and Lock buttons, and the player's pockets and hands. Each button sends a
  * menu button click; the server changes the pins and the client sees them through the menu's synced data.
  */
@@ -44,8 +46,11 @@ public final class PunchCutterScreen extends AbstractContainerScreen<PunchCutter
             addPinButton(RAISE, buttonLeft, topPos + PunchCutterLayout.RAISE_BUTTON_Y, pin);
             addPinButton(LOWER, buttonLeft, topPos + PunchCutterLayout.LOWER_BUTTON_Y, PunchCutterMenu.FIRST_LOWER_BUTTON + pin);
         }
-        addCutButton(InventoryTranslations.CUT_KEY_BUTTON, PunchCutterLayout.KEY_BUTTON_X, PunchCutterMenu.CUT_KEY_BUTTON);
-        addCutButton(InventoryTranslations.CUT_LOCK_BUTTON, PunchCutterLayout.LOCK_BUTTON_X, PunchCutterMenu.CUT_LOCK_BUTTON);
+        InventoryServerConfig.LockSettings costs = InventoryServerConfig.get().locks;
+        addCutButton(InventoryTranslations.CUT_KEY_BUTTON, PunchCutterLayout.KEY_BUTTON_X, PunchCutterMenu.CUT_KEY_BUTTON,
+                costs.keyIronCost.get(), costs.keyLevelCost.get());
+        addCutButton(InventoryTranslations.CUT_LOCK_BUTTON, PunchCutterLayout.LOCK_BUTTON_X, PunchCutterMenu.CUT_LOCK_BUTTON,
+                costs.lockIronCost.get(), costs.lockLevelCost.get());
     }
 
     private void addPinButton(Component label, int left, int top, int buttonId) {
@@ -53,8 +58,10 @@ public final class PunchCutterScreen extends AbstractContainerScreen<PunchCutter
                 .bounds(left, top, PunchCutterLayout.PIN_BUTTON_SIZE, PunchCutterLayout.PIN_BUTTON_SIZE).build());
     }
 
-    private void addCutButton(String labelKey, int left, int buttonId) {
+    // Each cut button tells what it costs, like an enchanting table's offers.
+    private void addCutButton(String labelKey, int left, int buttonId, int ironCost, int levelCost) {
         addRenderableWidget(Button.builder(Component.translatable(labelKey), button -> click(buttonId))
+                .tooltip(Tooltip.create(Component.translatable(InventoryTranslations.CUT_COST_TOOLTIP, ironCost, levelCost)))
                 .bounds(leftPos + left, topPos + PunchCutterLayout.CUT_BUTTONS_Y, PunchCutterLayout.CUT_BUTTON_WIDTH, PunchCutterLayout.CUT_BUTTON_HEIGHT)
                 .build());
     }

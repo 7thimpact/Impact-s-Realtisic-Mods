@@ -1,5 +1,7 @@
 {
   "values": [
+    "impactsinventory:obsidian_chest",
+    "impactsinventory:netherite_chest",
     "impactsinventory:netherite_keyed_chest",
     "impactsinventory:obsidian_keyed_chest"
   ]

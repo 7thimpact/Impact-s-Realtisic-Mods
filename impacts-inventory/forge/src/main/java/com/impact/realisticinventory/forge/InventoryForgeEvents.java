@@ -2,15 +2,20 @@ package com.impact.realisticinventory.forge;
 
 import com.impact.realisticinventory.advancement.AchievementChecks;
 import com.impact.realisticinventory.advancement.EncumbranceAchievements;
+import com.impact.realisticinventory.cart.CartEntity;
 import com.impact.realisticinventory.encumbrance.DeathlyLoad;
+import com.impact.realisticinventory.encumbrance.Encumbrance;
 import com.impact.realisticinventory.hotbar.HandRefill;
 import com.impact.realisticinventory.hotbar.HandSwitch;
+import com.impact.realisticinventory.hotbar.PocketSwap;
 import com.impact.realisticinventory.inventory.InventoryLocks;
 import com.impact.realisticinventory.inventory.LockedSlotOverflow;
+import com.impact.realisticinventory.lang.InventoryTranslations;
 import com.impact.realisticinventory.lock.KeyedChestBlock;
 import com.impact.realisticinventory.pack.PackEffects;
 import com.impact.realisticinventory.pack.PlacedPacks;
 import com.impact.realisticinventory.pack.RetiredPacks;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
@@ -29,6 +34,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.PlayerSleepInBedEvent;
 import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 
 /** Connects Inventory's game logic to Forge's game events. */
 final class InventoryForgeEvents {
@@ -48,6 +54,18 @@ final class InventoryForgeEvents {
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onLivingDamage);
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onSleepInBed);
         MinecraftForge.EVENT_BUS.addListener(InventoryForgeEvents::onBreakBlock);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, InventoryForgeEvents::onInteractWithCart);
+    }
+
+    /**
+     * A cart answers every right-click itself, wherever it's aimed at, before Carry On (which would lift it on an
+     * empty-handed sneak-right-click, the gesture that opens it) or anything else sees the click.
+     */
+    private static void onInteractWithCart(PlayerInteractEvent.EntityInteract event) {
+        if (event.getTarget() instanceof CartEntity cart) {
+            event.setCancellationResult(cart.interact(event.getEntity(), event.getHand()));
+            event.setCanceled(true);
+        }
     }
 
     /** A locked Keyed Chest can't be broken, or taken by mods that ask first (Carry On), without its key. */
@@ -88,9 +106,15 @@ final class InventoryForgeEvents {
         }
     }
 
+    /** Nobody sleeps while encumbered (and trying counts for "You'll break it you know"). */
     private static void onSleepInBed(PlayerSleepInBedEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            EncumbranceAchievements.onTriedToSleep(player);
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        EncumbranceAchievements.onTriedToSleep(player);
+        if (Encumbrance.isTooHeavyToSleep(player)) {
+            event.setResult(Player.BedSleepingProblem.OTHER_PROBLEM);
+            player.displayClientMessage(Component.translatable(InventoryTranslations.TOO_HEAVY_TO_SLEEP), true);
         }
     }
 
@@ -98,6 +122,7 @@ final class InventoryForgeEvents {
         PackEffects.forget(event.getEntity());
         if (event.getEntity() instanceof ServerPlayer player) {
             DeathlyLoad.forget(player);
+            PocketSwap.forget(player);
             EncumbranceAchievements.forget(player);
         }
     }
@@ -137,6 +162,7 @@ final class InventoryForgeEvents {
             RetiredPacks.convertWorn(player);
             EncumbranceAchievements.tick(player);
             HandRefill.tick(player);
+            PocketSwap.tick(player);
             AchievementChecks.checkPockets(player);
         }
     }

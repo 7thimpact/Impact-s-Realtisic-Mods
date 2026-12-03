@@ -1,15 +1,31 @@
 {
-  "type": "minecraft:smithing_transform",
-  "addition": {
-    "item": "minecraft:netherite_ingot"
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "impactscrafting"
+      }
+    }
+  ],
+  "key": {
+    "C": {
+      "item": "impactsinventory:netherite_chest"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    }
   },
-  "base": {
-    "item": "impactsinventory:keyed_chest"
-  },
+  "pattern": [
+    "NIN",
+    "ICI",
+    "NIN"
+  ],
   "result": {
     "item": "impactsinventory:netherite_keyed_chest"
-  },
-  "template": {
-    "item": "minecraft:netherite_upgrade_smithing_template"
   }
 }
