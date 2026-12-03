@@ -206,10 +206,10 @@ public final class LibServerConfig {
             hotItemBurnIntervalTicks = builder.defineInteger("hotItemBurnIntervalTicks", 10, 1, 72000,
                     "Ticks between burns from a Hot item. 10 is the pace of standing in fire.");
             isOffHandRefusingHotItems = builder.defineBoolean("offHandRefusesHotItems", true,
-                    "The off hand can't hold a Hot item: it goes into the inventory (or drops when that's full), unless the main hand holds tongs.");
+                    "The off hand can't hold a Hot item, even with tongs: it goes into the inventory (or drops when that's full).");
             glovedHurtChance = builder.defineDouble("glovedHurtChance", 0.5, 0.0, 1.0,
                     "Chance a splinter or thorn still hurts through worn gloves (0.5 = half as often as bare-handed).");
-            isGloveHasteOn = builder.defineBoolean("gloveHaste", true, "Worn gloves give Haste I.");
+            isGloveHasteOn = builder.defineBoolean("gloveHaste", true, "Worn Work Gloves give Haste I (Leather Gloves don't).");
         }
     }
 }

@@ -39,13 +39,14 @@ import java.util.function.Supplier;
  * Gloves, and what working without them costs once another Impact mod is installed (Lib alone adds no gameplay):
  * every few wood blocks broken with an empty hand leave a splinter, rough tools (stone and wooden hammers, grinding
  * sticks) can splinter the hands on a blow, and breaking or picking from thorny blocks pricks. Worn gloves make each of
- * these less likely ({@code gloves.glovedHurtChance}), losing a use each time, and give a little Haste.
+ * these less likely ({@code gloves.glovedHurtChance}), losing a use each time; Work Gloves, the second stage, also give
+ * a little Haste.
  * <p>
  * A Hot item burns the hand that holds it, gloves or not, unless the other hand holds tongs ({@code #impactslib:tongs},
  * such as Salty's Realistic Forging's). Items in {@code #impactslib:hot_items} (a molten mold) are always Hot; items in
  * {@code #impactslib:cool_handled} (a Hot Pebble) have a cool side the main hand holds them by. A Hot item burns at
  * fire's pace ({@code gloves.hotItemBurnIntervalTicks}, 10 ticks), and the off hand drops it into the inventory
- * (through Give or drop) unless the main hand holds tongs.
+ * (through Give or drop), tongs or not.
  * <p>
  * Worn gloves also count as a tool for breaking by hand: {@link #restoresHandBreakingSpeed} tells a mod that slows
  * bare-handed breaking (Crafting) to give back vanilla speed.
@@ -154,7 +155,8 @@ public final class Gloves {
      */
     public static void onPlayerTick(ServerPlayer player) {
         LibServerConfig.GloveSettings settings = LibServerConfig.get().gloves;
-        if (player.tickCount % HASTE_REFRESH_TICKS == 0 && isHurtingHands(player) && !wornGloves(player).isEmpty() && settings.isGloveHasteOn.get()) {
+        boolean wearsWorkGloves = wornGloves(player).is(workGloves());
+        if (player.tickCount % HASTE_REFRESH_TICKS == 0 && isHurtingHands(player) && wearsWorkGloves && settings.isGloveHasteOn.get()) {
             player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, HASTE_REFRESH_TICKS * 2, 0, true, false, true));
         }
         if (settings.isOffHandRefusingHotItems.get() && isHurtingHands(player)) {
@@ -179,9 +181,9 @@ public final class Gloves {
         return held.is(HOT_ITEMS) || fahrenheit.isPresent() && TemperatureWord.of(fahrenheit.getAsInt()) == TemperatureWord.HOT;
     }
 
-    /** Whether the off hand has to let go of what it holds: a Hot item, with no tongs in the main hand to hold it by. */
+    /** Whether the off hand has to let go of what it holds: any Hot item, tongs or not. */
     public static boolean isTooHotForOffHand(Player player) {
-        return burns(player.getOffhandItem(), false) && !player.getMainHandItem().is(TONGS);
+        return burns(player.getOffhandItem(), false);
     }
 
     // Into the main inventory (never back into the off hand), or onto the ground when it's full.
