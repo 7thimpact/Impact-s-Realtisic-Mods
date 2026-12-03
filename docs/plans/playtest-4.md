@@ -135,9 +135,9 @@ real 4.1.a bug.
    - The sweat-wiping gesture repeats far too often [35]. Give it a cooldown (a config value) and play it only on
      a change of state.
 
-## Still open
-These smaller questions go to the user when that area's session starts:
-- Crafting: how wood hurts bare hands, and whether gloves stop it; whether Food's "Next:" hints go too.
-- Food: whether the burn is from inside a boiling cauldron only, or from touching a hot one too.
-- Vitality: which water quality additions are missing in Thirst Was Taken 2.
-- Inventory: whether the plain Obsidian and Netherite Chests are blast-proof.
+## More answers (Dec 2026)
+- **Crafting, wood [6]:** half a heart every 3 seconds of breaking wood bare-handed, never below 1 heart. Gloves or a pebble prevent it. Config values: `handBreaking.woodDamage`, `handBreaking.woodDamageIntervalTicks` (60), `handBreaking.woodDamageFloor`.
+- **Crafting and Food, "Next:" hints [24]:** both mods drop the "Next:" lines; materials unlock their recipes in the recipe book instead.
+- **Food, cauldron [15]:** standing inside a boiling cauldron burns like fire. Touching (standing against) a hot cauldron deals a small hit.
+- **Vitality, Thirst Was Taken 2 [45]:** the Filthy and Dirty tiers are missing. The user presumes TWT2 replaced Dirty with its own Murky. Check TWT2's quality levels, and map Vitality's tiers onto the ones it has.
+- **Still open:** whether the plain Obsidian and Netherite Chests are blast-proof. Default for the Inventory session: yes, like their keyed versions.
