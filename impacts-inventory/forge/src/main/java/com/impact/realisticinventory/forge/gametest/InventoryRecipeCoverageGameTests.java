@@ -2,6 +2,7 @@ package com.impact.realisticinventory.forge.gametest;
 
 import com.impact.lib.gametest.RecipeCoverage;
 import com.impact.realisticinventory.InventoryMod;
+import com.impact.realisticinventory.pack.RetiredPack;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -9,7 +10,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import java.util.Arrays;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Every Inventory item has a recipe, with or without Impact's Realistic Crafting, except the ones made by hand in the world
@@ -18,8 +22,13 @@ import java.util.Set;
 @GameTestHolder(InventoryMod.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class InventoryRecipeCoverageGameTests {
-    /** Items made in the world instead of by a recipe: none, every Inventory item is crafted. */
-    private static final Set<String> HAND_MADE = Set.of();
+    private static final String RETIRED_HARNESS = "harness";
+    // Keys and Locks are punched at the Iron Punch Cutter instead.
+    private static final String KEY = "key";
+    private static final String LOCK = "lock";
+    /** Items with no recipe on purpose: the retired packs and Harness, which only old worlds hold, and what the punch cutter makes. */
+    private static final Set<String> HAND_MADE = Stream.concat(Arrays.stream(RetiredPack.values()).map(RetiredPack::itemPath), Stream.of(RETIRED_HARNESS, KEY, LOCK))
+            .collect(Collectors.toSet());
 
     private InventoryRecipeCoverageGameTests() {
     }

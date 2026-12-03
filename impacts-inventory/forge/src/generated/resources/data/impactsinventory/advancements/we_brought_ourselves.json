@@ -1,0 +1,33 @@
+{
+  "parent": "impactsinventory:its_too_much",
+  "criteria": {
+    "deathly_at_bedrock": {
+      "conditions": {},
+      "trigger": "impactsinventory:deathly_at_bedrock"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsinventory.we_brought_ourselves.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:bedrock"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsinventory.we_brought_ourselves.title"
+    }
+  },
+  "requirements": [
+    [
+      "deathly_at_bedrock"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": false
+}

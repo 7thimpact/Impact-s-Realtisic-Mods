@@ -1,0 +1,33 @@
+{
+  "parent": "impactsinventory:its_too_much",
+  "criteria": {
+    "dropped_valuables": {
+      "conditions": {},
+      "trigger": "impactsinventory:dropped_valuables"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsinventory.newtons_third_law.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:diamond_block"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsinventory.newtons_third_law.title"
+    }
+  },
+  "requirements": [
+    [
+      "dropped_valuables"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": false
+}

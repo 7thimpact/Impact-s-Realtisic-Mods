@@ -14,7 +14,7 @@
     "frame": "task",
     "hidden": false,
     "icon": {
-      "item": "impactsinventory:satchel"
+      "item": "impactsinventory:sling_bag"
     },
     "show_toast": true,
     "title": {

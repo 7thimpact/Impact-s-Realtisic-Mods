@@ -1,0 +1,24 @@
+{
+  "type": "impactsfood:searing",
+  "category": "food",
+  "conditions": [
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "styles"
+    },
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "seared"
+    },
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "cooking_slabs"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "impactsfood:carrot_slices"
+  },
+  "result": "impactsfood:seared_carrot_slices"
+}

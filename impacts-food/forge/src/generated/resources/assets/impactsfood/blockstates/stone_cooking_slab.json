@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "heated=false,wear=0": {
+      "model": "impactsfood:block/stone_cooking_slab"
+    },
+    "heated=false,wear=1": {
+      "model": "impactsfood:block/stone_cooking_slab_wear_1"
+    },
+    "heated=false,wear=2": {
+      "model": "impactsfood:block/stone_cooking_slab_wear_2"
+    },
+    "heated=false,wear=3": {
+      "model": "impactsfood:block/stone_cooking_slab_wear_3"
+    },
+    "heated=true,wear=0": {
+      "model": "impactsfood:block/stone_cooking_slab"
+    },
+    "heated=true,wear=1": {
+      "model": "impactsfood:block/stone_cooking_slab_wear_1"
+    },
+    "heated=true,wear=2": {
+      "model": "impactsfood:block/stone_cooking_slab_wear_2"
+    },
+    "heated=true,wear=3": {
+      "model": "impactsfood:block/stone_cooking_slab_wear_3"
+    }
+  }
+}

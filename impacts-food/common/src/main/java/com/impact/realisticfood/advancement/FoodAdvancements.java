@@ -13,6 +13,8 @@ import com.impact.realisticfood.food.FoodStyle;
 import com.impact.realisticfood.item.KnifeMaterial;
 import com.impact.realisticfood.registry.FoodItems;
 import com.impact.realisticfood.registry.FoodTags;
+import com.impact.realisticfood.slab.CookingSlabKind;
+import com.impact.realisticfood.slab.CookingSlabs;
 import com.impact.realisticfood.spit.Spits;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.ItemPredicate;
@@ -27,8 +29,8 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The "Realistic Food" advancement tab: 26 achievements in five branches (prep, boiling, cooking styles, spit and
- * baking). Goals mark big steps; challenges are long grinds and give 50 XP. Stone Soup needs Crafting. The counting
+ * The "Realistic Food" advancement tab: achievements in six branches (prep, boiling, cooking styles, spit, baking and
+ * Mods.md's cooking tree). Goals mark big steps; challenges are long grinds and give 50 XP. Stone Soup needs Crafting. The counting
  * achievements use Food's own triggers, fired once Lib's counters reach the numbers in Food's server config.
  */
 public final class FoodAdvancements {
@@ -58,6 +60,20 @@ public final class FoodAdvancements {
     public static final ResourceLocation DOUGH_RE_MI = id("dough_re_mi");
     public static final ResourceLocation RISE_AND_GRIND = id("rise_and_grind");
     public static final ResourceLocation WELL_FED = id("well_fed");
+    public static final ResourceLocation WHAT_WAS_HE_COOKING = id("what_was_he_cooking");
+    public static final ResourceLocation ORDER_OF_THE_OVENS = id("order_of_the_ovens");
+    public static final ResourceLocation GRILL_NIGHT = id("grill_night");
+    public static final ResourceLocation MEDIUM_RARE = id("medium_rare");
+    public static final ResourceLocation MEDIC = id("medic");
+    public static final ResourceLocation PERFECTIONISTS_COOKWARE = id("perfectionists_cookware");
+    public static final ResourceLocation HE_COULD_BE_ME = id("he_could_be_me");
+    public static final ResourceLocation INTERESTING_DIET = id("interesting_diet");
+    public static final ResourceLocation THINK_FAST = id("think_fast");
+    public static final ResourceLocation HELLS_KITCHEN = id("hells_kitchen");
+    public static final ResourceLocation PERFECTIONIST_GONE_IMPERFECT = id("perfectionist_gone_imperfect");
+    /** Mods.md's "Mythic" achievements: long grinds or accidents, not needed for "Well Fed". */
+    public static final List<ResourceLocation> MYTHIC = List.of(HE_COULD_BE_ME, INTERESTING_DIET, THINK_FAST, HELLS_KITCHEN,
+            PERFECTIONIST_GONE_IMPERFECT);
     /** Hidden, and not needed for "Well Fed": grinding against a glass bowl. */
     public static final ResourceLocation ROCK_GO_GLASS = id("rock_go_glass");
     /** Only exists with Impact's Realistic Crafting installed. */
@@ -78,6 +94,7 @@ public final class FoodAdvancements {
         advancements.addAll(boiling());
         advancements.addAll(styles());
         advancements.addAll(spitAndBaking());
+        advancements.addAll(cookingTree());
         return advancements;
     }
 
@@ -95,7 +112,9 @@ public final class FoodAdvancements {
                         .criterion("bone_meal", ToolCraftedTrigger.TriggerInstance.byproductMatching(itemPredicate(Items.BONE_MEAL)))
                         .anyCriterion(),
                 ImpactsAdvancementBuilder.of(RAW_DEAL, Items.BEEF).parent(SHARP_THINKING)
-                        .criterion("got_sick", FoodTriggers.RAW_FOOD_SICKNESS.anyPlayer()));
+                        .criterion("ate_raw_food", FoodTriggers.ATE_DANGEROUSLY_RAW.anyPlayer()),
+                ImpactsAdvancementBuilder.of(MEDIC, Items.PUFFERFISH).parent(RAW_DEAL).hidden()
+                        .criterion("ate_unsafe_food", FoodTriggers.ATE_ALWAYS_UNSAFE.anyPlayer()));
     }
 
     private static List<ImpactsAdvancementBuilder> boiling() {
@@ -105,7 +124,10 @@ public final class FoodAdvancements {
                 ImpactsAdvancementBuilder.of(HARD_BOILED, fixed(FixedFood.BOILED_EGG)).parent(HOT_WATER)
                         .criterion("has_boiled_egg", hasItems(fixed(FixedFood.BOILED_EGG))),
                 ImpactsAdvancementBuilder.of(WHY_WAS_THIS_NECESSARY, styled(FoodBase.BREAD, FoodStyle.BOILED)).parent(HOT_WATER).hidden()
-                        .criterion("has_boiled_bread", hasItems(styled(FoodBase.BREAD, FoodStyle.BOILED))),
+                        .criterion("has_boiled_bread", hasItems(styled(FoodBase.BREAD, FoodStyle.BOILED)))
+                        .criterion("has_soggy_cookie", hasItems(styled(FoodBase.COOKIE, FoodStyle.BOILED)))
+                        .criterion("has_soggy_pumpkin_pie", hasItems(styled(FoodBase.PUMPKIN_PIE, FoodStyle.BOILED)))
+                        .anyCriterion(),
                 ImpactsAdvancementBuilder.of(MUSH_ADO_ABOUT_NOTHING, fixed(FixedFood.MUSH)).parent(HOT_WATER).hidden()
                         .criterion("has_mush", hasItems(fixed(FixedFood.MUSH))),
                 ImpactsAdvancementBuilder.of(CAMP_COOK, Items.CAMPFIRE).parent(HOT_WATER)
@@ -165,10 +187,37 @@ public final class FoodAdvancements {
                         .criterion("earned_everything", FoodTriggers.WELL_FED.anyPlayer()));
     }
 
-    /** Every Realistic Food achievement but "Well Fed" itself, for its check. */
+    // Mods.md's cooking tree: one achievement per style, overcooking, and the Cooking Slab's accidents.
+    private static List<ImpactsAdvancementBuilder> cookingTree() {
+        Item ironSlab = CookingSlabs.item(CookingSlabKind.IRON);
+        return List.of(
+                ImpactsAdvancementBuilder.of(WHAT_WAS_HE_COOKING, styled(FoodBase.COOKED_BEEF, FoodStyle.BOILED)).parent(HOT_WATER)
+                        .criterion("has_boiled_food", hasAny(FoodTags.BOILED_FOODS)),
+                ImpactsAdvancementBuilder.of(ORDER_OF_THE_OVENS, styled(FoodBase.BREAD, FoodStyle.BAKED)).parent(TOAST_OF_THE_TOWN)
+                        .criterion("has_baked_food", hasAny(FoodTags.BAKED_FOODS)),
+                ImpactsAdvancementBuilder.of(GRILL_NIGHT, CookingSlabs.item(CookingSlabKind.STONE)).parent(TOAST_OF_THE_TOWN)
+                        .criterion("has_seared_food", hasAny(FoodTags.SEARED_FOODS)),
+                ImpactsAdvancementBuilder.of(MEDIUM_RARE, styled(FoodBase.COOKED_PORKCHOP, FoodStyle.DRIED)).parent(TOAST_OF_THE_TOWN)
+                        .criterion("has_dried_food", hasAny(FoodTags.DRIED_FOODS)),
+                ImpactsAdvancementBuilder.of(PERFECTIONISTS_COOKWARE, ironSlab).parent(GRILL_NIGHT)
+                        .criterion("has_iron_cooking_slab", hasItems(ironSlab)),
+                ImpactsAdvancementBuilder.of(HE_COULD_BE_ME, fixed(FixedFood.BURNT_FOOD)).parent(WELL_DONE).challenge()
+                        .criterion("burnt_many_foods", FoodTriggers.BURNT_FOODS_MADE_OFTEN.anyPlayer()),
+                ImpactsAdvancementBuilder.of(INTERESTING_DIET, fixed(FixedFood.MUSH)).parent(MUSH_ADO_ABOUT_NOTHING).challenge()
+                        .criterion("made_many_globs", FoodTriggers.MUSHY_GLOBS_MADE_OFTEN.anyPlayer()),
+                ImpactsAdvancementBuilder.of(THINK_FAST, Items.TNT).parent(GRILL_NIGHT).challenge().hidden()
+                        .criterion("caught_in_explosion", FoodTriggers.CAUGHT_IN_SLAB_EXPLOSION.anyPlayer()),
+                ImpactsAdvancementBuilder.of(HELLS_KITCHEN, Items.FIRE_CHARGE).parent(THINK_FAST).challenge().hidden()
+                        .criterion("caught_often", FoodTriggers.SLAB_EXPLOSIONS_CAUGHT_OFTEN.anyPlayer()),
+                ImpactsAdvancementBuilder.of(PERFECTIONIST_GONE_IMPERFECT, Items.IRON_INGOT).parent(PERFECTIONISTS_COOKWARE).challenge().hidden()
+                        .criterion("caught_in_iron_explosion", FoodTriggers.CAUGHT_IN_IRON_SLAB_EXPLOSION.anyPlayer()));
+    }
+
+    /** Every Realistic Food achievement but "Well Fed" itself, the glass bowl joke and the Mythic ones, for its check. */
     public static List<ResourceLocation> wellFedRequirements() {
         return all().stream().map(ImpactsAdvancementBuilder::id)
-                .filter(advancementId -> !advancementId.equals(WELL_FED) && !advancementId.equals(ROCK_GO_GLASS)).toList();
+                .filter(advancementId -> !advancementId.equals(WELL_FED) && !advancementId.equals(ROCK_GO_GLASS))
+                .filter(advancementId -> !MYTHIC.contains(advancementId)).toList();
     }
 
     private static List<Item> masterChefSoups() {

@@ -62,6 +62,21 @@ public final class HoldMotionPoses {
     private static final float SHIVER_ELBOW = 1.7F;
     private static final float SHIVER_HUNCH = 0.2F;
     private static final float SHIVER_HUNCH_TREMBLE = 0.015F;
+    // Burden poses add to vanilla's walking arms instead of replacing them, so the arms still swing with each step.
+    private static final float STRAIN_ARM_PITCH = 0.1F;
+    private static final float STRAIN_LEAN = 0.12F;
+    private static final float STRAIN_LEAN_SWAY = 0.03F;
+    private static final float STRAIN_ELBOW = 0.15F;
+    private static final float HEAVY_STRAIN_ARM_PITCH = 0.25F;
+    private static final float HEAVY_STRAIN_LEAN = 0.3F;
+    private static final float HEAVY_STRAIN_LEAN_SWAY = 0.05F;
+    private static final float HEAVY_STRAIN_ELBOW = 0.3F;
+    private static final float BUCKLE_ARM_PITCH = 0.45F;
+    private static final float BUCKLE_ARM_TREMBLE = 0.05F;
+    private static final float BUCKLE_LEAN = 0.5F;
+    private static final float BUCKLE_LEAN_TREMBLE = 0.025F;
+    private static final float BUCKLE_ELBOW = 0.45F;
+    private static final float FIRST_PERSON_BURDEN_DROP = 0.04F;
     private static final float FIRST_PERSON_RAISE = 0.12F;
     private static final float FIRST_PERSON_PULL_BACK = 0.03F;
     private static final float FIRST_PERSON_TILT_DEGREES = 30.0F;
@@ -128,6 +143,10 @@ public final class HoldMotionPoses {
             }
             case SIP -> new ArmRotation(SIP_PITCH + SIP_BOB * Mth.sin(angle(motion, time)), inward * SIP_INWARD_YAW, vanilla.roll());
             case WIPE_BROW -> isWorking ? wipingArm(motion, inward, time, vanilla) : vanilla;
+            case STRAIN -> new ArmRotation(vanilla.pitch() + STRAIN_ARM_PITCH, vanilla.yaw(), vanilla.roll());
+            case HEAVY_STRAIN -> new ArmRotation(vanilla.pitch() + HEAVY_STRAIN_ARM_PITCH, vanilla.yaw(), vanilla.roll());
+            case BUCKLE -> new ArmRotation(vanilla.pitch() + BUCKLE_ARM_PITCH + BUCKLE_ARM_TREMBLE * Mth.sin(armAngle(motion, isMainArm, time)),
+                    vanilla.yaw(), vanilla.roll());
             case SHIVER -> new ArmRotation(SHIVER_PITCH + SHIVER_TREMBLE * Mth.sin(armAngle(motion, isMainArm, time)), inward * SHIVER_HUG_YAW,
                     vanilla.roll());
         };
@@ -147,6 +166,9 @@ public final class HoldMotionPoses {
             case SIP -> SIP_ELBOW;
             case WIPE_BROW -> isWorking ? WIPE_ELBOW * wipeRaise(motion, time) : 0.0F;
             case SHIVER -> SHIVER_ELBOW;
+            case STRAIN -> STRAIN_ELBOW;
+            case HEAVY_STRAIN -> HEAVY_STRAIN_ELBOW;
+            case BUCKLE -> BUCKLE_ELBOW;
         };
     }
 
@@ -159,6 +181,9 @@ public final class HoldMotionPoses {
             case CRAFT -> CRAFT_LEAN + CRAFT_LEAN_SWAY * Mth.sin(angle(motion, time));
             case SIP, WIPE_BROW -> 0.0F;
             case SHIVER -> SHIVER_HUNCH + SHIVER_HUNCH_TREMBLE * Mth.sin(angle(motion, time));
+            case STRAIN -> STRAIN_LEAN + STRAIN_LEAN_SWAY * Mth.sin(angle(motion, time));
+            case HEAVY_STRAIN -> HEAVY_STRAIN_LEAN + HEAVY_STRAIN_LEAN_SWAY * Mth.sin(angle(motion, time));
+            case BUCKLE -> BUCKLE_LEAN + BUCKLE_LEAN_TREMBLE * Mth.sin(angle(motion, time));
         };
     }
 
@@ -186,6 +211,8 @@ public final class HoldMotionPoses {
                 yield new HandOffset(0.0F, FIRST_PERSON_WIPE_RAISE * raise, 0.0F, FIRST_PERSON_WIPE_TILT_DEGREES * raise);
             }
             case SHIVER -> new HandOffset(FIRST_PERSON_TREMBLE * Mth.sin(armAngle(motion, isMainHand, time)), -FIRST_PERSON_HUG_DROP, 0.0F, 0.0F);
+            case STRAIN, HEAVY_STRAIN -> new HandOffset(0.0F, -FIRST_PERSON_BURDEN_DROP, 0.0F, 0.0F);
+            case BUCKLE -> new HandOffset(FIRST_PERSON_TREMBLE * Mth.sin(armAngle(motion, isMainHand, time)), -2.0F * FIRST_PERSON_BURDEN_DROP, 0.0F, 0.0F);
         });
     }
 

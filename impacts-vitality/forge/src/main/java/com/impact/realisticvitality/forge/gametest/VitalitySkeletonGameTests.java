@@ -9,6 +9,7 @@ import com.impact.realisticvitality.config.VitalityFeatures;
 import com.impact.realisticvitality.config.VitalityGear;
 import com.impact.realisticvitality.config.VitalityServerConfig;
 import com.impact.realisticvitality.debug.VitalityLogCategories;
+import com.impact.realisticvitality.link.ThirstEdition;
 import com.impact.realisticvitality.link.VitalityLinks;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -36,7 +37,9 @@ public final class VitalitySkeletonGameTests {
         helper.assertTrue(ImpactsLib.isLoaded(VitalityMod.COLD_SWEAT_MOD_ID), "Cold Sweat is loaded");
         helper.assertTrue(ImpactsLib.isLoaded(VitalityMod.THIN_AIR_MOD_ID), "Thin Air is loaded");
         helper.assertTrue(ImpactsLib.isLoaded(VitalityMod.THIRST_MOD_ID), "Thirst Was Taken 2 is loaded");
-        helper.assertTrue(VitalityLinks.thirst() != null && VitalityLinks.air() != null, "The links to Thirst Was Taken 2 and Thin Air are set");
+        helper.assertFalse(ThirstEdition.isFirst(), "Thirst Was Taken 2 is the thirst edition when it is installed");
+        helper.assertTrue(VitalityLinks.thirst() != null && VitalityLinks.air() != null && VitalityLinks.temperature() != null,
+                "The links to thirst, Thin Air and Cold Sweat are set");
         helper.succeed();
     }
 

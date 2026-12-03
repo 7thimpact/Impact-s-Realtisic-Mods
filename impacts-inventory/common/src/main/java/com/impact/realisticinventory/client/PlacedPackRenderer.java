@@ -37,8 +37,8 @@ public final class PlacedPackRenderer implements BlockEntityRenderer<PlacedPackB
         poseStack.pushPose();
         poseStack.translate(BLOCK_CENTER, 0.0F, BLOCK_CENTER);
         poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
-        poseStack.translate(0.0F, WornPackModels.placedBottomPixels(kind) / PIXELS_PER_BLOCK,
-                -WornPackModels.placedDepthCenterPixels(kind) / PIXELS_PER_BLOCK);
+        poseStack.translate(0.0F, WornPackModels.placedBottomPixels(kind.look()) / PIXELS_PER_BLOCK,
+                -WornPackModels.placedDepthCenterPixels(kind.look()) / PIXELS_PER_BLOCK);
         // Entity models grow downward; this turns the model upright without mirroring it.
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         packRenderer.drawPack(poseStack, buffers, packedLight, pack);

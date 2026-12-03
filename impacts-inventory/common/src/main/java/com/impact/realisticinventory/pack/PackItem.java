@@ -7,7 +7,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -18,11 +17,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * A pack (see {@link PackKind}). Its contents live in its own NBT ({@code Items}, like a shulker box), so it keeps
- * everything when dropped, moved or placed; the Ender Pack holds nothing and opens its wearer's Ender Chest. Every pack
- * dyes like leather armor, stacks to 1 and shows how full it is in a bar under its icon.
+ * A bag (see {@link PackKind}). Its contents live in its own NBT ({@code Items}, like a shulker box), so it keeps
+ * everything when dropped, moved or placed; the Enderpack holds nothing and opens its wearer's Ender Chest. Every bag
+ * stacks to 1 and shows how full it is in a bar under its icon. Wool bags dye like leather armor ({@link DyeablePackItem}).
  */
-public final class PackItem extends Item implements DyeableLeatherItem {
+public class PackItem extends Item {
     /** As enchantable as leather armor. */
     private static final int ENCHANTMENT_VALUE = 15;
     private static final int MAXIMUM_STACK_SIZE = 1;
@@ -30,34 +29,34 @@ public final class PackItem extends Item implements DyeableLeatherItem {
     private static final float FULL_BAR = 13.0F;
     private static final int BAR_COLOR = 0x6666FF;
     // Where vanilla's DyeableLeatherItem keeps the dye.
-    private static final String DISPLAY_KEY = "display";
-    private static final String COLOR_KEY = "color";
+    protected static final String DISPLAY_KEY = "display";
+    protected static final String COLOR_KEY = "color";
 
     private final PackKind kind;
 
     public PackItem(PackKind kind) {
-        super(propertiesFor(kind));
+        super(new Item.Properties().stacksTo(MAXIMUM_STACK_SIZE));
         this.kind = kind;
     }
 
-    // The Netherite Pack survives fire and lava, like netherite gear: dropped in lava on death, it can be fished out.
-    private static Item.Properties propertiesFor(PackKind kind) {
-        Item.Properties properties = new Item.Properties().stacksTo(MAXIMUM_STACK_SIZE);
-        return kind.isFireproof() ? properties.fireResistant() : properties;
+    /** The right item for a bag kind: wool bags take dye. */
+    public static PackItem create(PackKind kind) {
+        return kind.isDyeable() ? new DyeablePackItem(kind) : new PackItem(kind);
     }
 
     public PackKind kind() {
         return kind;
     }
 
-    /** The dye color, or this kind's own default color while undyed. */
-    @Override
+    /** The dye color (wool bags only), or this kind's own color while undyed. */
     public int getColor(ItemStack stack) {
         CompoundTag display = stack.getTagElement(DISPLAY_KEY);
+        if (!kind.isDyeable()) {
+            return kind.defaultColor();
+        }
         return display != null && display.contains(COLOR_KEY, Tag.TAG_ANY_NUMERIC) ? display.getInt(COLOR_KEY) : kind.defaultColor();
     }
 
-    /** A bar under the icon shows how full the pack is (its used slots), like a bundle's. The Ender Pack holds nothing itself. */
     /** Packs take the pack enchantments (at the enchanting table and the anvil); the Ender Pack weighs nothing to lighten. */
     @Override
     public boolean isEnchantable(ItemStack stack) {

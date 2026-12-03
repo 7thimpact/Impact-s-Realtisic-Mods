@@ -1,12 +1,15 @@
 package com.impact.realisticfood.forge.datagen;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.impact.lib.ResourceIds;
+import com.impact.lib.crafting.ToolCrafting;
 import com.impact.lib.forge.datagen.ConditionalRecipes;
 import com.impact.lib.forge.datagen.ForeignRecipeBuilder;
 import com.impact.lib.forge.datagen.ToolCraftingRecipeBuilder;
 import com.impact.realisticfood.FoodMod;
 import com.impact.realisticfood.config.FoodFeature;
+import com.impact.realisticfood.config.FoodServerConfig;
 import com.impact.realisticfood.cooking.CookingMethod;
 import com.impact.realisticfood.cooking.PieceCooking;
 import com.impact.realisticfood.cutting.Cut;
@@ -17,6 +20,9 @@ import com.impact.realisticfood.forge.condition.FeatureEnabledCondition;
 import com.impact.realisticfood.item.KnifeMaterial;
 import com.impact.realisticfood.registry.FoodItems;
 import com.impact.realisticfood.registry.FoodTags;
+import com.impact.realisticfood.slab.CookingSlabKind;
+import com.impact.realisticfood.slab.CookingSlabs;
+import com.impact.realisticfood.slab.SearingRecipes;
 import com.impact.realisticfood.spit.Spits;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.FinishedRecipe;
@@ -45,6 +51,10 @@ final class FoodRecipes extends RecipeProvider {
     private static final String CRAFTING_TRIMMED_STICK = "impactscrafting:trimmed_stick";
     private static final String CRAFTING_FLINT_ARROWHEAD = "impactscrafting:flint_arrowhead";
     private static final String CRAFTING_IRON_PLATES = "impactscrafting:iron_plates";
+    private static final String CRAFTING_IRON_RIVETS = "impactscrafting:iron_rivets";
+    private static final String CRAFTING_FLINT_CHISEL = "impactscrafting:flint_chisel";
+    private static final String CRAFTING_IRON_CHISEL = "impactscrafting:iron_chisel";
+    private static final int STONE_SLABS_PER_COOKING_SLAB = 4;
     private static final int EGG_BOIL_TICKS = 200;
 
     FoodRecipes(PackOutput output) {
@@ -62,6 +72,35 @@ final class FoodRecipes extends RecipeProvider {
         FoodSoupRecipes.build(output);
         FoodBakingRecipes.build(output);
         FoodIceRecipes.build(output);
+        cookingSlabs(output);
+    }
+
+    // A stone Cooking Slab is four polished slabs with a hollow chiselled into them (the chisel stays in the grid); the
+    // Iron Cooking Slab is an iron block under riveted iron plates. An egg fries on any of them.
+    private static void cookingSlabs(Consumer<FinishedRecipe> output) {
+        Consumer<FinishedRecipe> slabOutput = conditional(output, new FeatureEnabledCondition(FoodFeature.COOKING_SLABS),
+                ConditionalRecipes.modLoaded(FoodMod.CRAFTING_MOD_ID));
+        JsonArray chisels = new JsonArray();
+        chisels.add(ForeignRecipeBuilder.item(CRAFTING_FLINT_CHISEL));
+        chisels.add(ForeignRecipeBuilder.item(CRAFTING_IRON_CHISEL));
+        for (CookingSlabKind kind : CookingSlabKind.values()) {
+            String slabId = ResourceIds.itemId(CookingSlabs.item(kind)).toString();
+            JsonElement material = ForeignRecipeBuilder.ingredient(Ingredient.of(kind.craftedFrom()));
+            ForeignRecipeBuilder recipe = kind.isIron()
+                    ? ForeignRecipeBuilder.of(RecipeSerializer.SHAPED_RECIPE)
+                            .pattern("PPP")
+                            .pattern("VBV")
+                            .key('P', ForeignRecipeBuilder.tag(CRAFTING_IRON_PLATES))
+                            .key('V', ForeignRecipeBuilder.item(CRAFTING_IRON_RIVETS))
+                            .key('B', material)
+                    : ForeignRecipeBuilder.of(ToolCrafting.serializer())
+                            .ingredient(material, STONE_SLABS_PER_COOKING_SLAB)
+                            .tool(chisels);
+            recipe.result(slabId, 1).save(slabOutput, ResourceIds.itemId(CookingSlabs.item(kind)));
+        }
+        SearingRecipeBuilder.searing(Ingredient.of(Items.EGG), FoodItems.fixedFood(FixedFood.FRIED_EGG), PIECE_COOKING_EXPERIENCE,
+                        FoodServerConfig.get().cookingSlabs.rawCookTicks.defaultValue())
+                .save(slabOutput, SearingRecipes.recipeId(FixedFood.FRIED_EGG.itemPath, "egg"));
     }
 
     private static void knives(Consumer<FinishedRecipe> output) {

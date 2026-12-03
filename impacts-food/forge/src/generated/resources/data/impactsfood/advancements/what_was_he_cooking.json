@@ -1,0 +1,36 @@
+{
+  "parent": "impactsfood:hot_water",
+  "criteria": {
+    "has_boiled_food": {
+      "conditions": {
+        "items": [
+          {
+            "tag": "impactsfood:boiled_foods"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsfood.what_was_he_cooking.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "impactsfood:boiled_cooked_beef"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsfood.what_was_he_cooking.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_boiled_food"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

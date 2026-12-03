@@ -1,0 +1,40 @@
+{
+  "type": "impactslib:tool_crafting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "impactscrafting"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "minecraft:crafting_table"
+    },
+    {
+      "item": "impactscrafting:fence_post"
+    },
+    {
+      "item": "impactscrafting:fence_post"
+    },
+    {
+      "item": "impactscrafting:wooden_panel"
+    },
+    {
+      "item": "impactscrafting:wooden_panel"
+    },
+    {
+      "tag": "impactscrafting:iron_rods"
+    },
+    {
+      "item": "impactscrafting:iron_rivets"
+    }
+  ],
+  "result": {
+    "item": "impactsinventory:wheelwrights_bench"
+  },
+  "tools": [
+    {
+      "tag": "minecraft:axes"
+    }
+  ]
+}

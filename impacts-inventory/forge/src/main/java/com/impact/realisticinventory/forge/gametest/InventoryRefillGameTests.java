@@ -71,7 +71,7 @@ public final class InventoryRefillGameTests {
     @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
     public static void theOffHandRefillsFromAWornPack(GameTestHelper helper) {
         withPlayer(helper, player -> {
-            ItemStack backpack = new ItemStack(InventoryItems.backpack());
+            ItemStack backpack = new ItemStack(InventoryItems.leatherBackpack());
             NonNullList<ItemStack> packSlots = NonNullList.withSize(9, ItemStack.EMPTY);
             packSlots.set(0, new ItemStack(Items.TORCH, TORCHES_IN_PACK));
             PackContents.write(backpack, packSlots);
@@ -120,7 +120,7 @@ public final class InventoryRefillGameTests {
 
     @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
     public static void packsShowHowFullTheyAre(GameTestHelper helper) {
-        ItemStack backpack = new ItemStack(InventoryItems.backpack());
+        ItemStack backpack = new ItemStack(InventoryItems.leatherBackpack());
         helper.assertFalse(backpack.isBarVisible(), "An empty pack shows no bar");
         NonNullList<ItemStack> packSlots = NonNullList.withSize(9, ItemStack.EMPTY);
         for (int slot = 0; slot < 3; slot++) {
@@ -129,8 +129,8 @@ public final class InventoryRefillGameTests {
         PackContents.write(backpack, packSlots);
         helper.assertTrue(backpack.isBarVisible(), "A pack with something in it shows a bar");
         helper.assertTrue(backpack.getBarWidth() == Math.round(13.0F * 3 / 9), "A third-full backpack fills a third of the bar");
-        helper.assertFalse(new ItemStack(InventoryItems.pack(PackKind.ENDER_PACK)).isBarVisible(),
-                "The Ender Pack holds nothing itself, so it shows no bar");
+        helper.assertFalse(new ItemStack(InventoryItems.pack(PackKind.ENDERPACK)).isBarVisible(),
+                "The Enderpack holds nothing itself, so it shows no bar");
         helper.succeed();
     }
 

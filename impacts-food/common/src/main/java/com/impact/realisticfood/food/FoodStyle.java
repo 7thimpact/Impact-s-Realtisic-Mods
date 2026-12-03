@@ -3,11 +3,17 @@ package com.impact.realisticfood.food;
 import com.impact.realisticfood.config.FoodFeature;
 import com.impact.realisticfood.config.FoodServerConfig;
 
-/** The three ways to cook food that is already cooked: dried (furnace, smoker), toasted (campfire, spit) and boiled. */
+/**
+ * The ways to cook food that is already cooked: dried (furnace, or more heat on roasted or baked food), toasted
+ * (campfire and spit, shown as "Roasted"), baked (smoker), seared (Cooking Slab) and boiled. The toasted style keeps
+ * its old ID prefix so worlds keep their items.
+ */
 public enum FoodStyle {
     DRIED("dried", FoodFeature.DRIED),
     TOASTED("toasted", FoodFeature.TOASTED),
-    BOILED("boiled", FoodFeature.BOILED);
+    BOILED("boiled", FoodFeature.BOILED),
+    BAKED("baked", FoodFeature.BAKED),
+    SEARED("seared", FoodFeature.SEARED);
 
     /** The ID prefix ({@code impactsfood:dried_bread}) and the tag name ({@code impactsfood:dried_foods}). */
     public final String prefix;
@@ -24,6 +30,8 @@ public enum FoodStyle {
             case DRIED -> styles.dried;
             case TOASTED -> styles.toasted;
             case BOILED -> styles.boiled;
+            case BAKED -> styles.baked;
+            case SEARED -> styles.seared;
         };
     }
 

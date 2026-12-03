@@ -1,0 +1,38 @@
+{
+  "parent": "impactsfood:grill_night",
+  "criteria": {
+    "has_iron_cooking_slab": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "impactsfood:iron_cooking_slab"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsfood.perfectionists_cookware.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "impactsfood:iron_cooking_slab"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsfood.perfectionists_cookware.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_iron_cooking_slab"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

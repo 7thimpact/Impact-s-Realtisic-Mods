@@ -13,6 +13,7 @@ import com.impact.realisticvitality.config.VitalityCommonConfig;
 import com.impact.realisticvitality.config.VitalityServerConfig;
 import com.impact.realisticvitality.debug.VitalityLogCategories;
 import com.impact.realisticvitality.item.HandAirPumping;
+import com.impact.realisticvitality.link.ThirstEdition;
 import com.impact.realisticvitality.network.VitalityNetwork;
 import com.impact.realisticvitality.registry.VitalityBlocks;
 import com.impact.realisticvitality.registry.VitalityItems;
@@ -52,6 +53,9 @@ public final class VitalityStartup {
         StartupSummary.log(VitalityMod.MOD_ID);
         LOG.debug(VitalityLogCategories.COMPAT, "srf", "found", ImpactsLib.isLoaded(StartupSummary.SALTYS_REALISTIC_FORGING_MOD_ID));
         LOG.debug(VitalityLogCategories.COMPAT, "add-on of", "coldSweat", ImpactsLib.isLoaded(VitalityMod.COLD_SWEAT_MOD_ID),
-                "thinAir", ImpactsLib.isLoaded(VitalityMod.THIN_AIR_MOD_ID), "thirstWasTaken2", ImpactsLib.isLoaded(VitalityMod.THIRST_MOD_ID));
+                "thinAir", ImpactsLib.isLoaded(VitalityMod.THIN_AIR_MOD_ID),
+                "thirstWasTaken", ImpactsLib.isLoaded(VitalityMod.THIRST_WAS_TAKEN_MOD_ID),
+                "thirstWasTaken2", ImpactsLib.isLoaded(VitalityMod.THIRST_MOD_ID),
+                "thirstEdition", ThirstEdition.selectedName());
     }
 }

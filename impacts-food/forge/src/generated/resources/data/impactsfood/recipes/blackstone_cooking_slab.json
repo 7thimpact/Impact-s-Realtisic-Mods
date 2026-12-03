@@ -1,0 +1,40 @@
+{
+  "type": "impactslib:tool_crafting",
+  "conditions": [
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "cooking_slabs"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "impactscrafting"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "minecraft:polished_blackstone_slab"
+    },
+    {
+      "item": "minecraft:polished_blackstone_slab"
+    },
+    {
+      "item": "minecraft:polished_blackstone_slab"
+    },
+    {
+      "item": "minecraft:polished_blackstone_slab"
+    }
+  ],
+  "result": {
+    "item": "impactsfood:blackstone_cooking_slab"
+  },
+  "tools": [
+    [
+      {
+        "item": "impactscrafting:flint_chisel"
+      },
+      {
+        "item": "impactscrafting:iron_chisel"
+      }
+    ]
+  ]
+}

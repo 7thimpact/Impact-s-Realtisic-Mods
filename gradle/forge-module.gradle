@@ -25,7 +25,8 @@ def isUsingPlayerAnimator = isRequiringPlayerAnimator || (findProperty('mod_uses
 // Salty's Realistic Forging is never published to a Maven repository: its jar goes in libs/ (git-ignored). Without it the
 // mod still builds; only its runs need it.
 def isRequiringSrf = isRequiredHereOrBelow('srf')
-def srfJar = rootProject.file("libs/realisticforgingores-${srf_version}.jar")
+apply from: rootProject.file('gradle/srf-jar.gradle')
+def srfJar = project.ext.srfJar
 def hasSrfJar = srfJar.exists()
 // Mods with JEI pages set mod_uses_jei=true (compile-only API); mod_runs_with_jei=true also loads JEI in their runs.
 // Other mods a mod is built on, from Modrinth's Maven: mod_requires_modrinth=<project>:<version>,... (compiled against and

@@ -1,0 +1,36 @@
+{
+  "parent": "impactsfood:toast_of_the_town",
+  "criteria": {
+    "has_baked_food": {
+      "conditions": {
+        "items": [
+          {
+            "tag": "impactsfood:baked_foods"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsfood.order_of_the_ovens.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "impactsfood:baked_bread"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsfood.order_of_the_ovens.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_baked_food"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "cooking_slabs"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "impactscrafting"
+    }
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "P": {
+      "tag": "impactscrafting:iron_plates"
+    },
+    "V": {
+      "item": "impactscrafting:iron_rivets"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "VBV"
+  ],
+  "result": {
+    "item": "impactsfood:iron_cooking_slab"
+  }
+}

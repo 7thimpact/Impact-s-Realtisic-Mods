@@ -109,7 +109,12 @@ public final class LibGrindingGameTests {
             helper.assertTrue(WorkMotions.shownMotion(player).equals(Optional.of(HoldMotion.CRAFT)), "Crafting outranks shivering");
             WorkMotions.show(player, crafting, Optional.empty());
             helper.assertTrue(WorkMotions.shownMotion(player).equals(Optional.of(HoldMotion.SHIVER)), "and the shiver shows again after the craft");
+            ResourceLocation load = ResourceIds.of(ImpactsLib.MOD_ID, "test_load");
+            WorkMotions.show(player, load, Optional.of(HoldMotion.HEAVY_STRAIN));
+            helper.assertTrue(WorkMotions.shownMotion(player).equals(Optional.of(HoldMotion.SHIVER)), "Shivering outranks a heavy load");
             WorkMotions.show(player, feelings, Optional.empty());
+            helper.assertTrue(WorkMotions.shownMotion(player).equals(Optional.of(HoldMotion.HEAVY_STRAIN)), "and the load shows once the shiver stops");
+            WorkMotions.show(player, load, Optional.empty());
             helper.assertTrue(WorkMotions.shownMotion(player).isEmpty(), "Nothing shows once every mod stopped");
             WorkMotions.show(player, feelings, Optional.of(HoldMotion.SIP));
             WorkMotions.forget(player);

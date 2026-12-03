@@ -1,0 +1,35 @@
+{
+  "type": "impactsinventory:pack_upgrade",
+  "category": "equipment",
+  "conditions": [
+    {
+      "type": "impactsinventory:packs_enabled"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "impactscrafting"
+      }
+    }
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "M": {
+      "tag": "minecraft:wool"
+    },
+    "P": {
+      "item": "impactsinventory:sling_bag"
+    }
+  },
+  "pattern": [
+    "MCM",
+    "MPM"
+  ],
+  "result": {
+    "item": "impactsinventory:wool_backpack"
+  },
+  "show_notification": true
+}

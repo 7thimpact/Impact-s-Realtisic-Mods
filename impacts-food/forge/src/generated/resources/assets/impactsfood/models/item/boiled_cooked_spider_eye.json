@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/spider_eye",
+    "layer1": "impactsfood:item/styled/boiled_cooked_spider_eye"
+  }
+}

@@ -28,14 +28,16 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** Inventory milestone 5: the first-join move, creative mode ending, and stray items in locked slots. */
 @GameTestHolder(InventoryMod.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class InventoryMigrationGameTests {
-    private static final int LOCKED_SLOT_COUNT = 26;
+    private static final int LOCKED_SLOT_COUNT = 31;
     private static final int STRAY_INDEX = 25;
     private static final int STACK_COUNT = 2;
+    private static final int CHEST_SIZE = 27;
     // 35 items that never stack with each other: one per locked slot, then one per pocket.
     private static final List<Item> DISTINCT_ITEMS = List.of(Items.STONE, Items.DIRT, Items.COBBLESTONE, Items.OAK_PLANKS,
             Items.SAND, Items.GRAVEL, Items.OAK_LOG, Items.GLASS, Items.BRICK, Items.CLAY_BALL, Items.COAL, Items.IRON_INGOT,
@@ -50,19 +52,21 @@ public final class InventoryMigrationGameTests {
     @GameTest(templateNamespace = InventorySkeletonGameTests.LIB_NAMESPACE, template = InventorySkeletonGameTests.EMPTY_TEMPLATE)
     public static void firstJoinMovesLockedItemsIntoPocketsThenAChest(GameTestHelper helper) {
         ServerPlayer player = MockPlayers.joinWorld(helper.getLevel());
-        Optional<BlockPos> chestPosition = Optional.empty();
+        List<BlockPos> chestPositions = List.of();
         try {
             Inventory inventory = player.getInventory();
             fillPockets(inventory);
             fillLockedSlots(inventory);
             endCreativeMode(player);
             helper.assertTrue(countLockedStacks(inventory) == 0, "Every locked slot is empty after the first-join move");
-            chestPosition = findChestNear(player);
-            helper.assertTrue(chestPosition.isPresent(), "Items that didn't fit go into a chest at the player's feet");
-            helper.assertTrue(countStacks(chestAt(player, chestPosition.get())) == LOCKED_SLOT_COUNT, "The chest holds all 26 moved stacks");
+            chestPositions = findChestsNear(player);
+            helper.assertTrue(!chestPositions.isEmpty(), "Items that didn't fit go into a chest at the player's feet");
+            long stacksInChests = chestPositions.stream().mapToLong(position -> countStacks(chestAt(player, position))).sum();
+            helper.assertTrue(stacksInChests == LOCKED_SLOT_COUNT, "The chests hold all 31 moved stacks");
+            helper.assertTrue(countStacks(chestAt(player, chestPositions.get(0))) == CHEST_SIZE, "The first chest is filled before a second is placed");
             helper.assertTrue(PlayerAttachments.get(player, LockedSlotOverflow.MIGRATION).isFirstJoinDone(), "The first-join move is recorded");
         } finally {
-            chestPosition.ifPresent(position -> helper.getLevel().setBlockAndUpdate(position, Blocks.AIR.defaultBlockState()));
+            chestPositions.forEach(position -> helper.getLevel().setBlockAndUpdate(position, Blocks.AIR.defaultBlockState()));
             MockPlayers.leaveWorld(player);
         }
         helper.succeed();
@@ -146,6 +150,14 @@ public final class InventoryMigrationGameTests {
                 .filter(InventoryLayout::isLocked)
                 .filter(inventoryIndex -> !inventory.items.get(inventoryIndex).isEmpty())
                 .count();
+    }
+
+    // In the order the overflow places them: the four sides, then the feet.
+    private static List<BlockPos> findChestsNear(ServerPlayer player) {
+        BlockPos feet = player.blockPosition();
+        return Stream.concat(Direction.Plane.HORIZONTAL.stream().map(feet::relative), Stream.of(feet))
+                .filter(position -> player.level().getBlockEntity(position) instanceof ChestBlockEntity)
+                .toList();
     }
 
     private static Optional<BlockPos> findChestNear(ServerPlayer player) {

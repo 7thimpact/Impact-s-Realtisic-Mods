@@ -37,6 +37,7 @@ public final class FoodServerConfig {
     public final SpitSettings spit;
     public final RawFoodSettings rawFood;
     public final StyleSettings styles;
+    public final CookingSlabSettings cookingSlabs;
     public final Map<FixedFood, FixedFoodSettings> fixedFoods;
     public final BurntFoodSettings burntFood;
     public final MushSettings mush;
@@ -67,11 +68,14 @@ public final class FoodServerConfig {
         builder.pushSection("spit", "Spit roasting on campfires.");
         spit = new SpitSettings(builder);
         builder.popSection();
-        builder.pushSection("rawFood", "Eating raw meat or fish.");
+        builder.pushSection("rawFood", "Eating dangerously raw or always unsafe food.");
         rawFood = new RawFoodSettings(builder);
         builder.popSection();
-        builder.pushSection("cooking", "The three cooking styles: food values relative to the base food, and cooking times.");
+        builder.pushSection("cooking", "The cooking styles: food values relative to the base food, and cooking times.");
         styles = new StyleSettings(builder);
+        builder.popSection();
+        builder.pushSection("cookingSlabs", "Cooking Slabs: heated from below, they sear food and wear out.");
+        cookingSlabs = new CookingSlabSettings(builder);
         builder.popSection();
         builder.pushSection("foods", "Food values of Food's own foods (pieces and styled foods follow other foods instead).");
         fixedFoods = defineFixedFoods(builder);
@@ -325,13 +329,53 @@ public final class FoodServerConfig {
     public static final class RawFoodSettings {
         public final ConfigValue<Double> chance;
         public final ConfigValue<Integer> durationTicks;
+        public final ConfigValue<Integer> nauseaTicks;
+        public final ConfigValue<Integer> randomEffectCount;
+        public final ConfigValue<Integer> randomEffectTicks;
         public final ConfigValue<List<String>> overrides;
 
         private RawFoodSettings(ConfigSpecBuilder builder) {
-            chance = builder.defineDouble("chance", 0.3, 0.0, 1.0, "Chance that eating a food in #impactsfood:raw_risky gives Hunger.");
-            durationTicks = builder.defineInteger("durationTicks", 300, 1, MAXIMUM_TICKS, "Ticks of Hunger raw food gives.");
+            chance = builder.defineDouble("chance", 1.0, 0.0, 1.0,
+                    "Chance that eating a dangerously raw or always unsafe food makes you sick.");
+            durationTicks = builder.defineInteger("durationTicks", 300, 1, MAXIMUM_TICKS, "Ticks of Hunger it gives.");
+            nauseaTicks = builder.defineInteger("nauseaTicks", 200, 1, MAXIMUM_TICKS, "Ticks of Nausea it gives.");
+            randomEffectCount = builder.defineInteger("randomEffectCount", 2, 0, 3,
+                    "How many of Poison, Weakness and Slowness it also gives, picked at random.");
+            randomEffectTicks = builder.defineInteger("randomEffectTicks", 200, 1, MAXIMUM_TICKS, "Ticks of each random effect.");
             overrides = builder.defineStringList("overrides", List.of(),
                     "Chance per food, as item=chance. Example: [\"minecraft:beef=0.5\"].");
+        }
+    }
+
+    public static final class CookingSlabSettings {
+        public final ConfigValue<Integer> durability;
+        public final ConfigValue<Integer> ironDurabilityMultiplier;
+        public final ConfigValue<Integer> heatWearIntervalTicks;
+        public final ConfigValue<Integer> cookWear;
+        public final ConfigValue<Integer> searTicks;
+        public final ConfigValue<Integer> rawCookTicks;
+        public final ConfigValue<Integer> burnTicks;
+        public final ConfigValue<Integer> stoneRepairPerBlock;
+        public final ConfigValue<Integer> ironRepairPerIngot;
+        public final ConfigValue<Double> contactDamage;
+        public final ConfigValue<Double> explosionPower;
+
+        private CookingSlabSettings(ConfigSpecBuilder builder) {
+            durability = builder.defineInteger("durability", 1100, 1, MAXIMUM_DURABILITY,
+                    "A stone Cooking Slab's durability: 600 seconds of heat and 25 cooks at the default wear.");
+            ironDurabilityMultiplier = builder.defineInteger("ironDurabilityMultiplier", 3, 1, 100, "The Iron Cooking Slab's durability, times a stone one's.");
+            heatWearIntervalTicks = builder.defineInteger("heatWearIntervalTicks", 20, 1, MAXIMUM_TICKS, "A heated slab loses 1 durability this often.");
+            cookWear = builder.defineInteger("cookWear", 20, 0, MAXIMUM_DURABILITY, "Durability each finished cook takes.");
+            searTicks = builder.defineInteger("searTicks", 200, 1, MAXIMUM_TICKS, "Ticks to sear cooked food.");
+            rawCookTicks = builder.defineInteger("rawCookTicks", 300, 1, MAXIMUM_TICKS, "Ticks to cook raw food.");
+            burnTicks = builder.defineInteger("burnTicks", 200, 1, MAXIMUM_TICKS, "Ticks to burn seared or dried food into Burnt Scraps.");
+            stoneRepairPerBlock = builder.defineInteger("stoneRepairPerBlock", 1100, 1, MAXIMUM_DURABILITY,
+                    "Durability one polished block gives back to a stone slab.");
+            ironRepairPerIngot = builder.defineInteger("ironRepairPerIngot", 660, 1, MAXIMUM_DURABILITY,
+                    "Durability one iron ingot gives back to the Iron Cooking Slab.");
+            contactDamage = builder.defineDouble("contactDamage", 1.0, 0.0, 100.0, "Burn damage to anything standing on a hot slab.");
+            explosionPower = builder.defineDouble("explosionPower", 2.0, 0.0, 10.0,
+                    "How strong a worn-out slab's explosion is. It never breaks blocks (a creeper is 3).");
         }
     }
 
@@ -339,6 +383,8 @@ public final class FoodServerConfig {
         public final StyleValues dried;
         public final StyleValues toasted;
         public final StyleValues boiled;
+        public final StyleValues baked;
+        public final StyleValues seared;
         public final ConfigValue<Double> boiledNegativeEffectChance;
         public final ConfigValue<Integer> dryTicks;
         public final ConfigValue<Integer> smokerDryTicks;
@@ -349,15 +395,17 @@ public final class FoodServerConfig {
 
         private StyleSettings(ConfigSpecBuilder builder) {
             dried = new StyleValues(builder, "dried", "Dried food (furnace, smoker).", 0, 0.75, 16);
-            toasted = new StyleValues(builder, "toasted", "Toasted food (campfire, spit).", 1, 1.25, 32);
+            toasted = new StyleValues(builder, "toasted", "Roasted food (campfire, spit).", 1, 1.25, 32);
             boiled = new StyleValues(builder, "boiled", "Boiled food (cauldron, campfire bucket).", 0, 0.9, 24);
+            baked = new StyleValues(builder, "baked", "Baked food (smoker).", 1, 1.1, 28);
+            seared = new StyleValues(builder, "seared", "Seared food (Cooking Slab).", 1, 1.4, 32);
             boiledNegativeEffectChance = builder.defineDouble("boiledNegativeEffectChance", 0.5, 0.0, 1.0,
                     "Boiling multiplies the chance of a food's negative effects by this (0.5 halves it).");
             dryTicks = builder.defineInteger("dryTicks", 200, 1, MAXIMUM_TICKS,
-                    "Ticks a furnace takes to dry cooked food, or to burn dried and toasted food.");
-            smokerDryTicks = builder.defineInteger("smokerDryTicks", 100, 1, MAXIMUM_TICKS, "Ticks a smoker takes for the same.");
+                    "Ticks a furnace takes to dry cooked, roasted or baked food, or to burn dried food.");
+            smokerDryTicks = builder.defineInteger("smokerDryTicks", 100, 1, MAXIMUM_TICKS, "Ticks a smoker takes to bake cooked food, dry roasted or baked food, or burn dried food.");
             toastTicks = builder.defineInteger("toastTicks", 300, 1, MAXIMUM_TICKS,
-                    "Ticks a campfire takes to toast cooked food, or to burn dried and toasted food.");
+                    "Ticks a campfire takes to roast cooked food, dry roasted or baked food, or burn dried food.");
             rawFurnaceTicks = builder.defineInteger("rawFurnaceTicks", 200, 1, MAXIMUM_TICKS,
                     "Ticks a furnace takes to cook Food's new raw foods (tropical fish, rotten flesh).");
             rawSmokerTicks = builder.defineInteger("rawSmokerTicks", 100, 1, MAXIMUM_TICKS, "Ticks a smoker takes for the same.");
@@ -405,12 +453,18 @@ public final class FoodServerConfig {
         public final ConfigValue<Integer> dayInAndDayOutEats;
         public final ConfigValue<Integer> tasteTesterFoods;
         public final ConfigValue<Integer> roundAndRoundTurns;
+        public final ConfigValue<Integer> burntFoodsMade;
+        public final ConfigValue<Integer> mushyGlobsMade;
+        public final ConfigValue<Integer> slabExplosionsCaught;
 
         private CounterSettings(ConfigSpecBuilder builder) {
             dayInAndDayOutEats = builder.defineInteger("dayInAndDayOutEats", 100, 1, 100000,
                     "Times one boiled or toasted food must be eaten for Day in and Day out.");
             tasteTesterFoods = builder.defineInteger("tasteTesterFoods", 25, 1, 1000, "Different styled foods to eat for Taste Tester.");
             roundAndRoundTurns = builder.defineInteger("roundAndRoundTurns", 20, 1, 100000, "Spit turns for Round and Round.");
+            burntFoodsMade = builder.defineInteger("burntFoodsMade", 100, 1, 100000, "Burnt Scraps to make for He could be me! He could be you!");
+            mushyGlobsMade = builder.defineInteger("mushyGlobsMade", 100, 1, 100000, "Mushy Globs to make for Interesting Diet???");
+            slabExplosionsCaught = builder.defineInteger("slabExplosionsCaught", 5, 1, 1000, "Cooking Slab explosions to be caught in for Hell's Kitchen.");
         }
     }
 }

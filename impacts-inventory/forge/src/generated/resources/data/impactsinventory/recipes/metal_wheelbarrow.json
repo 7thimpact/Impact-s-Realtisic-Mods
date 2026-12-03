@@ -1,24 +1,31 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
+  "type": "impactsinventory:wheelwright",
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "impactscrafting"
+      }
+    }
+  ],
   "key": {
     "I": {
       "item": "minecraft:iron_ingot"
     },
-    "L": {
-      "tag": "minecraft:logs"
-    },
     "S": {
       "item": "minecraft:stick"
+    },
+    "W": {
+      "item": "impactsinventory:iron_rimmed_wheel"
     }
   },
   "pattern": [
     "I I",
     "III",
-    "SLS"
+    "SWS"
   ],
   "result": {
     "item": "impactsinventory:metal_wheelbarrow"
-  },
-  "show_notification": true
+  }
 }

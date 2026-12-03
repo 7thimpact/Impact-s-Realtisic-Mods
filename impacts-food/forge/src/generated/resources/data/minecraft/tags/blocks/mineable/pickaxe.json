@@ -1,5 +1,13 @@
 {
   "values": [
-    "impactsfood:campfire_bucket"
+    "impactsfood:campfire_bucket",
+    "impactsfood:andesite_cooking_slab",
+    "impactsfood:diorite_cooking_slab",
+    "impactsfood:granite_cooking_slab",
+    "impactsfood:blackstone_cooking_slab",
+    "impactsfood:stone_cooking_slab",
+    "impactsfood:sandstone_cooking_slab",
+    "impactsfood:red_sandstone_cooking_slab",
+    "impactsfood:iron_cooking_slab"
   ]
 }

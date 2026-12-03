@@ -1,0 +1,30 @@
+{
+  "parent": "impactsinventory:and_so_it_begins",
+  "criteria": {
+    "hurt_by_load": {
+      "conditions": {},
+      "trigger": "impactsinventory:hurt_by_load"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsinventory.its_too_much.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:anvil"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsinventory.its_too_much.title"
+    }
+  },
+  "requirements": [
+    [
+      "hurt_by_load"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

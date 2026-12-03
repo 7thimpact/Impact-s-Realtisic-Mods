@@ -5,21 +5,21 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
- * A player's Heavy Load, like Project Zomboid's: level 0 up to the capacity (more with Strength), then levels 1 to 4 as
- * the carried weight passes each level's share of it ({@code encumbrance.levelN.at}). Creative and spectator players,
- * and everyone while {@code encumbrance.enabled} is off, are never encumbered.
+ * How encumbered a player is: none up to their weight limit (more with Strength), then encumbered, over-encumbered and
+ * deathly-encumbered as the carried weight passes each state's share of it ({@code encumbrance.<state>.at}). Creative
+ * and spectator players, and everyone while {@code encumbrance.enabled} is off, are never encumbered.
  */
 public final class Encumbrance {
-    public static final int UNENCUMBERED = 0;
+    private static final EncumbranceState[] HEAVIEST_FIRST = {
+            EncumbranceState.DEATHLY_ENCUMBERED, EncumbranceState.OVER_ENCUMBERED, EncumbranceState.ENCUMBERED};
 
     private Encumbrance() {
     }
 
-    /** The weight this player carries without any Heavy Load. */
+    /** The weight this player carries without being encumbered. */
     public static double capacity(Player player) {
         InventoryServerConfig.EncumbranceSettings settings = InventoryServerConfig.get().encumbrance;
         MobEffectInstance strength = player.getEffect(MobEffects.DAMAGE_BOOST);
@@ -27,30 +27,36 @@ public final class Encumbrance {
         return settings.capacity.get() + strengthLevels * settings.strengthBonus.get();
     }
 
-    /** The Heavy Load level for a carried weight and capacity, 0 to 4. */
-    public static int levelFor(double carried, double capacity) {
-        List<InventoryServerConfig.EncumbranceSettings.LevelSettings> levels = InventoryServerConfig.get().encumbrance.levels;
-        int level = UNENCUMBERED;
-        for (int index = 0; index < levels.size(); index++) {
-            if (carried > capacity * levels.get(index).at.get()) {
-                level = index + 1;
+    /** The state for a carried weight and capacity. */
+    public static EncumbranceState stateFor(double carried, double capacity) {
+        for (EncumbranceState state : HEAVIEST_FIRST) {
+            boolean isPastThreshold = state.settings().map(settings -> carried > capacity * settings.at.get()).orElse(false);
+            if (isPastThreshold) {
+                return state;
             }
         }
-        return level;
+        return EncumbranceState.NONE;
     }
 
-    /** This player's Heavy Load level right now. */
-    public static int level(Player player) {
+    /** This player's state right now: what slows and hurts them. */
+    public static EncumbranceState state(Player player) {
         if (!isTracked(player)) {
-            return UNENCUMBERED;
+            return EncumbranceState.NONE;
         }
-        return levelFor(CarriedWeight.of(player), capacity(player));
+        return potentialState(player);
     }
 
-    /** The settings of a Heavy Load level, or nothing for level 0. */
-    public static Optional<InventoryServerConfig.EncumbranceSettings.LevelSettings> settingsOf(int level) {
-        List<InventoryServerConfig.EncumbranceSettings.LevelSettings> levels = InventoryServerConfig.get().encumbrance.levels;
-        return level <= UNENCUMBERED || level > levels.size() ? Optional.empty() : Optional.of(levels.get(level - 1));
+    /** The state this player's load would give, even in creative mode: for showing it, never for its effects. */
+    public static EncumbranceState potentialState(Player player) {
+        if (!InventoryServerConfig.get().encumbrance.isEnabled.get()) {
+            return EncumbranceState.NONE;
+        }
+        return stateFor(CarriedWeight.of(player), capacity(player));
+    }
+
+    /** The settings of this player's state right now, or nothing when they aren't encumbered. */
+    public static Optional<InventoryServerConfig.EncumbranceSettings.StateSettings> settingsOf(Player player) {
+        return state(player).settings();
     }
 
     /** Whether weight matters for this player: encumbrance is on and they're in survival or adventure. */

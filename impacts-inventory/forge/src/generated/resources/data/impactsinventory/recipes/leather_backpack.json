@@ -1,0 +1,35 @@
+{
+  "type": "impactsinventory:pack_upgrade",
+  "category": "equipment",
+  "conditions": [
+    {
+      "type": "impactsinventory:packs_enabled"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "impactscrafting"
+      }
+    }
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "M": {
+      "item": "minecraft:leather"
+    },
+    "P": {
+      "item": "impactsinventory:sling_bag"
+    }
+  },
+  "pattern": [
+    "MCM",
+    "MPM"
+  ],
+  "result": {
+    "item": "impactsinventory:leather_backpack"
+  },
+  "show_notification": true
+}

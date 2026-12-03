@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:recipes/root",
+  "conditions": [
+    {
+      "type": "impactsinventory:packs_enabled"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "impactscrafting"
+      }
+    }
+  ],
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "impactsinventory:wool_duffle_bag"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_wool_backpack": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "impactsinventory:wool_backpack"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_wool_backpack",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "impactsinventory:wool_duffle_bag"
+    ]
+  },
+  "sends_telemetry_event": false
+}

@@ -313,6 +313,7 @@ public final class BoilingPot {
             LOG.debug(FoodLogCategories.BOILING, "boiled", "pot", host.kind().logName, "pos", host.position(),
                     "input", ResourceIds.itemId(item.input().getItem()), "result", ResourceIds.itemId(result.getItem()), "ticks", item.ticksNeeded());
             StyleLog.onCooked(BoilingRecipes.ID.toString(), item.input(), result);
+            FoodAchievements.onFoodMadeNear(host.level(), host.position(), result);
             host.release(result.copy());
             host.useWaterForBoil();
         }

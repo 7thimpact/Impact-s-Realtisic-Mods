@@ -1,0 +1,33 @@
+{
+  "parent": "impactsfood:think_fast",
+  "criteria": {
+    "caught_often": {
+      "conditions": {},
+      "trigger": "impactsfood:slab_explosions_caught_often"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.impactsfood.hells_kitchen.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:fire_charge"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.impactsfood.hells_kitchen.title"
+    }
+  },
+  "requirements": [
+    [
+      "caught_often"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": false
+}

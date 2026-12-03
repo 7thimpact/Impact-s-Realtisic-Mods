@@ -16,11 +16,11 @@ import java.util.List;
 public final class InventorySkeletonGameTests {
     static final String LIB_NAMESPACE = ImpactsLib.MOD_ID;
     static final String EMPTY_TEMPLATE = "empty";
-    private static final int SPEC_SATCHEL_SLOTS = 3;
+    private static final int SPEC_SLING_BAG_SLOTS = 3;
     private static final int SPEC_BACKPACK_SLOTS = 9;
-    private static final int SPEC_FRAME_PACK_SLOTS = 18;
-    private static final int SPEC_EXPEDITION_PACK_SLOTS = 27;
-    private static final int SPEC_NETHERITE_PACK_SLOTS = 36;
+    private static final int SPEC_DUFFLE_BAG_SLOTS = 18;
+    private static final int SPEC_LARGE_BACKPACK_SLOTS = 27;
+    private static final int SPEC_WOOL_SLOTS_LESS = 2;
 
     private InventorySkeletonGameTests() {
     }
@@ -38,15 +38,13 @@ public final class InventorySkeletonGameTests {
         helper.assertTrue(config.isCreativeVanilla.defaultValue(), "creativeVanilla should default to true");
         helper.assertTrue(config.pickup.isIntoPack.defaultValue(), "pickup.intoPack should default to true");
         helper.assertFalse(config.packs.isShulkerAllowed.defaultValue(), "packs.allowShulkers should default to false");
-        helper.assertTrue(config.packs.slowness.defaultValue().equals(List.of("explorers_pack=0.05", "expedition_pack=0.08", "netherite_pack=0.1")),
-                "packs.slowness: only the packs past the Frame Pack slow walking");
+        helper.assertTrue(config.packs.slowness.defaultValue().equals(List.of("large_backpack=0.05")), "packs.slowness: only the Large Backpack slows walking");
         helper.assertTrue(config.encumbrance.capacity.defaultValue() == 25.0, "encumbrance.capacity should default to 25");
-        helper.assertTrue(config.packs.satchelSlots.defaultValue() == SPEC_SATCHEL_SLOTS, "Satchels hold 3");
+        helper.assertTrue(config.packs.slingBagSlots.defaultValue() == SPEC_SLING_BAG_SLOTS, "Sling Bags hold 3");
         helper.assertTrue(config.packs.backpackSlots.defaultValue() == SPEC_BACKPACK_SLOTS, "Backpacks hold 9");
-        helper.assertTrue(config.packs.framePackSlots.defaultValue() == SPEC_FRAME_PACK_SLOTS, "Frame Packs hold 18");
-        helper.assertTrue(config.packs.explorersPackSlots.defaultValue() == SPEC_FRAME_PACK_SLOTS, "Explorer's Packs hold 18, like the Frame Pack");
-        helper.assertTrue(config.packs.expeditionPackSlots.defaultValue() == SPEC_EXPEDITION_PACK_SLOTS, "Expedition Packs hold 27");
-        helper.assertTrue(config.packs.netheritePackSlots.defaultValue() == SPEC_NETHERITE_PACK_SLOTS, "Netherite Packs hold 36");
+        helper.assertTrue(config.packs.duffleBagSlots.defaultValue() == SPEC_DUFFLE_BAG_SLOTS, "Duffle Bags hold 18");
+        helper.assertTrue(config.packs.largeBackpackSlots.defaultValue() == SPEC_LARGE_BACKPACK_SLOTS, "Large Backpacks hold 27");
+        helper.assertTrue(config.packs.woolSlotsLess.defaultValue() == SPEC_WOOL_SLOTS_LESS, "Wool bags hold 2 less");
         helper.assertTrue(config.firstJoin.overflow.defaultValue() == InventoryServerConfig.OverflowTarget.CHEST, "firstJoin.overflow should default to chest");
         helper.succeed();
     }

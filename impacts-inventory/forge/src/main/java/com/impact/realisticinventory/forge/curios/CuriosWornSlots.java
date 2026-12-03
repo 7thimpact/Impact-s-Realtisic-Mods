@@ -8,7 +8,9 @@ import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -46,6 +48,26 @@ public final class CuriosWornSlots implements WornSlotBackend {
         Optional<IDynamicStackHandler> stacks = stacksOf(player, place);
         stacks.ifPresent(handler -> handler.setStackInSlot(FIRST_SLOT, stack));
         return stacks.isPresent();
+    }
+
+    @Override
+    public List<ItemStack> otherWornItems(Player player) {
+        List<ItemStack> worn = new ArrayList<>();
+        CuriosApi.getCuriosInventory(player).ifPresent(curios -> curios.getCurios().forEach((slotType, handler) -> {
+            if (placeOf(slotType).isEmpty()) {
+                addStacks(handler.getStacks(), worn);
+            }
+        }));
+        return worn;
+    }
+
+    private static void addStacks(IDynamicStackHandler stacks, List<ItemStack> worn) {
+        for (int slot = 0; slot < stacks.getSlots(); slot++) {
+            ItemStack stack = stacks.getStackInSlot(slot);
+            if (!stack.isEmpty()) {
+                worn.add(stack);
+            }
+        }
     }
 
     private static Optional<IDynamicStackHandler> stacksOf(Player player, WornOn place) {

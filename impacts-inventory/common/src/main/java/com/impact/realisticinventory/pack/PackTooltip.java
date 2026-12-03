@@ -33,8 +33,8 @@ final class PackTooltip {
         if (unlistedStacks > 0) {
             lines.add(Component.translatable(InventoryTranslations.MORE_STACKS_TOOLTIP, unlistedStacks).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         }
-        if (kind.isFireproof()) {
-            lines.add(Component.translatable(InventoryTranslations.FIREPROOF_TOOLTIP).withStyle(ChatFormatting.BLUE));
+        if (kind.isDyeable()) {
+            lines.add(Component.translatable(InventoryTranslations.DYEABLE_TOOLTIP).withStyle(ChatFormatting.BLUE));
         }
         double slowness = PackWeights.slownessOf(pack);
         if (slowness > 0) {

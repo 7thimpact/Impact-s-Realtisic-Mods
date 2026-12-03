@@ -1,0 +1,22 @@
+{
+  "type": "impactsinventory:wheelwright",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "W": {
+      "item": "impactsinventory:copper_rimmed_wheel"
+    }
+  },
+  "pattern": [
+    "C C",
+    "CCC",
+    "SWS"
+  ],
+  "result": {
+    "item": "impactsinventory:copper_wheelbarrow"
+  }
+}

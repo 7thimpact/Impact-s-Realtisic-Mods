@@ -21,7 +21,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -64,7 +63,7 @@ public final class WaterContainers {
         return stack.getItem() instanceof WaterContainerItem containerItem ? Optional.of(containerItem.container) : Optional.empty();
     }
 
-    /** A container used while looking at water: fills it up. PASS when it's full, holds soup, or no water is in reach. */
+    /** A container used while looking at water: fills it up. PASS when it's full or no water is in reach. */
     public static InteractionResult tryFillFromWorld(Level level, Player player, InteractionHand hand, WaterContainer container) {
         ItemStack stack = player.getItemInHand(hand);
         BlockHitResult hit = WaterContainerItem.lookedAtWater(level, player, ClipContext.Fluid.SOURCE_ONLY);
@@ -74,16 +73,16 @@ public final class WaterContainers {
         }
         ContainerContents contents = ContainerContents.read(stack);
         int room = capacity(container) - contents.drinks();
-        WaterPurity purity = WaterSources.purityAt(level, hit.getBlockPos());
-        Optional<ContainerContents> filled = contents.withWater(room, purity, false, container.keepsTemperature);
-        if (room <= 0 || filled.isEmpty()) {
+        if (room <= 0) {
             return InteractionResult.PASS;
         }
+        WaterPurity purity = WaterSources.purityAt(level, hit.getBlockPos());
+        ContainerContents filled = contents.withWater(room, purity);
         level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
         level.gameEvent(player, GameEvent.FLUID_PICKUP, hit.getBlockPos());
         if (!level.isClientSide) {
-            filled.get().writeTo(stack);
-            logFilled(player, stack, filled.get(), "water");
+            filled.writeTo(stack);
+            logFilled(player, stack, filled, "water");
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -95,17 +94,17 @@ public final class WaterContainers {
             return InteractionResult.PASS;
         }
         ContainerContents contents = ContainerContents.read(stack);
-        Optional<ContainerContents> filled = contents.withWater(1, WaterSources.cauldronPurity(level, position), false, container.get().keepsTemperature);
-        if (contents.drinks() >= capacity(container.get()) || filled.isEmpty()) {
+        if (contents.drinks() >= capacity(container.get())) {
             return InteractionResult.PASS;
         }
+        ContainerContents filled = contents.withWater(1, WaterSources.cauldronPurity(level, position));
         if (!level.isClientSide) {
-            filled.get().writeTo(stack);
+            filled.writeTo(stack);
             player.awardStat(Stats.USE_CAULDRON);
             LayeredCauldronBlock.lowerFillLevel(state, level, position);
             level.playSound(null, position, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(null, GameEvent.FLUID_PICKUP, position);
-            logFilled(player, stack, filled.get(), "cauldron");
+            logFilled(player, stack, filled, "cauldron");
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -113,7 +112,7 @@ public final class WaterContainers {
     /** Sneak-use: pours one drink over yourself, which puts out fire. */
     public static InteractionResult pourOverSelf(Level level, Player player, ItemStack stack) {
         ContainerContents contents = ContainerContents.read(stack);
-        if (contents.isEmpty() || contents.kind() == ContainerContents.Kind.SOUP) {
+        if (contents.isEmpty()) {
             return InteractionResult.PASS;
         }
         level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 0.8F, 1.2F);
@@ -127,19 +126,13 @@ public final class WaterContainers {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /**
-     * Drinks one drink: Thirst Was Taken 2's thirst for the water's purity, with Vitality's grade on top; a soup also
-     * feeds you, as the bowl would have.
-     */
+    /** Drinks one drink: the thirst mod's points for the water's purity, with Vitality's grade on top. */
     public static void finishDrink(ServerPlayer player, ItemStack stack) {
         ContainerContents contents = ContainerContents.read(stack);
         if (contents.isEmpty()) {
             return;
         }
-        contents.soup().flatMap(ResourceIds::item).ifPresent(soup -> feedSoup(player, soup));
-        if (contents.kind() != ContainerContents.Kind.SOUP) {
-            Drinking.drinkWater(player, contents.purity(), ResourceIds.itemId(stack.getItem()).toString());
-        }
+        Drinking.drinkWater(player, contents.purity(), ResourceIds.itemId(stack.getItem()).toString());
         contents.minusOneDrink().writeTo(stack);
         player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
     }
@@ -156,19 +149,10 @@ public final class WaterContainers {
         if (gameTime % interval != 0 || contents.drinks() >= capacity(container.get())) {
             return;
         }
-        contents.withWater(1, WaterPurity.PURIFIED, false, false).ifPresent(refilled -> {
-            refilled.writeTo(stack);
-            LOG.debug(VitalityLogCategories.DRINK, "self refill", "item", ResourceIds.itemId(stack.getItem()), "drinks", refilled.drinks(),
-                    "purity", refilled.purity().serializedName);
-        });
-    }
-
-    // Forge deprecates this in favor of its entity-aware overload, which loader-independent code can't call; both feed the same.
-    @SuppressWarnings("deprecation")
-    private static void feedSoup(ServerPlayer player, Item soup) {
-        if (soup.isEdible()) {
-            player.getFoodData().eat(soup, new ItemStack(soup));
-        }
+        ContainerContents refilled = contents.withWater(1, WaterPurity.PURIFIED);
+        refilled.writeTo(stack);
+        LOG.debug(VitalityLogCategories.DRINK, "self refill", "item", ResourceIds.itemId(stack.getItem()), "drinks", refilled.drinks(),
+                "purity", refilled.purity().serializedName);
     }
 
     private static void logFilled(Player player, ItemStack stack, ContainerContents contents, String source) {

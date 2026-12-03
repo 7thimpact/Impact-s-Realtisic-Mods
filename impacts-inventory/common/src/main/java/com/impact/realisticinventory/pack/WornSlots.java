@@ -5,6 +5,8 @@ import com.impact.realisticinventory.config.InventoryCommonConfig;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.List;
+
 /**
  * The worn slots: one item on the player's back and one pack on the chest. They are Curios's {@code back} and
  * {@code body} slots (through the loader module's {@link WornSlotBackend}). The back slot is also Lib's shared back
@@ -33,6 +35,11 @@ public final class WornSlots {
     }
 
     /** Puts the stack in the worn slot. Returns false, changing nothing, when the player has no such slot. */
+    /** What the player wears in other mods' slots, or nothing before a backend is set. */
+    public static List<ItemStack> otherWornItems(Player player) {
+        return backend == null ? List.of() : backend.otherWornItems(player);
+    }
+
     public static boolean set(Player player, WornOn place, ItemStack stack) {
         WornSlotBackend currentBackend = backend;
         return currentBackend != null && currentBackend.set(player, place, stack);

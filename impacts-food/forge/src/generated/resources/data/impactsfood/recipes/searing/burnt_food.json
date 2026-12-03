@@ -1,0 +1,40 @@
+{
+  "type": "impactsfood:searing",
+  "category": "food",
+  "conditions": [
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "styles"
+    },
+    {
+      "type": "impactsfood:feature_enabled",
+      "feature": "overcooking"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 0.0,
+  "ingredient": [
+    {
+      "tag": "impactsfood:dried_foods"
+    },
+    {
+      "tag": "impactsfood:seared_foods"
+    },
+    {
+      "item": "impactsfood:fried_egg"
+    },
+    {
+      "item": "impactsfood:dough_bun"
+    },
+    {
+      "item": "impactsfood:flatbread"
+    },
+    {
+      "item": "impactsfood:toasted_dried_kelp"
+    },
+    {
+      "item": "impactsfood:baked_dried_kelp"
+    }
+  ],
+  "result": "impactsfood:burnt_food"
+}

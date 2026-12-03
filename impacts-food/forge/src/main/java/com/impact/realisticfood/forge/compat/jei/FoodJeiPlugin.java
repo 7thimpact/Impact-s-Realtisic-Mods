@@ -6,6 +6,7 @@ import com.impact.realisticfood.boiling.BoilingRecipes;
 import com.impact.realisticfood.food.FoodStyle;
 import com.impact.realisticfood.lang.FoodTranslations;
 import com.impact.realisticfood.registry.FoodItems;
+import com.impact.realisticfood.slab.CookingSlabs;
 import com.impact.realisticfood.soup.SoupRecipes;
 import com.impact.realisticfood.spit.Spits;
 import mezz.jei.api.IModPlugin;
@@ -56,6 +57,8 @@ public final class FoodJeiPlugin implements IModPlugin {
                     Component.translatable(FoodTranslations.jeiStyleInfo(style)));
         }
         registration.addIngredientInfo(new ItemStack(Spits.spitItem()), VanillaTypes.ITEM_STACK, Component.translatable(FoodTranslations.JEI_SPIT_INFO));
+        registration.addIngredientInfo(CookingSlabs.items().stream().map(ItemStack::new).toList(), VanillaTypes.ITEM_STACK,
+                Component.translatable(FoodTranslations.JEI_COOKING_SLAB_INFO));
         registration.addIngredientInfo(new ItemStack(Items.WATER_BUCKET), VanillaTypes.ITEM_STACK, Component.translatable(FoodTranslations.JEI_CAMPFIRE_BUCKET_INFO));
         registration.addIngredientInfo(new ItemStack(FoodItems.hotPebble()), VanillaTypes.ITEM_STACK, Component.translatable(FoodTranslations.JEI_STONE_BOILING_INFO));
     }

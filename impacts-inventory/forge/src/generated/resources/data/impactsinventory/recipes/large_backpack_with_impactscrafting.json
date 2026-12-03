@@ -1,0 +1,56 @@
+{
+  "type": "impactslib:tool_crafting",
+  "conditions": [
+    {
+      "type": "impactsinventory:packs_enabled"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "impactscrafting"
+    }
+  ],
+  "copy_nbt_from": [
+    {
+      "item": "impactsinventory:leather_duffle_bag"
+    },
+    {
+      "item": "impactsinventory:wool_duffle_bag"
+    }
+  ],
+  "ingredients": [
+    [
+      {
+        "item": "impactsinventory:leather_duffle_bag"
+      },
+      {
+        "item": "impactsinventory:wool_duffle_bag"
+      }
+    ],
+    {
+      "item": "impactscrafting:wooden_frame"
+    },
+    {
+      "item": "impactscrafting:chest_top"
+    },
+    {
+      "item": "impactscrafting:iron_rivets"
+    },
+    {
+      "item": "impactscrafting:leather_panel"
+    },
+    {
+      "item": "impactscrafting:leather_panel"
+    },
+    {
+      "item": "impactscrafting:twine"
+    }
+  ],
+  "result": {
+    "item": "impactsinventory:large_backpack"
+  },
+  "tools": [
+    {
+      "item": "impactscrafting:bone_needle"
+    }
+  ]
+}
