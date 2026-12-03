@@ -31,6 +31,7 @@ import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -80,8 +81,25 @@ public final class VitalityContainerGameTests {
     @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
     public static void oneSaltySipSpoilsTheCanteen(GameTestHelper helper) {
         ContainerContents purified = ContainerContents.water(4, WaterPurity.PURIFIED);
-        ContainerContents mixed = purified.withWater(1, WaterPurity.SALT, false, false).orElseThrow();
+        ContainerContents mixed = purified.withWater(1, WaterPurity.SALT);
         helper.assertTrue(mixed.drinks() == 5 && mixed.purity() == WaterPurity.SALT, "Adding salt water makes the whole canteen salty");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
+    public static void oldSoupTagReadsAsWater(GameTestHelper helper) {
+        ItemStack cup = new ItemStack(VitalityItems.container(WaterContainer.WOODEN_CUP));
+        CompoundTag tag = cup.getOrCreateTag();
+        tag.putInt(ContainerContents.DRINKS_KEY, 1);
+        tag.putString(ContainerContents.PURITY_KEY, WaterPurity.DECENT.serializedName);
+        tag.putString(ContainerContents.FORMER_CONTENTS_KEY, "soup");
+        tag.putString(ContainerContents.FORMER_SOUP_KEY, "minecraft:mushroom_stew");
+        ContainerContents read = ContainerContents.read(cup);
+        helper.assertTrue(read.drinks() == 1 && read.purity() == WaterPurity.DECENT, "An old soup is water of its saved purity");
+        read.writeTo(cup);
+        CompoundTag saved = cup.getTag();
+        helper.assertTrue(saved != null && !saved.contains(ContainerContents.FORMER_CONTENTS_KEY)
+                && !saved.contains(ContainerContents.FORMER_SOUP_KEY), "Saving drops the old kind and soup keys");
         helper.succeed();
     }
 

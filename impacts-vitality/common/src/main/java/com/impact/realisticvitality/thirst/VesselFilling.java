@@ -58,10 +58,8 @@ public final class VesselFilling {
         if (contents.drinks() >= WaterContainers.capacity(container)) {
             return Optional.empty();
         }
-        return contents.withWater(1, purity, false, false).map(more -> {
-            ItemStack filled = held.copy();
-            more.writeTo(filled);
-            return filled;
-        });
+        ItemStack filled = held.copy();
+        contents.withWater(1, purity).writeTo(filled);
+        return Optional.of(filled);
     }
 }
