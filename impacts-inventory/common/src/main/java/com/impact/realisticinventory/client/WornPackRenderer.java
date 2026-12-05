@@ -56,7 +56,7 @@ public final class WornPackRenderer {
         }
         PackLook look = pack.kind().look();
         ModelPart model = modelsByLook.computeIfAbsent(look, newLook -> Minecraft.getInstance().getEntityModels().bakeLayer(WornPackModels.layerFor(newLook)));
-        int color = pack.getColor(packStack);
+        int color = pack.displayColor(packStack);
         float red = (color >> RED_SHIFT & CHANNEL_MASK) / CHANNEL_MAXIMUM;
         float green = (color >> GREEN_SHIFT & CHANNEL_MASK) / CHANNEL_MAXIMUM;
         float blue = (color & CHANNEL_MASK) / CHANNEL_MAXIMUM;

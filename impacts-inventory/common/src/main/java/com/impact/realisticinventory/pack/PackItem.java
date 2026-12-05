@@ -49,7 +49,7 @@ public class PackItem extends Item {
     }
 
     /** The dye color (wool bags only), or this kind's own color while undyed. */
-    public int getColor(ItemStack stack) {
+    public int displayColor(ItemStack stack) {
         CompoundTag display = stack.getTagElement(DISPLAY_KEY);
         if (!kind.isDyeable()) {
             return kind.defaultColor();
