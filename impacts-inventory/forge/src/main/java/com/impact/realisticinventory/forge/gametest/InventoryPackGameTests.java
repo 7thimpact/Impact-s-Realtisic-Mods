@@ -194,7 +194,7 @@ public final class InventoryPackGameTests {
         }
         ItemStack woolBackpack = new ItemStack(InventoryItems.pack(PackKind.WOOL_BACKPACK));
         ((DyeableLeatherItem) woolBackpack.getItem()).setColor(woolBackpack, BLUE_DYE_COLOR);
-        helper.assertTrue(InventoryItems.pack(PackKind.WOOL_BACKPACK).getColor(woolBackpack) == BLUE_DYE_COLOR, "A wool backpack shows its dye");
+        helper.assertTrue(InventoryItems.pack(PackKind.WOOL_BACKPACK).displayColor(woolBackpack) == BLUE_DYE_COLOR, "A wool backpack shows its dye");
         helper.assertTrue(PackKind.WOOL_BACKPACK.slotCount() == PackKind.LEATHER_BACKPACK.slotCount() - WOOL_SLOTS_LESS, "A wool backpack holds 2 less");
         helper.assertTrue(PackKind.WOOL_DUFFLE_BAG.slotCount() == PackKind.LEATHER_DUFFLE_BAG.slotCount() - WOOL_SLOTS_LESS, "A wool duffle bag holds 2 less");
         helper.assertTrue(PackWeights.ownWeight(PackKind.WOOL_BACKPACK) < PackWeights.ownWeight(PackKind.LEATHER_BACKPACK), "Wool weighs less than leather");

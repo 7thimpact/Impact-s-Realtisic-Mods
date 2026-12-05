@@ -8,7 +8,7 @@ public final class PackItemColors {
     private static final int NO_TINT = -1;
     private static final int DYED_LAYER = 0;
     public static final ItemColor DYED_FIRST_LAYER = (stack, tintIndex) -> tintIndex == DYED_LAYER && stack.getItem() instanceof PackItem pack
-            ? pack.getColor(stack)
+            ? pack.displayColor(stack)
             : NO_TINT;
 
     private PackItemColors() {

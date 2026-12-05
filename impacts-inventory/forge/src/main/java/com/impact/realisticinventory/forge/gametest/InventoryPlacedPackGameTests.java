@@ -67,7 +67,7 @@ public final class InventoryPlacedPackGameTests {
             helper.assertTrue(PlacedPacks.pickUp(player, packPosition), "Sneak-right-click with an empty hand picks it up");
             ItemStack pickedUp = player.getMainHandItem();
             helper.assertTrue(pickedUp.is(InventoryItems.pack(PackKind.WOOL_BACKPACK)), "The backpack is back in the hand");
-            helper.assertTrue(InventoryItems.pack(PackKind.WOOL_BACKPACK).getColor(pickedUp) == RED_DYE_COLOR, "It keeps its color");
+            helper.assertTrue(InventoryItems.pack(PackKind.WOOL_BACKPACK).displayColor(pickedUp) == RED_DYE_COLOR, "It keeps its color");
             helper.assertTrue(PackContents.stacksIn(pickedUp).stream().anyMatch(stack -> stack.is(Items.APPLE) && stack.getCount() == APPLE_COUNT),
                     "It keeps its contents");
             helper.assertTrue(helper.getLevel().getBlockState(packPosition).isAir(), "The block is gone");
