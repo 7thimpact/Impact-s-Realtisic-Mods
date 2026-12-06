@@ -5,11 +5,13 @@ import com.impact.lib.ResourceIds;
 import com.impact.lib.crafting.RecipeBookIngredients;
 import com.impact.lib.crafting.ToolCrafting;
 import com.impact.lib.crafting.ToolCraftingRecipe;
+import com.impact.lib.merging.StackMergeRule;
 import com.impact.lib.merging.StackMerging;
 import net.minecraft.core.NonNullList;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.player.StackedContents;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -17,6 +19,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraftforge.common.crafting.IShapedRecipe;
+import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -80,19 +83,47 @@ public final class LibRecipeBookGameTests {
 
     @GameTest(template = EMPTY_TEMPLATE)
     public static void mergedStacksKeepTheLowestValue(GameTestHelper helper) {
-        StackMerging.register(StackMerging.keepingLowest(TEST_MERGE_KEY, (first, second, gameTime) -> true));
-        ItemStack older = new ItemStack(Items.BREAD);
-        older.getOrCreateTag().putLong(TEST_MERGE_KEY, 100L);
-        ItemStack newer = new ItemStack(Items.BREAD);
-        newer.getOrCreateTag().putLong(TEST_MERGE_KEY, 900L);
-        helper.assertTrue(ItemStack.isSameItemSameTags(newer, older), "Stacks differing only in a rule's key merge");
-        helper.assertTrue(older.getTag().getLong(TEST_MERGE_KEY) == 100L && newer.getTag().getLong(TEST_MERGE_KEY) == 100L,
-                "and both keep the lowest value");
-        ItemStack named = new ItemStack(Items.BREAD);
-        named.getOrCreateTag().putLong(TEST_MERGE_KEY, 50L);
-        named.getOrCreateTag().putString("other", "different");
-        helper.assertFalse(ItemStack.isSameItemSameTags(named, older), "Any other difference still keeps them apart");
+        StackMergeRule rule = StackMerging.keepingLowest(TEST_MERGE_KEY, (first, second, gameTime) -> true);
+        StackMerging.register(rule);
+        try {
+            ItemStack older = breadWithValue(100L);
+            ItemStack newer = breadWithValue(900L);
+            helper.assertTrue(ItemStack.isSameItemSameTags(newer, older), "Stacks differing only in a rule's key merge");
+            helper.assertTrue(valueOf(older) == 100L && valueOf(newer) == 900L, "Comparing them changes neither stack");
+            newer.grow(1);
+            helper.assertTrue(valueOf(newer) == 100L && valueOf(older) == 100L, "The stack that grows in the merge keeps the lowest value");
+
+            helper.assertFalse(ItemStack.matches(breadWithValue(900L), breadWithValue(100L)), "Vanilla's change check still sees the difference");
+            helper.assertTrue(ItemHandlerHelper.canItemStacksStack(breadWithValue(900L), breadWithValue(100L)), "Forge's stacking check agrees with the rule");
+
+            SimpleContainer freshChest = new SimpleContainer(1);
+            freshChest.setItem(0, breadWithValue(900L));
+            freshChest.addItem(breadWithValue(100L));
+            helper.assertTrue(freshChest.getItem(0).getCount() == 2 && valueOf(freshChest.getItem(0)) == 100L,
+                    "Topping up fresh food with older food keeps the older time");
+            SimpleContainer oldChest = new SimpleContainer(1);
+            oldChest.setItem(0, breadWithValue(100L));
+            oldChest.addItem(breadWithValue(900L));
+            helper.assertTrue(oldChest.getItem(0).getCount() == 2 && valueOf(oldChest.getItem(0)) == 100L,
+                    "and topping up old food with fresh food never makes it fresher");
+
+            ItemStack named = breadWithValue(50L);
+            named.getOrCreateTag().putString("other", "different");
+            helper.assertFalse(ItemStack.isSameItemSameTags(named, older), "Any other difference still keeps them apart");
+        } finally {
+            StackMerging.unregister(rule);
+        }
         helper.succeed();
+    }
+
+    private static ItemStack breadWithValue(long value) {
+        ItemStack bread = new ItemStack(Items.BREAD);
+        bread.getOrCreateTag().putLong(TEST_MERGE_KEY, value);
+        return bread;
+    }
+
+    private static long valueOf(ItemStack stack) {
+        return stack.getOrCreateTag().getLong(TEST_MERGE_KEY);
     }
 
     private static ToolCraftingRecipe shapelessRecipe(String name, int ingredientCount, net.minecraft.world.item.Item tool) {

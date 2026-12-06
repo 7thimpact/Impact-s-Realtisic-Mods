@@ -1,6 +1,8 @@
 package com.impact.lib.audit;
 
 import com.impact.lib.ImpactsLib;
+import com.impact.lib.debug.LibLogCategories;
+import com.impact.lib.log.ImpactsLog;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -19,18 +21,31 @@ import java.util.stream.Collectors;
  * when some item fits both.
  */
 public final class RecipeConflictChecker {
+    private static final ImpactsLog LOG = ImpactsLog.of(ImpactsLib.MOD_ID);
+
     private RecipeConflictChecker() {
     }
 
     public static List<RecipeConflict> findGridConflicts(RecipeManager recipes) {
         List<GridSignature> signatures = recipes.getAllRecipesFor(RecipeType.CRAFTING).stream()
-                .map(GridSignature::of)
+                .map(RecipeConflictChecker::signatureOrSkip)
                 .flatMap(Optional::stream)
                 .toList();
         Map<Integer, List<GridSignature>> bySize = signatures.stream().collect(Collectors.groupingBy(signature -> signature.filledChoices().size()));
         List<RecipeConflict> conflicts = new ArrayList<>();
         bySize.values().forEach(sameSize -> addConflictsWithin(sameSize, conflicts));
         return conflicts;
+    }
+
+    // Another mod's recipe that fails to give its ingredients is left out of the check, not allowed to stop it.
+    private static Optional<GridSignature> signatureOrSkip(CraftingRecipe recipe) {
+        try {
+            return GridSignature.of(recipe);
+        } catch (RuntimeException brokenRecipe) {
+            LOG.warn(LibLogCategories.CONFLICTS, "recipe left out of the conflict check, it failed to give its ingredients", "recipe", recipe.getId(),
+                    "reason", String.valueOf(brokenRecipe));
+            return Optional.empty();
+        }
     }
 
     public static boolean isImpactRecipe(GridSignature signature) {

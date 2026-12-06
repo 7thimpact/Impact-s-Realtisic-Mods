@@ -1,6 +1,9 @@
 package com.impact.lib.weight;
 
+import com.impact.lib.ImpactsLib;
 import com.impact.lib.ResourceIds;
+import com.impact.lib.debug.LibLogCategories;
+import com.impact.lib.log.ImpactsLog;
 import com.impact.lib.mixin.SmithingTransformRecipeAccessor;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
@@ -34,6 +37,7 @@ import java.util.stream.Collectors;
 public final class WeightCalculator {
     private static final int MAXIMUM_ROUNDS = 64;
     private static final double SAME_WEIGHT = 1.0E-9;
+    private static final ImpactsLog LOG = ImpactsLog.of(ImpactsLib.MOD_ID);
 
     private WeightCalculator() {
     }
@@ -42,8 +46,11 @@ public final class WeightCalculator {
     public record RawDefaults(double blockStackWeight, double itemStackWeight) {
     }
 
-    /** One recipe as the calculator sees it: its consumed ingredients and its result. */
-    private record WeighedRecipe(List<Ingredient> ingredients, Item result, int resultCount) {
+    /**
+     * One recipe as the calculator sees it: the items each consumed ingredient accepts, and its result. The items are
+     * read once, so a recipe that fails to give them is skipped up front instead of failing every round.
+     */
+    private record WeighedRecipe(List<List<Item>> ingredients, Item result, int resultCount) {
     }
 
     public static Map<Item, ItemWeight> compute(Collection<Item> items, RecipeManager recipes, RegistryAccess registries,
@@ -91,7 +98,7 @@ public final class WeightCalculator {
         Map<Item, Integer> uses = new HashMap<>();
         for (WeighedRecipe recipe : weighedRecipes) {
             recipe.ingredients().stream()
-                    .flatMap(ingredient -> Arrays.stream(ingredient.getItems()).map(ItemStack::getItem))
+                    .flatMap(List::stream)
                     .distinct()
                     .forEach(item -> uses.merge(item, 1, Integer::sum));
         }
@@ -135,9 +142,9 @@ public final class WeightCalculator {
         return true;
     }
 
-    private static OptionalDouble ingredientsWeight(List<Ingredient> ingredients, Map<Item, ItemWeight> weights) {
+    private static OptionalDouble ingredientsWeight(List<List<Item>> ingredients, Map<Item, ItemWeight> weights) {
         double total = 0.0;
-        for (Ingredient ingredient : ingredients) {
+        for (List<Item> ingredient : ingredients) {
             OptionalDouble lightest = lightestMatch(ingredient, weights);
             if (lightest.isEmpty()) {
                 return OptionalDouble.empty();
@@ -148,10 +155,10 @@ public final class WeightCalculator {
     }
 
     // Any item the ingredient accepts can be used, so it counts as its lightest known one.
-    private static OptionalDouble lightestMatch(Ingredient ingredient, Map<Item, ItemWeight> weights) {
+    private static OptionalDouble lightestMatch(List<Item> ingredient, Map<Item, ItemWeight> weights) {
         OptionalDouble lightest = OptionalDouble.empty();
-        for (ItemStack option : ingredient.getItems()) {
-            ItemWeight weight = weights.get(option.getItem());
+        for (Item option : ingredient) {
+            ItemWeight weight = weights.get(option);
             if (weight != null && (lightest.isEmpty() || weight.weight() < lightest.getAsDouble())) {
                 lightest = OptionalDouble.of(weight.weight());
             }
@@ -161,22 +168,37 @@ public final class WeightCalculator {
 
     private static List<WeighedRecipe> weighedRecipes(RecipeManager recipes, RegistryAccess registries) {
         List<WeighedRecipe> weighed = new ArrayList<>();
+        int skipped = 0;
         for (Recipe<?> recipe : recipes.getRecipes()) {
-            weigh(recipe, registries).ifPresent(weighed::add);
+            try {
+                weigh(recipe, registries).ifPresent(weighed::add);
+            } catch (RuntimeException brokenRecipe) {
+                skipped++;
+                LOG.warn(LibLogCategories.WEIGHT, "recipe skipped, it failed to give its ingredients or result", "recipe", recipe.getId(),
+                        "reason", String.valueOf(brokenRecipe));
+            }
+        }
+        if (skipped > 0) {
+            LOG.debug(LibLogCategories.WEIGHT, "broken recipes skipped", "count", skipped);
         }
         return weighed;
     }
 
     private static Optional<WeighedRecipe> weigh(Recipe<?> recipe, RegistryAccess registries) {
         ItemStack result = recipe.getResultItem(registries);
-        if (result.isEmpty()) {
+        if (result == null || result.isEmpty()) {
             return Optional.empty();
         }
         List<Ingredient> ingredients = consumedIngredients(recipe);
         if (ingredients.isEmpty() || isRecycling(recipe, ingredients)) {
             return Optional.empty();
         }
-        return Optional.of(new WeighedRecipe(ingredients, result.getItem(), result.getCount()));
+        List<List<Item>> acceptedItems = ingredients.stream().map(WeightCalculator::acceptedItems).toList();
+        return Optional.of(new WeighedRecipe(acceptedItems, result.getItem(), result.getCount()));
+    }
+
+    private static List<Item> acceptedItems(Ingredient ingredient) {
+        return Arrays.stream(ingredient.getItems()).map(ItemStack::getItem).distinct().toList();
     }
 
     // Melting gear down (iron tools and armor into a nugget) isn't how the result is made, and would make a nugget weigh a chestplate.
@@ -191,6 +213,6 @@ public final class WeightCalculator {
             SmithingTransformRecipeAccessor parts = (SmithingTransformRecipeAccessor) upgrade;
             return List.of(parts.impactslib$base(), parts.impactslib$addition());
         }
-        return recipe.getIngredients().stream().filter(ingredient -> !ingredient.isEmpty()).toList();
+        return recipe.getIngredients().stream().filter(ingredient -> ingredient != null && !ingredient.isEmpty()).toList();
     }
 }

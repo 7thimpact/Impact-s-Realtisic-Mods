@@ -19,7 +19,17 @@ public final class RecipeChecks {
     private RecipeChecks() {
     }
 
+    /** Runs both checks and logs what they find. If a check fails, it's logged and the server carries on. */
     public static List<RecipeConflict> runAndLog(MinecraftServer server) {
+        try {
+            return runAndLogChecks(server);
+        } catch (RuntimeException failure) {
+            LOG.error(LibLogCategories.CONFLICTS, "recipe checks failed", "reason", String.valueOf(failure));
+            return List.of();
+        }
+    }
+
+    private static List<RecipeConflict> runAndLogChecks(MinecraftServer server) {
         List<RecipeAudit.Entry> audit = RecipeAudit.audit(server.getResourceManager(), server.getRecipeManager());
         List<RecipeConflict> conflicts = new ArrayList<>(RecipeAudit.overriddenByTwoMods(audit));
         conflicts.addAll(RecipeConflictChecker.findGridConflicts(server.getRecipeManager()));

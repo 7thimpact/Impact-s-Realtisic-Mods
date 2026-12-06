@@ -363,3 +363,22 @@ JEI's + button works on the Tool Crafting page for the Crafting Table and the pl
 ## Expandable tooltips (`com.impact.lib.client.ExpandableTooltip`)
 
 - Client only. `ExpandableTooltip.create().quote(...).text(...).section(title, text).appendTo(tooltip)`: one gray "[Hold SHIFT to show how to use]" line, or the whole text, wrapped, while Shift is held. Every Impact mod's item hints use it.
+
+## Stack merging (`com.impact.lib.merging`, 2.4.a)
+
+Lets two stacks of one item merge although one NBT key differs, when the mod that owns the key agrees. Register a
+rule once, during mod construction:
+
+```java
+StackMerging.register(StackMerging.keepingLowest("impactsfood:expires",
+        (first, second, gameTime) -> Freshness.labelOf(first, gameTime) == Freshness.labelOf(second, gameTime)));
+```
+
+- Vanilla's `ItemStack.isSameItemSameTags` and Forge's `ItemHandlerHelper.canItemStacksStack` then say "yes" for such
+  stacks, so chests, menus, hoppers and most modded inventories merge them.
+- Comparing never changes a stack. The stack that grows in the merge takes the rule's `mergedValue`; for
+  `keepingLowest`, the lower number, and a stack without the key counts as the other's value.
+- `ItemStack.matches` (vanilla's "did this slot change" check) stays strict, so clients still get the real value.
+- Item entities on the ground still merge only with equal tags.
+- A custom rule implements `StackMergeRule`: `key()`, `canMerge(first, second, gameTime)` and
+  `mergedValue(first, second)`. GameTests remove their rule with `StackMerging.unregister`.

@@ -7,17 +7,20 @@ import com.impact.lib.grinding.Grinding;
 import java.util.Optional;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 
@@ -48,12 +51,27 @@ public final class LibJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         RecipeManager recipes = Minecraft.getInstance().level.getRecipeManager();
-        List<ToolCraftingRecipe> toolRecipes = recipes.getAllRecipesFor(RecipeType.CRAFTING).stream()
+        registration.addRecipes(LibJeiRecipeTypes.TOOL_CRAFTING, toolRecipes(recipes));
+        registration.addRecipes(LibJeiRecipeTypes.GRINDING, recipes.getAllRecipesFor(Grinding.recipeType()));
+    }
+
+    /**
+     * Tool recipes show in the vanilla recipe book, so JEI's plain Crafting page would list them too, without their
+     * tools. They're shown only on the Tool Crafting page.
+     */
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime runtime) {
+        List<CraftingRecipe> toolRecipes = List.copyOf(toolRecipes(Minecraft.getInstance().level.getRecipeManager()));
+        if (!toolRecipes.isEmpty()) {
+            runtime.getRecipeManager().hideRecipes(RecipeTypes.CRAFTING, toolRecipes);
+        }
+    }
+
+    private static List<ToolCraftingRecipe> toolRecipes(RecipeManager recipes) {
+        return recipes.getAllRecipesFor(RecipeType.CRAFTING).stream()
                 .filter(ToolCraftingRecipe.class::isInstance)
                 .map(ToolCraftingRecipe.class::cast)
                 .toList();
-        registration.addRecipes(LibJeiRecipeTypes.TOOL_CRAFTING, toolRecipes);
-        registration.addRecipes(LibJeiRecipeTypes.GRINDING, recipes.getAllRecipesFor(Grinding.recipeType()));
     }
 
     /** JEI's + button fills the Crafting Table's grid and the player's 2x2 grid from the Tool Crafting page. */
