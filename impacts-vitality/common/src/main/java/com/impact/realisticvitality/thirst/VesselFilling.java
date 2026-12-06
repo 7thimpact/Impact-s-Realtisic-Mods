@@ -37,7 +37,7 @@ public final class VesselFilling {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
-        WaterPurity purity = WaterSources.cauldronPurity(level, position);
+        WaterPurity purity = WaterSources.vesselPurity(level, position);
         Optional<ItemStack> filled = filledVersion(held, purity);
         if (filled.isEmpty() || !WaterVessels.takeBottle(level, position)) {
             return InteractionResult.PASS;

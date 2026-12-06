@@ -52,7 +52,7 @@ public final class VitalityRetiredGameTests {
     @GameTest(templateNamespace = VitalitySkeletonGameTests.LIB_NAMESPACE, template = VitalitySkeletonGameTests.EMPTY_TEMPLATE)
     public static void oldBottlesKeepTheirGrade(GameTestHelper helper) {
         RetiredItem filthy = VitalityItems.retired().stream().filter(item -> ResourceIds.itemId(item).getPath().equals("filthy_water")).findFirst().orElseThrow();
-        helper.assertTrue(WaterGrades.of(filthy.replacement()).equals(Optional.of(WaterPurity.FILTHY)), "An old Filthy Water bottle becomes Filthy water");
+        helper.assertTrue(WaterGrades.of(filthy.replacement()).equals(Optional.of(WaterPurity.DIRTY)), "An old Filthy Water bottle becomes Dirty water");
         helper.succeed();
     }
 }

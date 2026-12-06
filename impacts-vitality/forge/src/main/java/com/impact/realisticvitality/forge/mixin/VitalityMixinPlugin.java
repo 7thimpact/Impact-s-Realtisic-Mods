@@ -11,7 +11,8 @@ import java.util.Set;
 
 /**
  * Thirst mixins apply only for the edition that is actually in use. Version 2 wins when both jars are installed, so
- * its fill capture runs and version 1's drink hook does not.
+ * its water grading hook runs (when {@link ThirstSamplingTarget} finds its target unchanged) and version 1's drink hook
+ * does not.
  */
 public final class VitalityMixinPlugin implements IMixinConfigPlugin {
     private static final String THIRST_WAS_TAKEN_MOD_ID = "thirst";
@@ -29,8 +30,8 @@ public final class VitalityMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         boolean hasSecondEdition = isLoaded(THIRST_WAS_TAKEN_2_MOD_ID);
-        if (mixinClassName.endsWith("ThirstFillCaptureMixin")) {
-            return hasSecondEdition;
+        if (mixinClassName.endsWith("ThirstSamplingMixin")) {
+            return hasSecondEdition && ThirstSamplingTarget.problem().isEmpty();
         }
         if (mixinClassName.endsWith("ThirstWasTakenDrinkMixin")) {
             return isLoaded(THIRST_WAS_TAKEN_MOD_ID) && !hasSecondEdition;

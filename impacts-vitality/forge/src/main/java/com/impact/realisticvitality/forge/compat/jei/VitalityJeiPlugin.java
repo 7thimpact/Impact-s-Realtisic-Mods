@@ -39,7 +39,7 @@ public final class VitalityJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        List<ItemStack> waters = List.of(WaterGrades.bottle(WaterPurity.FILTHY), WaterGrades.bottle(WaterPurity.DECENT));
+        List<ItemStack> waters = List.of(WaterGrades.bottle(WaterPurity.UNCLEAN), WaterGrades.bottle(WaterPurity.DIRTY));
         info(registration, waters, "water");
         info(registration, Arrays.stream(WaterContainer.values()).map(container -> new ItemStack(VitalityItems.container(container))).toList(), "containers");
         info(registration, stacks(VitalityItems.container(WaterContainer.WOODEN_CUP)), "wooden_cup");

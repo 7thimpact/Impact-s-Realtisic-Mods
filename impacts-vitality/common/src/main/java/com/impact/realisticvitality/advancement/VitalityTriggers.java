@@ -10,8 +10,8 @@ import java.util.List;
 /**
  * Vitality's advancement triggers. Facts each one carries:
  * <ul>
- *   <li>{@code drank}: {@code water} (true for water), {@code purity} (purified, clean, decent, unclean, dirty, filthy,
- *       salt), {@code threw_up}</li>
+ *   <li>{@code drank}: {@code water} (true for water), {@code purity} (purified, clean, unclean, dirty, salt),
+ *       {@code threw_up}</li>
  *   <li>{@code gear_used}: {@code gear} (air_tank, straw_hat_in_desert_noon)</li>
  * </ul>
  */

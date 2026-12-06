@@ -1,22 +1,34 @@
 package com.impact.realisticvitality.forge.link;
 
+import com.impact.lib.log.ImpactsLog;
+import com.impact.realisticvitality.VitalityMod;
+import com.impact.realisticvitality.debug.VitalityLogCategories;
 import com.impact.realisticvitality.link.ThirstLink;
 import com.thirstwastaken2.api.ThirstApi;
 import com.thirstwastaken2.api.ThirstEvents;
 import com.thirstwastaken2.purity.WaterPurity;
 import com.thirstwastaken2.purity.WaterQuality;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
- * Vitality's link to Thirst Was Taken 2, through its API ({@code ThirstApi}, {@code ThirstEvents}). Salt water bottles
- * and a purity's quenched share aren't in the API, so those two come from its public purity class.
+ * Vitality's link to Thirst Was Taken 2, through its API ({@code ThirstApi}, {@code ThirstEvents}). Salt water bottles,
+ * a purity's quenched share, grading water at a position and a drink's sickness aren't in the API, so those come from its
+ * public purity class. That class has no compatibility promise: if an update changes the two calls Vitality can do
+ * without, they are logged once and Vitality falls back to its own grading and sickness instead of crashing.
  */
 public final class ThirstWasTaken2Link implements ThirstLink {
     private static final int THIRST_INDEX = 0;
     private static final int QUENCHED_INDEX = 1;
+    private static final ImpactsLog LOG = ImpactsLog.of(VitalityMod.MOD_ID);
+
+    private volatile boolean isSamplingBroken;
+    private volatile boolean isSicknessBroken;
 
     @Override
     public boolean isThirsty(Player player) {
@@ -49,11 +61,6 @@ public final class ThirstWasTaken2Link implements ThirstLink {
     }
 
     @Override
-    public void setPurity(ItemStack stack, int purity) {
-        WaterPurity.setQuality(stack, WaterQuality.fresh(purity));
-    }
-
-    @Override
     public ItemStack saltWaterBottle() {
         return WaterPurity.setQuality(ThirstApi.waterBottle(ThirstApi.minPurity()), WaterQuality.SALT);
     }
@@ -65,6 +72,38 @@ public final class ThirstWasTaken2Link implements ThirstLink {
             return new DrinkPoints(0, 0);
         }
         return new DrinkPoints(values[THIRST_INDEX], WaterPurity.quenched(WaterQuality.fresh(purity), values[QUENCHED_INDEX]));
+    }
+
+    @Override
+    public OptionalInt sampleAt(Level level, BlockPos position) {
+        if (isSamplingBroken) {
+            return OptionalInt.empty();
+        }
+        try {
+            WaterQuality quality = WaterPurity.sampleAt(level, position);
+            return OptionalInt.of(quality instanceof WaterQuality.Fresh fresh ? fresh.purity() : SALT_WATER);
+        } catch (LinkageError changedUpstream) {
+            isSamplingBroken = true;
+            LOG.warn(VitalityLogCategories.PURITY, "thirst grading unreachable, using Vitality's", "call", "WaterPurity.sampleAt",
+                    "error", changedUpstream.toString());
+            return OptionalInt.empty();
+        }
+    }
+
+    @Override
+    public boolean applyDrinkEffects(Player player, ItemStack water) {
+        if (isSicknessBroken) {
+            return false;
+        }
+        try {
+            WaterPurity.applyEffects(player, water);
+            return true;
+        } catch (LinkageError changedUpstream) {
+            isSicknessBroken = true;
+            LOG.warn(VitalityLogCategories.PURITY, "thirst sickness unreachable, using Vitality's", "call", "WaterPurity.applyEffects",
+                    "error", changedUpstream.toString());
+            return false;
+        }
     }
 
     @Override

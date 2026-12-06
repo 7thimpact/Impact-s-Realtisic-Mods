@@ -1,6 +1,7 @@
 package com.impact.realisticvitality.forge;
 
 import com.impact.lib.forge.ForgeModConstruction;
+import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.VitalityStartup;
 import com.impact.realisticvitality.forge.link.ColdSweatTemperatureLink;
@@ -8,6 +9,8 @@ import com.impact.realisticvitality.forge.link.ThinAirLink;
 import com.impact.realisticvitality.forge.link.ThirstWasTaken1Containers;
 import com.impact.realisticvitality.forge.link.ThirstWasTaken1Link;
 import com.impact.realisticvitality.forge.link.ThirstWasTaken2Link;
+import com.impact.realisticvitality.forge.mixin.ThirstSamplingTarget;
+import com.impact.realisticvitality.debug.VitalityLogCategories;
 import com.impact.realisticvitality.link.ThirstEdition;
 import com.impact.realisticvitality.link.ThirstLink;
 import com.impact.realisticvitality.link.VitalityLinks;
@@ -25,9 +28,13 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegisterEvent;
 
+import java.util.Optional;
+
 /** Impact's Realistic Vitality on Forge: connects the loader-independent parts to Forge's events. */
 @Mod(VitalityMod.MOD_ID)
 public final class ImpactsVitalityForge {
+    private static final ImpactsLog LOG = ImpactsLog.of(VitalityMod.MOD_ID);
+
     public ImpactsVitalityForge(FMLJavaModLoadingContext context) {
         boolean hasSecondEdition = ModList.get().isLoaded(VitalityMod.THIRST_MOD_ID);
         boolean hasFirstEdition = ModList.get().isLoaded(VitalityMod.THIRST_WAS_TAKEN_MOD_ID);
@@ -43,6 +50,9 @@ public final class ImpactsVitalityForge {
         }
         ForgeModConstruction.run(context, VitalityStartup::onModConstruction);
         VitalityLinks.thirst().onWaterDrunk(Drinking::onWaterDrunk);
+        if (hasSecondEdition) {
+            reportWaterGradingHook();
+        }
         context.getModEventBus().addListener(VitalityDataGenerators::onGatherData);
         context.getModEventBus().addListener(ImpactsVitalityForge::onRegister);
         VitalityForgeEvents.register();
@@ -52,6 +62,16 @@ public final class ImpactsVitalityForge {
         if (FMLEnvironment.dist.isClient()) {
             VitalityForgeClient.register(context.getModEventBus());
         }
+    }
+
+    // Without the hook into Thirst Was Taken 2's grading, the ground no longer soils water: worth a warning, not a crash.
+    private static void reportWaterGradingHook() {
+        Optional<String> problem = ThirstSamplingTarget.problem();
+        if (problem.isPresent()) {
+            LOG.warn(VitalityLogCategories.PURITY, "ground soiling off", "reason", problem.get());
+            return;
+        }
+        LOG.debug(VitalityLogCategories.PURITY, "ground soiling hooked into thirst grading");
     }
 
     private static void onRegister(RegisterEvent event) {

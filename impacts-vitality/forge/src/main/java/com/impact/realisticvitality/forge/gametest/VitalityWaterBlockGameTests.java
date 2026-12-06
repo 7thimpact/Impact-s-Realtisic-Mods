@@ -43,7 +43,7 @@ public final class VitalityWaterBlockGameTests {
         for (int tick = 0; tick < ticksPerDrink; tick++) {
             barrel.collectRain(true);
         }
-        helper.assertTrue(barrel.tank().drinks() == 1 && barrel.tank().purity() == WaterPurity.DECENT, "A minute of rain gives 1 drink of decent water");
+        helper.assertTrue(barrel.tank().drinks() == 1 && barrel.tank().purity() == WaterPurity.CLEAN, "A minute of rain gives 1 drink of clean water");
         helper.assertTrue(helper.getLevel().getBlockState(position).getValue(RainBarrelBlock.FILL) == 1, "The barrel shows some water");
         for (int tick = 0; tick < ticksPerDrink; tick++) {
             barrel.collectRain(false);
@@ -52,7 +52,7 @@ public final class VitalityWaterBlockGameTests {
         withPlayer(helper, player -> {
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE));
             useBlock(helper, player, position);
-            helper.assertTrue(WaterGrades.of(player.getMainHandItem()).equals(Optional.of(WaterPurity.DECENT)), "A bottle fills with decent rainwater");
+            helper.assertTrue(WaterGrades.of(player.getMainHandItem()).equals(Optional.of(WaterPurity.CLEAN)), "A bottle fills with clean rainwater");
             helper.assertTrue(barrel.tank().isEmpty(), "and empties the barrel");
         });
     }

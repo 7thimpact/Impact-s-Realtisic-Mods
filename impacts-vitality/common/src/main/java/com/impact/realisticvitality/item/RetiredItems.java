@@ -23,10 +23,10 @@ public final class RetiredItems {
     /** Registry path to replacement, in registration order. */
     public static Map<String, Supplier<ItemStack>> all() {
         Map<String, Supplier<ItemStack>> retired = new LinkedHashMap<>();
-        retired.put("filthy_water", () -> WaterGrades.bottle(WaterPurity.FILTHY));
+        retired.put("filthy_water", () -> WaterGrades.bottle(WaterPurity.DIRTY));
         retired.put("dirty_water", () -> WaterGrades.bottle(WaterPurity.DIRTY));
         retired.put("unclean_water", () -> WaterGrades.bottle(WaterPurity.UNCLEAN));
-        retired.put("decent_water", () -> WaterGrades.bottle(WaterPurity.DECENT));
+        retired.put("decent_water", () -> WaterGrades.bottle(WaterPurity.CLEAN));
         retired.put("clean_water", () -> WaterGrades.bottle(WaterPurity.CLEAN));
         retired.put("salt_water", () -> WaterGrades.bottle(WaterPurity.SALT));
         retired.put("purified_water", () -> WaterGrades.bottle(WaterPurity.PURIFIED));

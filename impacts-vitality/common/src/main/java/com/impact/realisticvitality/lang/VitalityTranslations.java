@@ -21,7 +21,6 @@ public final class VitalityTranslations {
     private static final String ITEM_KEY_PREFIX = "item." + VitalityMod.MOD_ID + ".";
     private static final String BLOCK_KEY_PREFIX = "block." + VitalityMod.MOD_ID + ".";
     private static final String GRADE_KEY_PREFIX = "water." + VitalityMod.MOD_ID + ".";
-    private static final String GRADE_WORD_KEY_PREFIX = "tooltip." + VitalityMod.MOD_ID + ".grade.";
     public static final String CONTAINER_EMPTY = "tooltip.impactsvitality.container.empty";
     public static final String CONTAINER_DRINKS = "tooltip.impactsvitality.container.drinks";
     public static final String CONTAINER_REFILLS = "tooltip.impactsvitality.container.refills";
@@ -47,12 +46,12 @@ public final class VitalityTranslations {
     private static final String JEI_INFO_PREFIX = "jei.impactsvitality.info.";
     /** JEI info pages, by page name. Each page is a translation key under jei.impactsvitality.info. */
     public static final Map<String, String> JEI_PAGES = Map.ofEntries(
-            Map.entry("water", "Water bottles carry Thirst Was Taken 2's purity. Water taken where dirt, sand or gravel runs into it is Filthy: worse than Dirty, and likelier to make you throw up. Rainwater is Decent: safe, but less quenching than Clean."),
+            Map.entry("water", "Water carries Thirst Was Taken 2's grade, in every container. Water lying on dirt, sand or gravel is a grade worse, and two grades worse where they surround it. Dirty water can make you throw up."),
             Map.entry("containers", "Use a container on water to fill it, use it to drink, and sneak-use it to pour one over yourself. Water bottles in a crafting grid with it pour in. Mixing waters makes it as bad as the worst."),
             Map.entry("wooden_cup", "Set a filled Wooden Cup on a campfire to purify it."),
             Map.entry("tidebound_canteen", "Fills itself with Pure water, faster in rain or water."),
             Map.entry("hydration_pack", "Wear it on your back or in the chest slot and press the Sip key to drink."),
-            Map.entry("rain_barrel", "Collects a drink of Decent water for every minute of rain on it, up to 16."),
+            Map.entry("rain_barrel", "Collects a drink of Clean water for every minute of rain on it, up to 16."),
             Map.entry("cloth_mask", "Breathing equipment for Thin Air's thin air."),
             Map.entry("rebreather", "Heavy breathing equipment: works in any bad air. Takes an Air Tank's hose."),
             Map.entry("netherite_rebreather", "A Rebreather that lasts far longer and survives lava."),
@@ -105,10 +104,8 @@ public final class VitalityTranslations {
             WaterContainer.TIDEBOUND_CANTEEN, "Tidebound Canteen",
             WaterContainer.HYDRATION_PACK, "Hydration Pack"));
     private static final Map<WaterPurity, String> GRADE_NAMES = new EnumMap<>(Map.of(
-            WaterPurity.FILTHY, "Filthy Water",
             WaterPurity.DIRTY, "Dirty Water",
-            WaterPurity.UNCLEAN, "Unclean Water",
-            WaterPurity.DECENT, "Decent Water",
+            WaterPurity.UNCLEAN, "Murky Water",
             WaterPurity.CLEAN, "Clean Water",
             WaterPurity.SALT, "Salt Water",
             WaterPurity.PURIFIED, "Pure Water"));
@@ -138,11 +135,6 @@ public final class VitalityTranslations {
         return GRADE_KEY_PREFIX + grade.serializedName;
     }
 
-    /** The grade's word alone ("Filthy"), for the quality line on water's tooltip. */
-    public static String gradeWord(WaterPurity grade) {
-        return GRADE_WORD_KEY_PREFIX + grade.serializedName;
-    }
-
     private static Map<String, String> buildEnglish() {
         Map<String, String> english = new LinkedHashMap<>();
         english.put(ADVANCEMENT_TAB, "Realistic Vitality");
@@ -152,7 +144,6 @@ public final class VitalityTranslations {
         });
         english.put(CREATIVE_TAB, "Impact's Realistic Vitality");
         GRADE_NAMES.forEach((grade, name) -> english.put(gradeName(grade), name));
-        GRADE_NAMES.forEach((grade, name) -> english.put(gradeWord(grade), name.replace(" Water", "")));
         CONTAINER_NAMES.forEach((container, name) -> english.put(ITEM_KEY_PREFIX + container.itemPath, name));
         ITEM_NAMES.forEach((path, name) -> english.put(ITEM_KEY_PREFIX + path, name));
         RETIRED_NAMES.forEach((path, name) -> english.put(ITEM_KEY_PREFIX + path, name));
@@ -161,7 +152,7 @@ public final class VitalityTranslations {
         english.put(WATER_GRADE, "%s");
         english.put(HOW_TO_WORK_TITLE, "How it works:");
         english.put(HOW_TO_TAKE_TITLE, "Taking water:");
-        english.put(RAIN_BARREL_WORK, "Rain fills it under open sky. Rainwater is Decent.");
+        english.put(RAIN_BARREL_WORK, "Rain fills it under open sky. Rainwater is Clean.");
         english.put(RAIN_BARREL_TAKE, "Right-click with an empty bottle or container.");
         english.put(CONTAINER_EMPTY, "Empty (holds %s drinks)");
         english.put(CONTAINER_DRINKS, "%s/%s drinks of %s");
