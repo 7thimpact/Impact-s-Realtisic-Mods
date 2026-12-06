@@ -6,6 +6,8 @@ import com.impact.realisticinventory.pack.PackContents;
 import com.impact.realisticinventory.pack.PackEnchantments;
 import com.impact.realisticinventory.pack.PackItem;
 import com.impact.realisticinventory.pack.PackKind;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -19,6 +21,7 @@ import java.util.OptionalDouble;
  */
 public final class PackWeights {
     private static final String SEPARATOR = "=";
+    private static final ParsedContents PARSED_PACK_CONTENTS = new ParsedContents();
 
     private PackWeights() {
     }
@@ -44,16 +47,21 @@ public final class PackWeights {
     /** The whole pack's weight: itself and what's inside, the contents lightened by being packed, and each by its enchantments. */
     public static double weightOf(ItemStack pack) {
         if (!(pack.getItem() instanceof PackItem packItem)) {
-            return ItemWeights.of(pack) + ContainedItems.of(pack).stream().mapToDouble(PackWeights::weightOf).sum();
+            return ItemWeights.of(pack) + SealedContainerWeights.of(pack)
+                    + ContainedItems.of(pack).stream().mapToDouble(PackWeights::weightOf).sum();
         }
         double own = ownWeight(packItem.kind()) * PackEnchantments.ownShare(pack) * pack.getCount();
         double packedShare = 1.0 - InventoryServerConfig.get().encumbrance.packContentsReduction.get();
         return own + contentsWeight(pack) * packedShare * PackEnchantments.contentsShare(pack);
     }
 
-    /** What the pack's contents weigh, before enchantments. */
+    /** What the pack's contents weigh, before enchantments. Equal contents are read out of the NBT once. */
     public static double contentsWeight(ItemStack pack) {
-        List<ItemStack> contents = PackContents.stacksIn(pack);
+        CompoundTag packTag = pack.getTag();
+        if (packTag == null || !packTag.contains(PackContents.ITEMS_KEY, Tag.TAG_LIST)) {
+            return 0.0;
+        }
+        List<ItemStack> contents = PARSED_PACK_CONTENTS.stacksIn(packTag, unused -> PackContents.stacksIn(pack));
         return contents.stream().mapToDouble(ItemWeights::of).sum();
     }
 
