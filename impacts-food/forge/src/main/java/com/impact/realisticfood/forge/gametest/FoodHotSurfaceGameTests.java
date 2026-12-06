@@ -95,8 +95,11 @@ public final class FoodHotSurfaceGameTests {
         try {
             player.moveTo(helper.absoluteVec(ON_TOP.above().getCenter()));
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COOKED_BEEF, 2));
-            helper.assertTrue(useTop(helper, slab, player) == InteractionResult.CONSUME, "Food goes down on a plain slab");
+            helper.assertTrue(useTop(helper, slab, player) == InteractionResult.PASS, "A plain click with food eats it instead");
+            player.setShiftKeyDown(true);
+            helper.assertTrue(useTop(helper, slab, player) == InteractionResult.CONSUME, "A sneaking click sets food down on a plain slab");
             useTop(helper, slab, player);
+            player.setShiftKeyDown(false);
             List<Display.ItemDisplay> food = PlainSlabFood.foodOn(helper.getLevel(), slab);
             helper.assertTrue(food.size() == 2 && player.getMainHandItem().isEmpty(), "Each use sets one piece down");
             helper.assertTrue(PlainSlabFood.foodOf(food.get(0)).is(Items.COOKED_BEEF), "It doesn't cook there");
@@ -150,6 +153,6 @@ public final class FoodHotSurfaceGameTests {
 
     private static InteractionResult useTop(GameTestHelper helper, BlockPos slab, ServerPlayer player) {
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(slab), Direction.UP, slab, false);
-        return helper.getLevel().getBlockState(slab).use(helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        return PlainSlabFood.use(helper.getLevel().getBlockState(slab), helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
     }
 }

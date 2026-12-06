@@ -7,6 +7,7 @@ import com.impact.realisticfood.boiling.CauldronPots;
 import com.impact.realisticfood.bucket.CampfireBuckets;
 import com.impact.realisticfood.ice.WaterBowls;
 import com.impact.realisticfood.raw.RawFoodRisk;
+import com.impact.realisticfood.slab.PlainSlabFood;
 import com.impact.realisticfood.spoiling.SpoiledFoodSickness;
 import com.impact.realisticfood.stoneboiling.PebbleHeating;
 import com.impact.realisticfood.stoneboiling.StoneBoilingPots;
@@ -35,7 +36,8 @@ final class FoodForgeEvents {
         MinecraftForge.EVENT_BUS.addListener(FoodForgeEvents::onAdvancementEarned);
         MinecraftForge.EVENT_BUS.addListener(FoodForgeEvents::onPlayerLoggedOut);
         MinecraftForge.EVENT_BUS.addListener(FoodForgeEvents::onRightClickItem);
-        // Early, so no other mod fills a bottle from a soup or pours a bucket meant for a pot; other clicks pass.
+        // Early, so no other mod fills a bottle from a soup or pours a bucket meant for a pot; other clicks pass. Food goes
+        // on a plain slab here too, since a sneaking click with an item never reaches the block itself.
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, FoodForgeEvents::onRightClickBlock);
     }
 
@@ -90,6 +92,10 @@ final class FoodForgeEvents {
         }
         if (result == InteractionResult.PASS) {
             result = PebbleHeating.tryHeat(event.getLevel(), event.getPos(), event.getEntity(), event.getHand());
+        }
+        if (result == InteractionResult.PASS) {
+            result = PlainSlabFood.use(event.getLevel().getBlockState(event.getPos()), event.getLevel(), event.getEntity(), event.getHand(),
+                    event.getHitVec());
         }
         if (result != InteractionResult.PASS) {
             event.setCanceled(true);

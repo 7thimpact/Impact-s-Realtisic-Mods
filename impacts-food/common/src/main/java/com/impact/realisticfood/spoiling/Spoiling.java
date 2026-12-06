@@ -110,22 +110,43 @@ public final class Spoiling implements ItemAging {
         return Optional.of(Math.max(0.0, Math.min(1.0, (double) (expires.getAsLong() - gameTime) / shelfLife)));
     }
 
-    /** What the stack turns into once spoiled, the same count of it. */
+    /**
+     * Whether two stacks of one food may merge: both read the same freshness label (Fresh, Stale, ...) now. Food whose
+     * shelf life hasn't started counts as Fresh. Lib's merge rule then gives the merged stack the sooner spoil time.
+     */
+    public static boolean haveSameFreshness(ItemStack first, ItemStack second, long gameTime) {
+        return freshnessAt(first, gameTime) == freshnessAt(second, gameTime);
+    }
+
+    private static Freshness freshnessAt(ItemStack stack, long gameTime) {
+        return shareLeft(stack, gameTime).map(Freshness::of).orElse(Freshness.FRESH);
+    }
+
+    /**
+     * What the stack turns into once spoiled, the same count of it. The bowl or bottle it came in is never lost: food in
+     * a bowl becomes a Spoiled Stew (which gives the bowl back), or, for a stack bigger than a Spoiled Stew stacks,
+     * Rotten Food that remembers its container ({@link SpoiledContainer}), as other containers do too.
+     */
     public static ItemStack spoiled(ItemStack stack) {
-        ItemStack rotten = new ItemStack(spoiledItem(stack), stack.getCount());
+        ItemStack rotten = spoiledForm(stack);
         LOG.debug(FoodLogCategories.SPOILING, "food spoiled", "food", ResourceIds.itemId(stack.getItem()), "count", stack.getCount(),
-                "into", ResourceIds.itemId(rotten.getItem()));
+                "into", ResourceIds.itemId(rotten.getItem()), "container", ResourceIds.itemId(SpoiledContainer.keptIn(rotten).getItem()));
         return rotten;
     }
 
-    private static Item spoiledItem(ItemStack stack) {
-        if (stack.is(FoodTags.SPOILS_TO_ROTTEN_FLESH)) {
-            return Items.ROTTEN_FLESH;
+    private static ItemStack spoiledForm(ItemStack stack) {
+        ItemStack container = SpoiledContainer.of(stack);
+        if (container.isEmpty()) {
+            Item rotten = stack.is(FoodTags.SPOILS_TO_ROTTEN_FLESH) ? Items.ROTTEN_FLESH : FoodItems.fixedFood(FixedFood.ROTTEN_FOOD);
+            return new ItemStack(rotten, stack.getCount());
         }
-        if (stack.is(FoodTags.SPOILS_IN_BOWL)) {
-            return FoodItems.fixedFood(FixedFood.SPOILED_STEW);
+        ItemStack spoiledStew = new ItemStack(FoodItems.fixedFood(FixedFood.SPOILED_STEW), stack.getCount());
+        if (SpoiledContainer.isBowl(container) && stack.getCount() <= spoiledStew.getMaxStackSize()) {
+            return spoiledStew;
         }
-        return FoodItems.fixedFood(FixedFood.ROTTEN_FOOD);
+        ItemStack rottenFood = new ItemStack(FoodItems.fixedFood(FixedFood.ROTTEN_FOOD), stack.getCount());
+        SpoiledContainer.remember(rottenFood, container);
+        return rottenFood;
     }
 
     private static long toHour(long gameTime) {
