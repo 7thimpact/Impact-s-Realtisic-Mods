@@ -15,6 +15,8 @@ import net.minecraft.data.BlockFamily;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeManager;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -73,6 +75,24 @@ public final class VanillaRecipeReplacements {
         kept.keySet().removeIf(VanillaRecipeReplacements::isReplaced);
         LOG.debug(CraftingLogCategories.AUDIT, "vanilla recipes switched off", "count", before - kept.size(), "listed", REPLACED.size());
         return kept;
+    }
+
+    /**
+     * Takes out every replaced vanilla recipe that got loaded anyway, once the recipe set is final (at server start and
+     * after each reload, before players get it). {@link #withoutReplaced} filters the files as the recipe manager reads
+     * them, but a mod that loads recipes its own way can bring them back: KubeJS cancels vanilla's loading and builds
+     * the set from the files itself. Returns how many recipes it took out.
+     */
+    public static int removeReplacedFrom(RecipeManager recipes) {
+        List<Recipe<?>> loaded = List.copyOf(recipes.getRecipes());
+        List<Recipe<?>> kept = loaded.stream().filter(recipe -> !isReplaced(recipe.getId())).toList();
+        int removed = loaded.size() - kept.size();
+        if (removed == 0) {
+            return 0;
+        }
+        recipes.replaceRecipes(kept);
+        LOG.debug(CraftingLogCategories.COMPAT, "replaced vanilla recipes removed after loading", "count", removed);
+        return removed;
     }
 
     private static Map<ResourceLocation, OverhaulCategory> buildReplaced() {

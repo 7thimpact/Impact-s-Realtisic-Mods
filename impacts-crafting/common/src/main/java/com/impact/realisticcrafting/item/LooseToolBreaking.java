@@ -4,6 +4,7 @@ import com.impact.lib.ResourceIds;
 import com.impact.lib.log.ImpactsLog;
 import com.impact.realisticcrafting.CraftingMod;
 import com.impact.realisticcrafting.debug.CraftingLogCategories;
+import com.impact.realisticcrafting.recipe.GuardedRecipeReads;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -50,7 +51,7 @@ public final class LooseToolBreaking {
     public static Optional<List<ItemStack>> ingredientsOf(ServerPlayer player, ItemStack looseTool) {
         RegistryAccess registryAccess = player.level().registryAccess();
         return player.level().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
-                .filter(recipe -> recipe.getResultItem(registryAccess).is(looseTool.getItem()))
+                .filter(recipe -> GuardedRecipeReads.resultOf(recipe, registryAccess).filter(result -> result.is(looseTool.getItem())).isPresent())
                 .min(Comparator.comparing((CraftingRecipe recipe) -> !recipe.getId().getNamespace().equals(CraftingMod.MOD_ID))
                         .thenComparing(recipe -> recipe.getId().toString()))
                 .map(LooseToolBreaking::firstItems)
@@ -59,8 +60,8 @@ public final class LooseToolBreaking {
 
     private static List<ItemStack> firstItems(CraftingRecipe recipe) {
         List<ItemStack> parts = new ArrayList<>();
-        for (Ingredient ingredient : recipe.getIngredients()) {
-            ItemStack[] choices = ingredient.getItems();
+        for (Ingredient ingredient : GuardedRecipeReads.ingredientsOf(recipe).orElse(List.of())) {
+            ItemStack[] choices = GuardedRecipeReads.itemsOf(ingredient);
             if (choices.length > 0) {
                 parts.add(choices[0].copyWithCount(1));
             }

@@ -6,6 +6,7 @@ import com.impact.lib.platform.LoaderPlatform;
 import com.impact.realisticcrafting.CraftingMod;
 import com.impact.realisticcrafting.debug.CraftingLogCategories;
 import com.impact.realisticcrafting.recipe.CraftingRecipeTypes;
+import com.impact.realisticcrafting.recipe.GuardedRecipeReads;
 import com.impact.realisticcrafting.recipe.HammeringRecipe;
 import com.impact.realisticcrafting.registry.CraftingTags;
 import net.minecraft.core.RegistryAccess;
@@ -53,35 +54,53 @@ public final class CraftDepthTable {
 
     /** 1 + the deepest counted ingredient, or empty when the table can't place one (no ingredients, or stuck in a loop). */
     public static OptionalInt recipeDepth(Recipe<?> recipe) {
-        return deepestIngredient(recipe, depths).stream().map(deepest -> deepest + 1).findFirst();
+        return GuardedRecipeReads.ingredientsOf(recipe)
+                .map(CraftDepthTable::countedItems)
+                .map(counted -> deepestIngredient(counted, depths))
+                .filter(OptionalInt::isPresent)
+                .map(deepest -> OptionalInt.of(deepest.getAsInt() + 1))
+                .orElse(OptionalInt.empty());
     }
 
     public static void rebuild(RecipeManager recipes, RegistryAccess registryAccess) {
         long startNanos = System.nanoTime();
         List<CraftingRecipe> craftingRecipes = recipes.getAllRecipesFor(RecipeType.CRAFTING);
+        List<ReadRecipe> readRecipes = craftingRecipes.stream()
+                .map(recipe -> read(recipe, registryAccess))
+                .flatMap(Optional::stream)
+                .toList();
         List<HammeringRecipe> hammeringRecipes = recipes.getAllRecipesFor(CraftingRecipeTypes.hammering());
-        Map<Item, Integer> solved = new HashMap<>(baseMaterials(recipes, registryAccess, craftingRecipes, hammeringRecipes));
-        settle(solved, craftingRecipes, hammeringRecipes, registryAccess);
-        while (seedPackingLoops(solved, craftingRecipes, registryAccess)) {
-            settle(solved, craftingRecipes, hammeringRecipes, registryAccess);
+        Map<Item, Integer> solved = new HashMap<>(baseMaterials(recipes, registryAccess, readRecipes, hammeringRecipes));
+        settle(solved, readRecipes, hammeringRecipes);
+        while (seedPackingLoops(solved, readRecipes)) {
+            settle(solved, readRecipes, hammeringRecipes);
         }
         depths = Collections.unmodifiableMap(solved);
-        logRebuild(craftingRecipes, solved, (System.nanoTime() - startNanos) / 1_000_000L);
+        logRebuild(readRecipes, craftingRecipes.size() - readRecipes.size(), solved, (System.nanoTime() - startNanos) / 1_000_000L);
     }
 
-    private static void settle(Map<Item, Integer> solved, List<CraftingRecipe> craftingRecipes, List<HammeringRecipe> hammeringRecipes,
-                               RegistryAccess registryAccess) {
+    // A crafting recipe as the table needs it, read once: a recipe that fails to give its result or ingredients is left out.
+    private static Optional<ReadRecipe> read(CraftingRecipe recipe, RegistryAccess registryAccess) {
+        Optional<ItemStack> result = GuardedRecipeReads.resultOf(recipe, registryAccess);
+        Optional<List<Ingredient>> ingredients = GuardedRecipeReads.ingredientsOf(recipe);
+        if (result.isEmpty() || ingredients.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new ReadRecipe(result.get().getItem(), result.get().getCount(), countedItems(ingredients.get())));
+    }
+
+    private static void settle(Map<Item, Integer> solved, List<ReadRecipe> readRecipes, List<HammeringRecipe> hammeringRecipes) {
         boolean hasChanged = true;
         while (hasChanged) {
             hasChanged = false;
-            for (CraftingRecipe recipe : craftingRecipes) {
-                OptionalInt deepest = deepestIngredient(recipe, solved);
+            for (ReadRecipe recipe : readRecipes) {
+                OptionalInt deepest = deepestIngredient(recipe.countedIngredients(), solved);
                 if (deepest.isPresent()) {
-                    hasChanged |= propose(solved, recipe.getResultItem(registryAccess).getItem(), deepest.getAsInt() + 1);
+                    hasChanged |= propose(solved, recipe.output(), deepest.getAsInt() + 1);
                 }
             }
             for (HammeringRecipe recipe : hammeringRecipes) {
-                OptionalInt looseDepth = shallowest(recipe.input(), solved);
+                OptionalInt looseDepth = shallowest(itemsAccepted(recipe.input()), solved);
                 if (looseDepth.isPresent()) {
                     hasChanged |= propose(solved, recipe.result().getItem(), looseDepth.getAsInt());
                 }
@@ -91,18 +110,17 @@ public final class CraftDepthTable {
 
     // A packing loop with no other way in (wheat <-> hay block, slimeball <-> slime block) never settles, so the
     // unpacked material (the side a recipe makes several of from one other item) counts as a base material.
-    private static boolean seedPackingLoops(Map<Item, Integer> solved, List<CraftingRecipe> craftingRecipes, RegistryAccess registryAccess) {
+    private static boolean seedPackingLoops(Map<Item, Integer> solved, List<ReadRecipe> readRecipes) {
         Map<Item, Set<Item>> madeFromOne = new HashMap<>();
-        craftingRecipes.forEach(recipe -> singleIngredientItem(recipe).ifPresent(source ->
-                madeFromOne.computeIfAbsent(recipe.getResultItem(registryAccess).getItem(), output -> new HashSet<>()).add(source)));
+        readRecipes.forEach(recipe -> singleIngredientItem(recipe).ifPresent(source ->
+                madeFromOne.computeIfAbsent(recipe.output(), output -> new HashSet<>()).add(source)));
         boolean hasSeeded = false;
-        for (CraftingRecipe recipe : craftingRecipes) {
-            ItemStack result = recipe.getResultItem(registryAccess);
+        for (ReadRecipe recipe : readRecipes) {
             Optional<Item> source = singleIngredientItem(recipe);
-            boolean isUnpacking = result.getCount() > 1 && source.isPresent()
-                    && madeFromOne.getOrDefault(source.get(), Set.of()).contains(result.getItem());
-            if (isUnpacking && !solved.containsKey(result.getItem())) {
-                solved.put(result.getItem(), 0);
+            boolean isUnpacking = recipe.outputCount() > 1 && source.isPresent()
+                    && madeFromOne.getOrDefault(source.get(), Set.of()).contains(recipe.output());
+            if (isUnpacking && !solved.containsKey(recipe.output())) {
+                solved.put(recipe.output(), 0);
                 hasSeeded = true;
             }
         }
@@ -110,22 +128,21 @@ public final class CraftDepthTable {
     }
 
     // The one item every counted ingredient of the recipe accepts, when there is exactly one.
-    private static Optional<Item> singleIngredientItem(Recipe<?> recipe) {
+    private static Optional<Item> singleIngredientItem(ReadRecipe recipe) {
         Set<Item> items = new HashSet<>();
-        recipe.getIngredients().stream().filter(CraftDepthTable::counts)
-                .forEach(ingredient -> Arrays.stream(ingredient.getItems()).forEach(stack -> items.add(stack.getItem())));
+        recipe.countedIngredients().forEach(items::addAll);
         return items.size() == 1 ? items.stream().findFirst() : Optional.empty();
     }
 
-    private static Map<Item, Integer> baseMaterials(RecipeManager recipes, RegistryAccess registryAccess, List<CraftingRecipe> craftingRecipes,
+    private static Map<Item, Integer> baseMaterials(RecipeManager recipes, RegistryAccess registryAccess, List<ReadRecipe> readRecipes,
                                                     List<HammeringRecipe> hammeringRecipes) {
         Set<Item> crafted = new HashSet<>();
-        craftingRecipes.forEach(recipe -> crafted.add(recipe.getResultItem(registryAccess).getItem()));
+        readRecipes.forEach(recipe -> crafted.add(recipe.output()));
         hammeringRecipes.forEach(recipe -> crafted.add(recipe.result().getItem()));
         Set<Item> cooked = new HashSet<>();
         COOKING_TYPES.forEach(type -> recipes.getRecipes().stream()
                 .filter(recipe -> recipe.getType() == type)
-                .forEach(recipe -> cooked.add(recipe.getResultItem(registryAccess).getItem())));
+                .forEach(recipe -> GuardedRecipeReads.resultOf(recipe, registryAccess).ifPresent(result -> cooked.add(result.getItem()))));
         Map<Item, Integer> base = new HashMap<>();
         registryAccess.registryOrThrow(Registries.ITEM).forEach(item -> {
             boolean isBase = !crafted.contains(item) || cooked.contains(item) || new ItemStack(item).is(CraftingTags.BASE_MATERIALS);
@@ -145,14 +162,13 @@ public final class CraftDepthTable {
         return true;
     }
 
-    private static OptionalInt deepestIngredient(Recipe<?> recipe, Map<Item, Integer> solved) {
-        List<Ingredient> counted = recipe.getIngredients().stream().filter(CraftDepthTable::counts).toList();
-        if (counted.isEmpty()) {
+    private static OptionalInt deepestIngredient(List<List<Item>> countedIngredients, Map<Item, Integer> solved) {
+        if (countedIngredients.isEmpty()) {
             return OptionalInt.empty();
         }
         int deepest = 0;
-        for (Ingredient ingredient : counted) {
-            OptionalInt ingredientDepth = shallowest(ingredient, solved);
+        for (List<Item> ingredientItems : countedIngredients) {
+            OptionalInt ingredientDepth = shallowest(ingredientItems, solved);
             if (ingredientDepth.isEmpty()) {
                 return OptionalInt.empty();
             }
@@ -161,31 +177,51 @@ public final class CraftDepthTable {
         return OptionalInt.of(deepest);
     }
 
-    private static OptionalInt shallowest(Ingredient ingredient, Map<Item, Integer> solved) {
-        return Arrays.stream(ingredient.getItems())
-                .map(stack -> solved.get(stack.getItem()))
+    private static OptionalInt shallowest(List<Item> ingredientItems, Map<Item, Integer> solved) {
+        return ingredientItems.stream()
+                .map(solved::get)
                 .filter(Objects::nonNull)
                 .mapToInt(Integer::intValue)
                 .min();
     }
 
-    // Tools in the grid don't count: Lib's tools aren't ingredients at all, and items that come back from the craft are skipped.
-    private static boolean counts(Ingredient ingredient) {
-        ItemStack[] items = ingredient.getItems();
-        if (ingredient.isEmpty() || items.length == 0) {
-            return false;
-        }
-        return !Arrays.stream(items).allMatch(stack -> LoaderPlatform.current().craftingRemainder(stack).is(stack.getItem()));
+    // The items each counted ingredient accepts.
+    private static List<List<Item>> countedItems(List<Ingredient> ingredients) {
+        return ingredients.stream()
+                .map(GuardedRecipeReads::itemsOf)
+                .filter(CraftDepthTable::counts)
+                .map(CraftDepthTable::itemsOf)
+                .toList();
     }
 
-    private static void logRebuild(List<CraftingRecipe> craftingRecipes, Map<Item, Integer> solved, long milliseconds) {
-        long unplaced = craftingRecipes.stream().filter(recipe -> deepestIngredient(recipe, solved).isEmpty()).count();
+    private static List<Item> itemsAccepted(Ingredient ingredient) {
+        return itemsOf(GuardedRecipeReads.itemsOf(ingredient));
+    }
+
+    private static List<Item> itemsOf(ItemStack[] stacks) {
+        return Arrays.stream(stacks).map(ItemStack::getItem).toList();
+    }
+
+    // Tools in the grid don't count: Lib's tools aren't ingredients at all, and items that come back from the craft are skipped.
+    private static boolean counts(ItemStack[] ingredientItems) {
+        if (ingredientItems.length == 0) {
+            return false;
+        }
+        return !Arrays.stream(ingredientItems).allMatch(stack -> LoaderPlatform.current().craftingRemainder(stack).is(stack.getItem()));
+    }
+
+    private static void logRebuild(List<ReadRecipe> readRecipes, int skippedRecipes, Map<Item, Integer> solved, long milliseconds) {
+        long unplaced = readRecipes.stream().filter(recipe -> deepestIngredient(recipe.countedIngredients(), solved).isEmpty()).count();
         Map.Entry<Item, Integer> deepestItem = solved.entrySet().stream().max(Map.Entry.comparingByValue()).orElse(null);
-        LOG.debug(CraftingLogCategories.DEPTH, "depth table rebuilt", "recipes", craftingRecipes.size(), "items", solved.size(),
+        LOG.debug(CraftingLogCategories.DEPTH, "depth table rebuilt", "recipes", readRecipes.size(), "skipped", skippedRecipes, "items", solved.size(),
                 "deepest", deepestItem == null ? "none" : ResourceIds.itemId(deepestItem.getKey()) + "=" + deepestItem.getValue(),
                 "onFallback", unplaced, "ms", milliseconds);
         if (LOG.isVerbose(CraftingLogCategories.DEPTH)) {
             solved.forEach((item, depth) -> LOG.verbose(CraftingLogCategories.DEPTH, "depth", "item", ResourceIds.itemId(item), "depth", depth));
         }
+    }
+
+    /** A crafting recipe read once for the table: its output, and the items each counted ingredient accepts. */
+    private record ReadRecipe(Item output, int outputCount, List<List<Item>> countedIngredients) {
     }
 }
