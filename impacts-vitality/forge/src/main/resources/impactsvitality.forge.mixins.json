@@ -6,7 +6,7 @@
   "refmap": "impactsvitality.refmap.json",
   "plugin": "com.impact.realisticvitality.forge.mixin.VitalityMixinPlugin",
   "mixins": [
-    "ThirstFillCaptureMixin",
+    "ThirstSamplingMixin",
     "ThirstWasTakenDrinkMixin"
   ],
   "injectors": {

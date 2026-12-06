@@ -8,8 +8,8 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Optional;
 
 /**
- * Grades Thirst Was Taken 1 does not have. Its purity is 0 to 3 (dirty, slightly dirty, acceptable, purified). Dirty,
- * Decent and Salt are Vitality's, so a drink of one of those is handled here instead of by that mod.
+ * The grade Thirst Was Taken 1 does not have. Its purity is 0 to 3 (dirty, slightly dirty, acceptable, purified), which
+ * carries Vitality's Dirty to Pure; salt water is Vitality's, so a drink of it is handled here instead of by that mod.
  */
 public final class AddedWaterGrades {
     private AddedWaterGrades() {
@@ -24,16 +24,12 @@ public final class AddedWaterGrades {
             return false;
         }
         Optional<WaterPurity> grade = WaterGrades.of(stack);
-        if (grade.isEmpty() || !isAdded(grade.get())) {
+        if (grade.isEmpty() || grade.get() != WaterPurity.SALT) {
             return false;
         }
         if (player instanceof ServerPlayer serverPlayer) {
             Drinking.drinkWater(serverPlayer, grade.get(), stack.getItem().toString());
         }
         return true;
-    }
-
-    private static boolean isAdded(WaterPurity grade) {
-        return grade == WaterPurity.DIRTY || grade == WaterPurity.DECENT || grade == WaterPurity.SALT;
     }
 }

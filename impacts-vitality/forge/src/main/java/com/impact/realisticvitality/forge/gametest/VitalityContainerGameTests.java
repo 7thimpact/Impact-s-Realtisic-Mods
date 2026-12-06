@@ -91,11 +91,11 @@ public final class VitalityContainerGameTests {
         ItemStack cup = new ItemStack(VitalityItems.container(WaterContainer.WOODEN_CUP));
         CompoundTag tag = cup.getOrCreateTag();
         tag.putInt(ContainerContents.DRINKS_KEY, 1);
-        tag.putString(ContainerContents.PURITY_KEY, WaterPurity.DECENT.serializedName);
+        tag.putString(ContainerContents.PURITY_KEY, "decent");
         tag.putString(ContainerContents.FORMER_CONTENTS_KEY, "soup");
         tag.putString(ContainerContents.FORMER_SOUP_KEY, "minecraft:mushroom_stew");
         ContainerContents read = ContainerContents.read(cup);
-        helper.assertTrue(read.drinks() == 1 && read.purity() == WaterPurity.DECENT, "An old soup is water of its saved purity");
+        helper.assertTrue(read.drinks() == 1 && read.purity() == WaterPurity.CLEAN, "An old soup is water of its saved purity (retired Decent reads as Clean)");
         read.writeTo(cup);
         CompoundTag saved = cup.getTag();
         helper.assertTrue(saved != null && !saved.contains(ContainerContents.FORMER_CONTENTS_KEY)
@@ -137,9 +137,11 @@ public final class VitalityContainerGameTests {
         withPlayer(helper, player -> {
             ItemStack cup = new ItemStack(VitalityItems.container(WaterContainer.WOODEN_CUP));
             player.setItemInHand(InteractionHand.MAIN_HAND, cup);
+            WaterPurity cauldronGrade = WaterSources.purityAt(helper.getLevel(), cauldron);
             CauldronInteraction.WATER.get(cup.getItem()).interact(fullCauldron, helper.getLevel(), cauldron, player, InteractionHand.MAIN_HAND, cup);
             ContainerContents contents = ContainerContents.read(cup);
-            helper.assertTrue(contents.drinks() == 1 && contents.purity() == WaterPurity.UNCLEAN, "An unheated cauldron gives a drink of unclean water");
+            helper.assertTrue(contents.drinks() == 1 && contents.purity() == cauldronGrade,
+                    "A cauldron gives a drink of its water, as Thirst Was Taken 2 grades it (" + cauldronGrade.serializedName + "), got " + contents.purity());
             helper.assertTrue(helper.getLevel().getBlockState(cauldron).getValue(LayeredCauldronBlock.LEVEL) == 2, "One level per drink");
         });
     }

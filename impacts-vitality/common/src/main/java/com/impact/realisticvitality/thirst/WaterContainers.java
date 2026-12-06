@@ -76,18 +76,18 @@ public final class WaterContainers {
         if (room <= 0) {
             return InteractionResult.PASS;
         }
-        WaterPurity purity = WaterSources.purityAt(level, hit.getBlockPos());
-        ContainerContents filled = contents.withWater(room, purity);
         level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
         level.gameEvent(player, GameEvent.FLUID_PICKUP, hit.getBlockPos());
         if (!level.isClientSide) {
+            // The server grades the water: Thirst Was Taken 2's grading, the ground under it included.
+            ContainerContents filled = contents.withWater(room, WaterSources.purityAt(level, hit.getBlockPos()));
             filled.writeTo(stack);
             logFilled(player, stack, filled, "water");
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Vitality's entry in vanilla's cauldron table for each container: one level of cauldron water is one drink. */
+    /** Vitality's entry in vanilla's cauldron table for each container: one level of cauldron water is one drink, of the water's grade. */
     public static InteractionResult fillFromCauldron(BlockState state, Level level, BlockPos position, Player player, InteractionHand hand, ItemStack stack) {
         Optional<WaterContainer> container = containerOf(stack);
         if (container.isEmpty()) {
@@ -97,8 +97,9 @@ public final class WaterContainers {
         if (contents.drinks() >= capacity(container.get())) {
             return InteractionResult.PASS;
         }
-        ContainerContents filled = contents.withWater(1, WaterSources.cauldronPurity(level, position));
         if (!level.isClientSide) {
+            // Before lowering it: Thirst Was Taken 2 keeps the cauldron's grade (Pure, Clean, salty...) in its block state.
+            ContainerContents filled = contents.withWater(1, WaterSources.purityAt(level, position));
             filled.writeTo(stack);
             player.awardStat(Stats.USE_CAULDRON);
             LayeredCauldronBlock.lowerFillLevel(state, level, position);

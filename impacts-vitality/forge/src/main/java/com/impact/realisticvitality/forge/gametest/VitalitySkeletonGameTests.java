@@ -59,8 +59,7 @@ public final class VitalitySkeletonGameTests {
         }
         helper.assertTrue(common.debug.isDebugEnabled(), "debug.enabled should default to true");
         VitalityServerConfig server = VitalityServerConfig.get();
-        helper.assertTrue(server.purity.decentQuenchedFactor.defaultValue() == 0.75, "Decent water quenches three-quarters as much");
-        helper.assertTrue(server.purity.filthyFrom.defaultValue() == 3, "Water by 3 sooty blocks is Filthy");
+        helper.assertTrue(server.purity.filthyFrom.defaultValue() == 3, "Water by 3 dirt-like blocks is two grades worse");
         helper.assertTrue(server.breathing.airTankRatingPsi.defaultValue() == 3000, "An Air Tank is rated 3000 PSI");
         helper.assertTrue(server.containers.woodenBucketDrinks.defaultValue() == 4, "A Wooden Bucket holds 4 drinks");
         helper.assertTrue(VitalityClientConfig.get().display.isPressureGaugeShown.defaultValue(), "The Pressure Gauge's dial shows by default");

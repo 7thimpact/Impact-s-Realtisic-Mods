@@ -6,21 +6,24 @@ import dev.ghen.thirst.api.ThirstHelper;
 import dev.ghen.thirst.content.purity.WaterPurity;
 import dev.ghen.thirst.foundation.common.capability.IThirst;
 import dev.ghen.thirst.foundation.common.capability.ModCapabilities;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.Level;
 
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * Vitality's link to Thirst Was Taken (edition 1). Its purity is 0 to 3 and it has no salt water, so salt is a mark
  * on the stack. It also has no drink event; added grades are applied by {@code ThirstWasTakenDrinkMixin}.
  */
 public final class ThirstWasTaken1Link implements ThirstLink {
-    /** Survives {@code WaterGrades.setMark}, which only clears {@code impactsvitality:grade}. */
+    /** The stack mark for salt water, which edition 1 doesn't have. */
     static final String SALT_KEY = VitalityMod.MOD_ID + ":salt";
 
     @Override
@@ -66,11 +69,6 @@ public final class ThirstWasTaken1Link implements ThirstLink {
     }
 
     @Override
-    public void setPurity(ItemStack stack, int purity) {
-        WaterPurity.addPurity(stack, purity);
-    }
-
-    @Override
     public ItemStack saltWaterBottle() {
         ItemStack bottle = waterBottle(WaterPurity.MIN_PURITY);
         bottle.getOrCreateTag().putBoolean(SALT_KEY, true);
@@ -84,6 +82,18 @@ public final class ThirstWasTaken1Link implements ThirstLink {
             return new DrinkPoints(0, 0);
         }
         return new DrinkPoints(ThirstHelper.getThirst(bottle), ThirstHelper.getQuenched(bottle));
+    }
+
+    @Override
+    public OptionalInt sampleAt(Level level, BlockPos position) {
+        // Edition 1 grades water only as it fills its own items, so Vitality grades the world's water itself.
+        return OptionalInt.empty();
+    }
+
+    @Override
+    public boolean applyDrinkEffects(Player player, ItemStack water) {
+        // Edition 1 has no sickness to hand a drink to; Vitality rolls its own.
+        return false;
     }
 
     @Override

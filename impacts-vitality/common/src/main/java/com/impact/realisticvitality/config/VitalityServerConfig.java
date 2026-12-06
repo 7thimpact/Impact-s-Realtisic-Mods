@@ -33,7 +33,7 @@ public final class VitalityServerConfig {
     public final ConfigFile file;
 
     private VitalityServerConfig(ConfigSpecBuilder builder) {
-        builder.pushSection("purity", "Vitality's water grades on top of Thirst Was Taken 2's purity, and what drinking them does.");
+        builder.pushSection("purity", "How the ground makes Thirst Was Taken 2's water worse, and what drinking dirty water does.");
         purity = new PuritySettings(builder);
         builder.popSection();
         builder.pushSection("containers", "Vitality's drink containers: how many drinks each holds and how the Tidebound Canteen refills.");
@@ -74,7 +74,6 @@ public final class VitalityServerConfig {
         public final ConfigValue<WaterPurity> rainWater;
         public final ConfigValue<Integer> dirtyFrom;
         public final ConfigValue<Integer> filthyFrom;
-        public final ConfigValue<Double> decentQuenchedFactor;
         public final ConfigValue<List<String>> sicknessChances;
         public final ConfigValue<Integer> sicknessTicks;
         public final ConfigValue<List<String>> vomitChances;
@@ -83,24 +82,23 @@ public final class VitalityServerConfig {
         public final ConfigValue<Integer> vomitNauseaTicks;
 
         private PuritySettings(ConfigSpecBuilder builder) {
-            rainWater = builder.defineEnum("rainWater", WaterPurity.DECENT, "What Rain Barrel water is (PURIFIED, CLEAN, DECENT, UNCLEAN...).");
+            rainWater = builder.defineEnum("rainWater", WaterPurity.CLEAN,
+                    "What Rain Barrel water is (PURIFIED, CLEAN, UNCLEAN, DIRTY). Clean, like Thirst Was Taken 2's rain cauldrons.");
             dirtyFrom = builder.defineInteger("dirtyFrom", 1, 1, 5,
-                    "Water for Vitality's containers touching this many blocks in #impactsvitality:dirties_water (dirt, sand, gravel, mud, clay...; below and on the four sides) is Dirty.");
+                    "Water touching this many blocks in #impactsvitality:dirties_water (dirt, sand, gravel, mud, clay...; below and on the four sides) is one grade worse, in every container.");
             filthyFrom = builder.defineInteger("filthyFrom", 3, 1, 5,
-                    "Touching this many, it's Filthy. Thirst Was Taken 2's dirty water taken there is Filthy too.");
-            decentQuenchedFactor = builder.defineDouble("decentQuenchedFactor", 0.75, 0.0, 1.0,
-                    "Decent (rain) water quenches this share of what Clean water does.");
-            sicknessChances = builder.defineStringList("sicknessChances", List.of("decent=0.05", "unclean=0.2", "dirty=0.4", "filthy=0.6"),
-                    "Chance a drink from Vitality's own containers gives Hunger (food poisoning), as purity=chance. Thirst Was Taken 2's bottles use its own sickness.");
+                    "Touching this many, it's two grades worse.");
+            sicknessChances = builder.defineStringList("sicknessChances", List.of("unclean=0.2", "dirty=0.5"),
+                    "Chance a drink from Vitality's own containers gives Hunger (food poisoning), as purity=chance. Only with a thirst mod that has no sickness of its own (Thirst Was Taken 1); with Thirst Was Taken 2, its sickness applies.");
             sicknessTicks = builder.defineInteger("sicknessTicks", 600, 0, MAXIMUM_TICKS, "Ticks of Hunger from unsafe water.");
-            vomitChances = builder.defineStringList("vomitChances", List.of("dirty=0.1", "filthy=0.35"),
+            vomitChances = builder.defineStringList("vomitChances", List.of("dirty=0.2"),
                     "Chance each water makes you throw up, from any container, as purity=chance.");
             vomitExhaustion = builder.defineDouble("vomitExhaustion", 16.0, 0.0, 400.0,
                     "Thirst exhaustion throwing up adds (Thirst Was Taken 2 takes a thirst point per 4).");
             vomitHunger = builder.defineInteger("vomitHunger", 4, 0, 20, "Hunger points throwing up costs.");
             vomitNauseaTicks = builder.defineInteger("vomitNauseaTicks", 140, 0, MAXIMUM_TICKS, "Ticks of Nausea after throwing up.");
             saltWaterBiomes = builder.defineStringList("saltWaterBiomes", List.of("#minecraft:is_ocean", "#minecraft:is_beach"),
-                    "Biomes (or #biome tags) where water for Vitality's containers is salty.");
+                    "Biomes (or #biome tags) where water is salty when Vitality grades it itself: with Thirst Was Taken 1, and for a Wooden Bucket that scooped its source block away. Thirst Was Taken 2 uses its own sea-water biomes.");
         }
     }
 

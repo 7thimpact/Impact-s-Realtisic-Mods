@@ -8,6 +8,7 @@ import com.impact.realisticvitality.VitalityMod;
 import com.impact.realisticvitality.config.VitalityServerConfig;
 import com.impact.realisticvitality.debug.VitalityLogCategories;
 import com.impact.realisticvitality.player.LookTarget;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -16,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -65,19 +67,31 @@ public final class WoodenBuckets {
 
     /**
      * Lib's water-filled event: a Wooden Bucket just filled (Crafting scooped it, or Food handed it back from a
-     * stone-boiling pot). Purified if it boiled, salty from ocean and beach biomes, otherwise unclean; and full.
+     * stone-boiling pot). Purified if it boiled, otherwise the grade of the water it was scooped from; and full.
      */
     public static void onWaterFilled(WaterFilled event) {
         if (!isWaterBucket(event.filledStack())) {
             return;
         }
-        WaterPurity purity = event.boiled() ? WaterPurity.PURIFIED
-                : WaterSources.isSalty(event.level().getBiome(event.position())) ? WaterPurity.SALT : WaterPurity.UNCLEAN;
+        WaterPurity purity = filledPurity(event);
         CompoundTag tag = event.filledStack().getOrCreateTag();
         tag.putString(PURITY_KEY, purity.serializedName);
         tag.putInt(DRINKS_KEY, VitalityServerConfig.get().containers.woodenBucketDrinks.get());
         LOG.debug(VitalityLogCategories.PURITY, "wooden bucket stamped", "player", event.player().getScoreboardName(),
                 "purity", purity.serializedName, "boiled", event.boiled(), "pos", event.position().toShortString());
+    }
+
+    private static WaterPurity filledPurity(WaterFilled event) {
+        if (event.boiled()) {
+            return WaterPurity.PURIFIED;
+        }
+        Level level = event.level();
+        BlockPos position = event.position();
+        if (level.getFluidState(position).is(FluidTags.WATER)) {
+            return WaterSources.purityAt(level, position);
+        }
+        // The scoop took the source block, so only its biome is left to go by.
+        return WaterSources.isSalty(level.getBiome(position)) ? WaterPurity.SALT : WaterPurity.UNCLEAN;
     }
 
     /** Whether a use click is aimed at the air (nothing Crafting would pour onto), where Vitality drinks or pours. */

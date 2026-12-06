@@ -3,55 +3,59 @@ package com.impact.realisticvitality.thirst;
 import com.impact.lib.ImpactsLib;
 import com.impact.realisticvitality.config.TaggedEntries;
 import com.impact.realisticvitality.config.VitalityServerConfig;
-import com.impact.realisticvitality.registry.VitalityTags;
+import com.impact.realisticvitality.link.VitalityLinks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 
-import java.util.List;
+import java.util.OptionalInt;
 
 /**
- * What water is where it's taken: Clean where it boils (says Lib), salty in ocean and beach biomes, and otherwise
- * Unclean, or Dirty and Filthy where it touches dirt, sand, gravel and the like ({@code #impactsvitality:dirties_water})
- * below or on its sides: soot that only a Water Filter takes out.
+ * What water is where it's taken. Thirst Was Taken 2 grades it: by biome, height, the sky above, mud and farms nearby,
+ * and the ground under it ({@link GroundSoiling}); a cauldron holds the grade it was filled with. Where the thirst mod
+ * grades no water in the world (Thirst Was Taken 1), Vitality grades it itself. Water boiling where it lies (says Lib)
+ * is Clean.
  */
 public final class WaterSources {
-    private static final List<Direction> TOUCHED_SIDES = List.of(Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST);
-
     private WaterSources() {
     }
 
+    /** The water in the world or in a cauldron at the position. */
     public static WaterPurity purityAt(Level level, BlockPos position) {
-        if (ImpactsLib.isBoiling(level, position)) {
-            return WaterPurity.CLEAN;
+        WaterPurity found = foundAt(level, position);
+        return ImpactsLib.isBoiling(level, position) ? found.boiled() : found;
+    }
+
+    /** Water in another mod's vessel (Food's campfire bucket, through Lib): Unclean, or Clean while it boils. */
+    public static WaterPurity vesselPurity(Level level, BlockPos position) {
+        return ImpactsLib.isBoiling(level, position) ? WaterPurity.CLEAN : WaterPurity.UNCLEAN;
+    }
+
+    /**
+     * Vitality's own grading, for a thirst mod that grades no water in the world: a cauldron's water is Unclean, water in
+     * salt-water biomes is salty, and other water is Unclean, made worse by the ground under it.
+     */
+    public static WaterPurity ownGrading(Level level, BlockPos position) {
+        if (!level.getFluidState(position).is(FluidTags.WATER)) {
+            return WaterPurity.UNCLEAN;
         }
         if (isSalty(level.getBiome(position))) {
             return WaterPurity.SALT;
         }
-        return byGround(level, position);
-    }
-
-    /** Water in a cauldron is never salty or sooty: Unclean, or Clean while it boils. */
-    public static WaterPurity cauldronPurity(Level level, BlockPos position) {
-        return ImpactsLib.isBoiling(level, position) ? WaterPurity.CLEAN : WaterPurity.UNCLEAN;
-    }
-
-    /** Unclean, Dirty or Filthy, by how many sooty blocks the water touches below and on its sides. */
-    public static WaterPurity byGround(Level level, BlockPos position) {
-        long sootyNeighbors = TOUCHED_SIDES.stream().filter(side -> level.getBlockState(position.relative(side)).is(VitalityTags.DIRTIES_WATER)).count();
-        VitalityServerConfig.PuritySettings settings = VitalityServerConfig.get().purity;
-        if (sootyNeighbors >= settings.filthyFrom.get()) {
-            return WaterPurity.FILTHY;
-        }
-        return sootyNeighbors >= settings.dirtyFrom.get() ? WaterPurity.DIRTY : WaterPurity.UNCLEAN;
+        return WaterPurity.UNCLEAN.lowered(GroundSoiling.gradesLost(level, position));
     }
 
     public static boolean isSalty(Holder<Biome> biome) {
         return TaggedEntries.contains(VitalityServerConfig.get().purity.saltWaterBiomes.get(), biome::is,
                 tagId -> biome.is(TagKey.create(Registries.BIOME, tagId)));
+    }
+
+    private static WaterPurity foundAt(Level level, BlockPos position) {
+        OptionalInt sampled = VitalityLinks.thirst().sampleAt(level, position);
+        return sampled.isPresent() ? WaterGrades.fromSample(sampled.getAsInt()) : ownGrading(level, position);
     }
 }
