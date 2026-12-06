@@ -158,6 +158,7 @@ public final class InventoryServerConfig {
         public final ConfigValue<Boolean> isOtherWornCounted;
         public final ConfigValue<Double> packContentsReduction;
         public final ConfigValue<Double> elytraGravityPerExcessWeight;
+        public final ConfigValue<List<String>> sealedContainerWeights;
         public final StateSettings encumbered;
         public final StateSettings overEncumbered;
         public final StateSettings deathlyEncumbered;
@@ -174,6 +175,13 @@ public final class InventoryServerConfig {
                     "A pack carries its contents better: they weigh this much less (0.05 = 5%). Enchantments lighten them further.");
             elytraGravityPerExcessWeight = builder.defineDouble("elytraGravityPerExcessWeight", 0.002, 0.0, 1.0,
                     "Gliding with an elytra past your weight limit, you sink this much faster each tick (blocks per tick) for each unit of weight past it.");
+            sealedContainerWeights = builder.defineStringList("sealedContainerWeights",
+                    List.of("sophisticatedbackpacks:backpack=4", "sophisticatedbackpacks:copper_backpack=6", "sophisticatedbackpacks:iron_backpack=8",
+                            "sophisticatedbackpacks:gold_backpack=10", "sophisticatedbackpacks:diamond_backpack=14",
+                            "sophisticatedbackpacks:netherite_backpack=18"),
+                    "Other mods' containers that keep their contents outside the item, where they can't be weighed, as item_id=weight.",
+                    "Each weighs this much on top of its own weight, full or empty. Containers that save their contents on the item",
+                    "(bundles, shulker boxes, Traveler's Backpack, Tool Belt) are weighed with what's inside and need no entry.");
             encumbered = StateSettings.define(builder, "encumbered", "Encumbered: past your weight limit.",
                     new StateDefaults(1.0, 0.15, 1.0, 1.1, 1.2, true, true));
             overEncumbered = StateSettings.define(builder, "overEncumbered", "Over-encumbered: no swimming, low jumps.",

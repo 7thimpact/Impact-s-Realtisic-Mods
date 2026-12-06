@@ -9,46 +9,36 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The items other mods' containers keep in their own NBT, so what's inside them weighs something: an {@code Items}
- * list on the item (bundles, Tool Belt's belts), and anything stored under {@code BlockEntityTag} (shulker boxes, a
- * chest taken off a Wagon's deck, a jukebox's record, a modded block's inventory). Block entities name their storage
- * all sorts of ways, so every saved item stack in that data is found, wherever it sits. Only read, never written.
+ * The items other mods' containers keep in their own NBT, so what's inside them weighs something. Mods name their
+ * storage all sorts of ways: an {@code Items} list on the item (bundles, Tool Belt's belts), {@code BlockEntityTag}
+ * (shulker boxes, a chest taken off a Wagon's deck), an item handler under a key of the mod's own (Traveler's
+ * Backpack's {@code Inventory}), loaded crossbow arrows. So every saved item stack anywhere in the item's NBT is found.
+ * Containers that keep their contents outside the item (Sophisticated Backpacks) weigh a flat amount instead
+ * ({@link SealedContainerWeights}). Only read, never written; equal NBT is read once ({@link ParsedContents}).
  */
 public final class ContainedItems {
-    private static final String ITEMS_KEY = "Items";
-    private static final String BLOCK_ENTITY_KEY = "BlockEntityTag";
     // What vanilla writes for every saved item stack.
     private static final String ITEM_ID_KEY = "id";
     private static final String ITEM_COUNT_KEY = "Count";
+    private static final ParsedContents PARSED = new ParsedContents();
 
     private ContainedItems() {
     }
 
+    /** The stacks saved anywhere in this item's NBT. Shared and cached: read them, never change them. */
     public static List<ItemStack> of(ItemStack container) {
         CompoundTag tag = container.getTag();
-        if (tag == null) {
+        if (tag == null || tag.isEmpty()) {
             return List.of();
         }
-        List<ItemStack> contained = new ArrayList<>(readItemsList(tag));
-        if (tag.contains(BLOCK_ENTITY_KEY, Tag.TAG_COMPOUND)) {
-            collectStoredStacks(tag.getCompound(BLOCK_ENTITY_KEY), contained);
-        }
-        return contained;
+        return PARSED.stacksIn(tag, ContainedItems::readStoredStacks);
     }
 
-    private static List<ItemStack> readItemsList(CompoundTag tag) {
-        if (!tag.contains(ITEMS_KEY, Tag.TAG_LIST)) {
-            return List.of();
-        }
-        ListTag entries = tag.getList(ITEMS_KEY, Tag.TAG_COMPOUND);
-        List<ItemStack> stacks = new ArrayList<>();
-        for (int entry = 0; entry < entries.size(); entry++) {
-            ItemStack stack = ItemStack.of(entries.getCompound(entry));
-            if (!stack.isEmpty()) {
-                stacks.add(stack);
-            }
-        }
-        return stacks;
+    // The item's own tag is never a stack itself: only what's stored under its keys.
+    private static List<ItemStack> readStoredStacks(CompoundTag itemTag) {
+        List<ItemStack> found = new ArrayList<>();
+        itemTag.getAllKeys().forEach(key -> collectStoredStacks(itemTag.get(key), found));
+        return found;
     }
 
     // A found stack isn't searched further: what it holds itself is weighed with it (PackWeights.weightOf).

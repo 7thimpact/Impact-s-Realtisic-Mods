@@ -41,6 +41,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -150,6 +151,17 @@ public final class InventoryEncumbranceGameTests {
             ContainerHelper.saveAllItems(filledBelt.getOrCreateTag(), NonNullList.of(ItemStack.EMPTY, new ItemStack(Items.IRON_PICKAXE)));
             helper.assertTrue(PackWeights.weightOf(filledBelt) > PackWeights.weightOf(new ItemStack(belt)), "A Tool Belt weighs its tools too");
         });
+        ItemStack modBackpack = new ItemStack(Items.STICK);
+        CompoundTag itemHandler = new CompoundTag();
+        ContainerHelper.saveAllItems(itemHandler, NonNullList.of(ItemStack.EMPTY, cobblestone.copy()));
+        modBackpack.getOrCreateTag().put("Inventory", itemHandler);
+        helper.assertTrue(Math.abs(PackWeights.weightOf(modBackpack) - (ItemWeights.of(new ItemStack(Items.STICK)) + ItemWeights.of(cobblestone))) < CLOSE,
+                "Contents saved under a mod's own key (Traveler's Backpack's Inventory) weigh too");
+        helper.assertTrue(Math.abs(PackWeights.weightOf(modBackpack) - (ItemWeights.of(new ItemStack(Items.STICK)) + ItemWeights.of(cobblestone))) < CLOSE,
+                "and weigh the same when read again from the cache");
+        ConfigOverrides.withValue(InventoryServerConfig.get().encumbrance.sealedContainerWeights, List.of("minecraft:barrel=7"), () ->
+                helper.assertTrue(Math.abs(PackWeights.weightOf(new ItemStack(Items.BARREL)) - ItemWeights.of(new ItemStack(Items.BARREL)) - 7.0) < CLOSE,
+                        "A container whose contents live outside the item weighs its sealed weight on top"));
         helper.succeed();
     }
 
