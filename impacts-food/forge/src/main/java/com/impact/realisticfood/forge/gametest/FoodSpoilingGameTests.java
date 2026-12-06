@@ -9,6 +9,7 @@ import com.impact.realisticfood.food.FixedFood;
 import com.impact.realisticfood.registry.FoodItems;
 import com.impact.realisticfood.spoiling.Freshness;
 import com.impact.realisticfood.spoiling.ShelfLives;
+import com.impact.realisticfood.spoiling.SpoiledContainer;
 import com.impact.realisticfood.spoiling.SpoiledFoodSickness;
 import com.impact.realisticfood.spoiling.Spoiling;
 import net.minecraft.gametest.framework.GameTest;
@@ -57,6 +58,40 @@ public final class FoodSpoilingGameTests {
         helper.assertTrue(spoiledAtAverage(new ItemStack(Items.COOKED_BEEF)).is(Items.ROTTEN_FLESH), "Meat rots into Rotten Flesh");
         helper.assertTrue(spoiledAtAverage(new ItemStack(Items.MUSHROOM_STEW)).is(FoodItems.fixedFood(FixedFood.SPOILED_STEW)),
                 "A stew rots into a Spoiled Stew, which keeps its bowl");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
+    public static void spoilingNeverDeletesTheBowl(GameTestHelper helper) {
+        // More stews than a Spoiled Stew stacks: other mods' meals stack like this.
+        ItemStack rotten = spoiledAtAverage(new ItemStack(Items.MUSHROOM_STEW, 3));
+        helper.assertTrue(rotten.is(FoodItems.fixedFood(FixedFood.ROTTEN_FOOD)) && rotten.getCount() == 3, "A big stack of stew rots into Rotten Food");
+        helper.assertTrue(SpoiledContainer.keptIn(rotten).is(Items.BOWL), "which remembers its bowls");
+        ServerPlayer player = MockPlayers.joinWorld(helper.getLevel());
+        try {
+            ItemStack leftover = rotten.finishUsingItem(helper.getLevel(), player);
+            helper.assertTrue(leftover.getCount() == 2, "Eating one leaves the rest");
+            helper.assertTrue(player.getInventory().countItem(Items.BOWL) == 1, "and gives its bowl back");
+            ItemStack last = leftover.copyWithCount(1);
+            helper.assertTrue(last.finishUsingItem(helper.getLevel(), player).is(Items.BOWL), "The last one turns into its bowl");
+        } finally {
+            MockPlayers.leaveWorld(player);
+        }
+        helper.assertTrue(SpoiledContainer.keptIn(spoiledAtAverage(new ItemStack(Items.BREAD))).isEmpty(), "Bread came in nothing");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = LIB_NAMESPACE, template = EMPTY_TEMPLATE)
+    public static void foodWithTheSameFreshnessMayMerge(GameTestHelper helper) {
+        ItemStack fresh = new ItemStack(Items.BREAD);
+        ItemStack freshAnHourLater = new ItemStack(Items.BREAD);
+        Spoiling.setExpiresAt(fresh, START + ShelfLives.ticksFor(fresh));
+        Spoiling.setExpiresAt(freshAnHourLater, START + ShelfLives.ticksFor(fresh) + Spoiling.TICKS_PER_HOUR);
+        helper.assertTrue(Spoiling.haveSameFreshness(fresh, freshAnHourLater, START), "Two Fresh breads an hour apart may stack");
+        helper.assertTrue(Spoiling.haveSameFreshness(fresh, new ItemStack(Items.BREAD), START), "Bread that hasn't started counts as Fresh");
+        ItemStack stale = new ItemStack(Items.BREAD);
+        Spoiling.setExpiresAt(stale, START + ShelfLives.ticksFor(stale) / 4);
+        helper.assertFalse(Spoiling.haveSameFreshness(fresh, stale, START), "Fresh and Stale bread don't");
         helper.succeed();
     }
 

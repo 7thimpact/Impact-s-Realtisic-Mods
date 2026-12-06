@@ -1,8 +1,10 @@
 package com.impact.realisticfood.item;
 
+import com.impact.lib.item.ImpactsItems;
 import com.impact.realisticfood.config.FoodServerConfig;
 import com.impact.realisticfood.food.ConfiguredFoodValues;
 import com.impact.realisticfood.food.FixedFood;
+import com.impact.realisticfood.spoiling.SpoiledContainer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -38,12 +40,28 @@ public final class FixedFoodItem extends Item {
         return food.get();
     }
 
-    /** Soups give their bowl back, as vanilla's stews do. */
+    /**
+     * Soups give their bowl back, as vanilla's stews do, and Rotten Food gives back the bowl or bottle its food spoiled
+     * in ({@link SpoiledContainer}).
+     */
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity eater) {
+        // Read before eating shrinks the stack, which can empty it.
+        ItemStack container = fixedFood.defaults.isBowlFood() ? new ItemStack(Items.BOWL) : SpoiledContainer.keptIn(stack);
         ItemStack leftover = super.finishUsingItem(stack, level, eater);
         boolean isCreative = eater instanceof Player player && player.getAbilities().instabuild;
-        return fixedFood.defaults.isBowlFood() && !isCreative ? new ItemStack(Items.BOWL) : leftover;
+        if (container.isEmpty() || isCreative) {
+            return leftover;
+        }
+        if (leftover.isEmpty()) {
+            return container;
+        }
+        if (eater instanceof Player player) {
+            ImpactsItems.giveOrDrop(player, container);
+        } else {
+            ImpactsItems.dropAt(level, eater.blockPosition(), container);
+        }
+        return leftover;
     }
 
     @Override

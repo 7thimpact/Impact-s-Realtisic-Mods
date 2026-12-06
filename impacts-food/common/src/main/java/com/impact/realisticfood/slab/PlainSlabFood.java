@@ -44,7 +44,9 @@ import java.util.Optional;
  * Food set down on any plain bottom slab, where it doesn't cook (only Cooking Slabs cook). Each piece is a vanilla
  * item display tagged {@value #DISPLAY_TAG}, lying flat in one of 4 spots, so it saves and draws without a block
  * entity. A lit campfire under the slab burns the food into Burnt Scraps at once, grants "Cutting Corners", and sets a
- * wooden slab alight. Using the slab with an empty hand takes one piece off, or everything while sneaking.
+ * wooden slab alight. Food goes down with a sneaking click, so a plain click on a slab floor still eats. Using the
+ * slab with an empty hand takes one piece off, or everything while sneaking. The loader's early block-click event calls
+ * {@link #use}, because vanilla never lets a sneaking click with an item in hand reach the block.
  */
 public final class PlainSlabFood {
     public static final String DISPLAY_TAG = FoodMod.MOD_ID + ".slab_food";
@@ -65,7 +67,10 @@ public final class PlainSlabFood {
         return state.getBlock() instanceof SlabBlock && state.getValue(SlabBlock.TYPE) == SlabType.BOTTOM;
     }
 
-    /** Using a plain bottom slab's top: puts food down, or takes it off with an empty hand. PASS for everything else. */
+    /**
+     * Using a plain bottom slab's top: a sneaking click with food puts one piece down, an empty hand takes food off.
+     * PASS for everything else, so a plain click with food eats it.
+     */
     public static InteractionResult use(BlockState state, Level level, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!isOn() || !isPlainBottomSlab(state) || hit.getDirection() != Direction.UP) {
             return InteractionResult.PASS;
@@ -73,9 +78,9 @@ public final class PlainSlabFood {
         BlockPos position = hit.getBlockPos();
         ItemStack held = player.getItemInHand(hand);
         if (held.isEmpty()) {
-            return takeFood(level, position, player);
+            return isHoldingSomethingElse(player, hand) ? InteractionResult.PASS : takeFood(level, position, player);
         }
-        if (!isFood(held)) {
+        if (!player.isShiftKeyDown() || !isFood(held)) {
             return InteractionResult.PASS;
         }
         return placeFood(level, position, player, held);
@@ -120,6 +125,11 @@ public final class PlainSlabFood {
 
     private static boolean isFood(ItemStack stack) {
         return stack.isEdible() || stack.is(FoodTags.SPOILS);
+    }
+
+    // An empty off hand behind a busy main hand isn't an empty-hand click: the main hand's item gets the click.
+    private static boolean isHoldingSomethingElse(Player player, InteractionHand hand) {
+        return hand == InteractionHand.OFF_HAND && !player.getMainHandItem().isEmpty();
     }
 
     private static InteractionResult placeFood(Level level, BlockPos position, Player player, ItemStack held) {

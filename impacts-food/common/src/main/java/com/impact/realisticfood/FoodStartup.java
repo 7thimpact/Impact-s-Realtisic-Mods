@@ -5,6 +5,7 @@ import com.impact.lib.StartupSummary;
 import com.impact.lib.fuel.CompostRegistry;
 import com.impact.lib.fuel.FuelRegistry;
 import com.impact.lib.log.ImpactsLog;
+import com.impact.lib.merging.StackMerging;
 import com.impact.lib.temperature.ItemTemperatures;
 import com.impact.lib.water.WaterVessels;
 import com.impact.realisticfood.advancement.FoodTriggers;
@@ -60,6 +61,8 @@ public final class FoodStartup {
         StyleCooking.register();
         registerFuelAndCompost();
         ItemTemperatures.registerAging(new Spoiling());
+        // Food with the same freshness label stacks even when its spoil hours differ; the stack keeps the soonest one.
+        StackMerging.register(StackMerging.keepingLowest(Spoiling.EXPIRES_KEY, Spoiling::haveSameFreshness));
         ItemTemperatures.registerAging(new IceMelting());
         ChilledFoodRecipes.register();
         BoilingRecipes.register();
