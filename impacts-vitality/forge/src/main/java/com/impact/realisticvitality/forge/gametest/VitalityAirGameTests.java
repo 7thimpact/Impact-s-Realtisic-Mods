@@ -9,6 +9,8 @@ import com.impact.realisticvitality.air.BreathingMask;
 import com.impact.realisticvitality.air.TankAir;
 import com.impact.realisticvitality.config.VitalityServerConfig;
 import com.impact.realisticvitality.item.HandAirPumping;
+import com.impact.realisticvitality.link.AirLink;
+import com.impact.realisticvitality.link.VitalityLinks;
 import com.impact.realisticvitality.registry.VitalityItems;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -29,6 +31,7 @@ import java.util.function.Consumer;
 public final class VitalityAirGameTests {
     private static final String LIB_NAMESPACE = VitalitySkeletonGameTests.LIB_NAMESPACE;
     private static final String EMPTY_TEMPLATE = VitalitySkeletonGameTests.EMPTY_TEMPLATE;
+    private static final double GOOD_AIR_HEIGHT = 100.0;
 
     private VitalityAirGameTests() {
     }
@@ -78,6 +81,9 @@ public final class VitalityAirGameTests {
             AirTank kind = AirTank.AIR_TANK;
             player.getInventory().add(new ItemStack(VitalityItems.tank(kind)));
             player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ResourceIds.item(TankAir.THIN_AIR_RESPIRATOR).orElseThrow()));
+            // Thin Air's default overworld air is yellow below y 0, where GameTests run: rest in its green band instead.
+            player.moveTo(player.getX(), GOOD_AIR_HEIGHT, player.getZ());
+            helper.assertTrue(VitalityLinks.air().qualityAt(player.level(), player.getEyePosition()) == AirLink.Quality.GREEN, "The player rests in good air");
             int halfFull = kind.rating() / 2;
             kind.setPressure(carriedTank(player), halfFull);
             helper.assertTrue(TankAir.supplyAir(player), "The player breathes from the tank");

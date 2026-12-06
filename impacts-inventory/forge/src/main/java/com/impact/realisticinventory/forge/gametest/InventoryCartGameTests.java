@@ -27,7 +27,9 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /** Wheelbarrows and the Wagon: their inventories and trays, the controls, the slowdown from their load, and saddled mobs pulling the Wagon. */
 @GameTestHolder(InventoryMod.MOD_ID)
@@ -181,14 +183,17 @@ public final class InventoryCartGameTests {
             helper.assertTrue(wagon.wheelsFitted() == 3 && player.getMainHandItem().isEmpty(), "Each use fits one wheel");
             helper.assertFalse(wagon.isFinished(), "Three wheels aren't four");
             wagon.contents().setItem(0, new ItemStack(Items.WHEAT, 5));
+            // The Wagon is wide, so the area around it reaches neighbouring tests: count only what this break drops.
+            AABB around = wagon.getBoundingBox().inflate(2.0);
+            Set<ItemEntity> droppedBefore = Set.copyOf(helper.getLevel().getEntitiesOfClass(ItemEntity.class, around));
             for (int hit = 0; hit < HITS_TO_BREAK; hit++) {
                 wagon.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F);
             }
-            AABB around = wagon.getBoundingBox().inflate(2.0);
-            boolean droppedBody = !helper.getLevel().getEntitiesOfClass(ItemEntity.class, around, item -> item.getItem().is(Carts.body(CartKind.WAGON))).isEmpty();
-            int droppedWheels = helper.getLevel().getEntitiesOfClass(ItemEntity.class, around,
-                    item -> item.getItem().is(Wheelwright.wheel(WheelKind.IRON_RIMMED))).stream().mapToInt(item -> item.getItem().getCount()).sum();
-            boolean droppedCart = !helper.getLevel().getEntitiesOfClass(ItemEntity.class, around, item -> item.getItem().is(Carts.item(CartKind.WAGON))).isEmpty();
+            List<ItemStack> dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class, around, item -> !droppedBefore.contains(item))
+                    .stream().map(ItemEntity::getItem).toList();
+            boolean droppedBody = dropped.stream().anyMatch(stack -> stack.is(Carts.body(CartKind.WAGON)));
+            int droppedWheels = dropped.stream().filter(stack -> stack.is(Wheelwright.wheel(WheelKind.IRON_RIMMED))).mapToInt(ItemStack::getCount).sum();
+            boolean droppedCart = dropped.stream().anyMatch(stack -> stack.is(Carts.item(CartKind.WAGON)));
             helper.assertTrue(wagon.isRemoved() && droppedBody && droppedWheels == 3 && !droppedCart,
                     "Broken unfinished, it gives back its body and the three wheels: wheels " + droppedWheels);
             CartEntity wheelbarrow = placeCart(helper, CartKind.COPPER_WHEELBARROW);

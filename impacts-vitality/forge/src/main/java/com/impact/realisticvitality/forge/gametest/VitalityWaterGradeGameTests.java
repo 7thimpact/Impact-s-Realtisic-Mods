@@ -117,8 +117,9 @@ public final class VitalityWaterGradeGameTests {
         withPlayer(helper, player -> {
             player.moveTo(water.getX() + 0.5, water.getY() + 1.0, water.getZ() + 0.5, 0.0F, LOOKING_STRAIGHT_DOWN);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE));
-            player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);
-            Optional<WaterPurity> filled = WaterGrades.of(player.getMainHandItem());
+            // Item.use returns the filled bottle; only the game's click handling puts it in the hand.
+            ItemStack filledBottle = player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND).getObject();
+            Optional<WaterPurity> filled = WaterGrades.of(filledBottle);
             helper.assertTrue(filled.equals(Optional.of(expected)), "A bottle takes the soiled grade " + expected.serializedName + ", got " + filled);
         });
     }
