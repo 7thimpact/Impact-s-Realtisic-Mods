@@ -4,6 +4,9 @@
   "package": "com.impact.lib.forge.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "impactslib.refmap.json",
+  "mixins": [
+    "ItemHandlerMergeMixin"
+  ],
   "client": [
     "client.JeiRecipeCreditMixin"
   ],

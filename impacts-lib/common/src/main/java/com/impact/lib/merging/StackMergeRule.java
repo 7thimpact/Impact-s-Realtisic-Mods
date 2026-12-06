@@ -1,11 +1,17 @@
 package com.impact.lib.merging;
 
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.Optional;
 
 /**
  * Lets two stacks of the same item merge although one NBT key differs between them, such as Food's spoil time. The
- * rule decides whether they may ({@link #canMerge}) and gives both the value the merged stack keeps ({@link #settle}).
+ * rule decides whether they may ({@link #canMerge}) and which value the merged stack keeps ({@link #mergedValue}).
  * Register one with {@link StackMerging#register}.
+ * <p>
+ * Neither stack is changed while they're compared. The value is written only onto the stack that actually grows in
+ * the merge.
  */
 public interface StackMergeRule {
     /** The NBT key the stacks may differ in. Every other key must match. */
@@ -18,6 +24,9 @@ public interface StackMergeRule {
      */
     boolean canMerge(ItemStack first, ItemStack second, long gameTime);
 
-    /** Gives both stacks the same value under {@link #key()}, the one the merged stack keeps. */
-    void settle(ItemStack first, ItemStack second);
+    /**
+     * The value the merged stack keeps under {@link #key()}, worked out from both stacks before they merge. Nothing
+     * leaves the growing stack's own value.
+     */
+    Optional<Tag> mergedValue(ItemStack first, ItemStack second);
 }
