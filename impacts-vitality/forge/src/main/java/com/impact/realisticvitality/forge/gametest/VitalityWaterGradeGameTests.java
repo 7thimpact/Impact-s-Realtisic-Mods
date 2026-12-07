@@ -52,6 +52,7 @@ public final class VitalityWaterGradeGameTests {
     private static final ThirstLink.DrinkPoints BOTTLE_POINTS = new ThirstLink.DrinkPoints(6, 8);
     private static final List<Direction> TOUCHED_SIDES = List.of(Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST);
     private static final float LOOKING_STRAIGHT_DOWN = 90.0F;
+    private static final int OPEN_AIR_ABOVE_WATER = 3;
 
     private VitalityWaterGradeGameTests() {
     }
@@ -111,14 +112,19 @@ public final class VitalityWaterGradeGameTests {
     public static void aGlassBottleFilledThroughThirstWasTaken2IsSoiled(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos water = placeWater(level, helper.absolutePos(new BlockPos(4, 2, 4)), TOUCHED_SIDES);
+        // GameTests run deep in a normal world, where generated lava can sit above the structure: open the bottle's way down.
+        for (int height = 1; height <= OPEN_AIR_ABOVE_WATER; height++) {
+            level.setBlockAndUpdate(water.above(height), Blocks.AIR.defaultBlockState());
+        }
         OptionalInt sampled = VitalityLinks.thirst().sampleAt(level, water);
         helper.assertTrue(sampled.isPresent(), "Thirst Was Taken 2 grades the water");
         WaterPurity expected = WaterGrades.fromSample(sampled.getAsInt());
         withPlayer(helper, player -> {
             player.moveTo(water.getX() + 0.5, water.getY() + 1.0, water.getZ() + 0.5, 0.0F, LOOKING_STRAIGHT_DOWN);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE));
-            player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);
-            Optional<WaterPurity> filled = WaterGrades.of(player.getMainHandItem());
+            // Item.use returns the filled bottle; only the game's click handling puts it in the hand.
+            ItemStack filledBottle = player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND).getObject();
+            Optional<WaterPurity> filled = WaterGrades.of(filledBottle);
             helper.assertTrue(filled.equals(Optional.of(expected)), "A bottle takes the soiled grade " + expected.serializedName + ", got " + filled);
         });
     }
